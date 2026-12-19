@@ -88,7 +88,8 @@ declare global {
     options: {variables: object | null},
   ) => Promise<AdminResponse>;
 
-  type AdminImageWithMetadata = AdminFile & {
+  type AdminImageWithMetadata = Omit<AdminFile, 'image'> & {
+    image: NonNullable<AdminFile['image']>;
     meta: {
       category: string;
       date: string;
@@ -180,13 +181,13 @@ declare global {
         'id' | 'url' | 'altText' | 'width' | 'height'
       >
     >;
-    key: string | number;
-    alt: string;
-    id: string;
+    key?: string | number;
+    alt?: string;
+    id?: string;
     className?: string;
-    width: number;
-    height: number;
-    sizes: string;
+    width?: number;
+    height?: number;
+    sizes?: string;
   };
 
   type PhotographyImageProps = {
