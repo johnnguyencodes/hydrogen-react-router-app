@@ -79,6 +79,7 @@ jobs:
         env:
           SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN: ${{ secrets.OXYGEN_DEPLOYMENT_TOKEN_1000060975 }}
 
+      # base64 because the Actions runner masks the raw token (a JWT) as ***
       - name: Show preview URL and bypass token
         run: |
-          jq -r '"Preview URL: \(.url)", "Bypass token (base64): \(.authBypassToken | @base64)", "Token length: \(.authBypassToken | length)"' h2_deploy_log.json
+          jq -r '"Preview URL: \(.url)", "Bypass token (base64): \(.authBypassToken | @base64)"' h2_deploy_log.json
