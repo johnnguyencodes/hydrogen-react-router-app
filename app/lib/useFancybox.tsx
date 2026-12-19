@@ -8,7 +8,7 @@ export default function useFancybox(options: Partial<FancyboxOptions> = {}) {
   useEffect(() => {
     if (root) {
       Fancybox.bind(root, '[data-fancybox="gallery"]', options);
-      return () => Fancybox.unbind(root);
+      return () => Fancybox.unbind(root, '[data-fancybox]');
     }
   }, [root, options]);
 

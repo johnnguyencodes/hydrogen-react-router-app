@@ -2,7 +2,15 @@ import {Image} from '~/lib/hydrogen-classic/Image';
 import clsx from 'clsx';
 import {buildPhotoMetaDataAttributes} from '~/lib/photoMetaDataAttributes';
 
-export function MasonryGalleryImage({image, className, dataFancyboxName}) {
+export function MasonryGalleryImage({
+  image,
+  className,
+  dataFancyboxName,
+}: {
+  image: MasonryGalleryImage;
+  className: string;
+  dataFancyboxName: string;
+}) {
   if (!image) return null;
 
   // Helper to extract span from classes like "lg:col-span-3" or "col-span-12"

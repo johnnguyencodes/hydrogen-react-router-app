@@ -7,7 +7,7 @@ import {PhotographyGridImage} from '../PhotographyGridImage';
 export const Gallery = <T extends ImageInterface>({
   images,
   id = 'ReactGridGallery',
-  rowHeight,
+  rowHeight = 180,
   maxItems = 9999999,
   margin = 2,
   defaultContainerWidth = 1400,
@@ -21,10 +21,10 @@ export const Gallery = <T extends ImageInterface>({
     ...image,
     width: image.image.width,
     height: image.image.height,
-  })) as T[];
+  }));
 
   const thumbnails: GalleryThumbnail<PhotographyImageWithMetadata>[] =
-    buildLayoutFlat<T>(preparedImages, {
+    buildLayoutFlat(preparedImages, {
       containerWidth,
       maxItems,
       rowHeight,

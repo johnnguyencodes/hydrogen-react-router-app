@@ -1,6 +1,6 @@
 export const nikonD850: PageSeoData = {
   status: 'active',
-  title: 'Phoography - Nikon D850',
+  title: 'Photography - Nikon D850',
   description: 'This is about Nikon D850',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/nikon-d850',
   relativeUrlPath: '/photography/film-and-gear/nikon-d850',

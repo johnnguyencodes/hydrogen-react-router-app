@@ -1,4 +1,4 @@
-import {CSSProperties} from 'react';
+import type {CSSProperties} from 'react';
 import type {
   ImageExtended,
   StyleFunction,
@@ -6,10 +6,10 @@ import type {
   StyleProp,
 } from './types';
 
-export const getStyle = (
-  styleProp: StyleProp | undefined,
-  fallback: StyleFunction,
-  context: StyleFunctionContext,
+export const getStyle = <T extends ImageExtended = ImageExtended>(
+  styleProp: StyleProp<T> | undefined,
+  fallback: StyleFunction<T>,
+  context: StyleFunctionContext<T>,
 ): CSSProperties => {
   if (typeof styleProp === 'function') {
     return styleProp(context);
@@ -40,7 +40,10 @@ export const gallery: CSSProperties = {
 };
 
 export const thumbnail = ({item}: {item: ImageExtended}): CSSProperties => {
-  const rotationTransformValue = rotationTransformMap[item.orientation];
+  const rotationTransformValue =
+    item.orientation !== undefined
+      ? rotationTransformMap[item.orientation]
+      : undefined;
 
   const style = {
     cursor: 'pointer',

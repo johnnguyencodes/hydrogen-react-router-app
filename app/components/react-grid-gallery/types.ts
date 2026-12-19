@@ -1,4 +1,4 @@
-import {MouseEvent, CSSProperties, ReactNode, ComponentType} from 'react';
+import type {MouseEvent, CSSProperties, ReactNode, ComponentType} from 'react';
 
 type Key = string | number;
 
@@ -14,6 +14,7 @@ export interface Image {
   width: number;
   height: number;
   nano?: string;
+  src?: string;
   alt?: string;
   tags?: ImageTag[];
   isSelected?: boolean;
@@ -23,7 +24,9 @@ export interface Image {
   orientation?: number;
 }
 
-export type ImageExtended<T extends Image = Image> = T & {
+export type LayoutItem = {width: number; height: number; orientation?: number};
+
+export type ImageExtended<T extends LayoutItem = Image> = T & {
   scaledWidth: number;
   scaledHeight: number;
   viewportWidth: number;
@@ -37,7 +40,7 @@ export interface BuildLayoutOptions {
   margin?: number;
 }
 
-export type ImageExtendedRow<T extends Image = Image> = ImageExtended<T>[];
+export type ImageExtendedRow<T extends LayoutItem = Image> = ImageExtended<T>[];
 
 export type EventHandler<T extends Image = Image> = (
   index: number,
@@ -45,15 +48,15 @@ export type EventHandler<T extends Image = Image> = (
   event: MouseEvent<HTMLElement>,
 ) => void;
 
-export type StyleFunctionContext<T extends Image = Image> = {
+export type StyleFunctionContext<T extends Image = ImageExtended> = {
   item: T;
 };
 
-export type StyleFunction<T extends Image = Image> = (
-  context: StyleFunctionContext,
+export type StyleFunction<T extends Image = ImageExtended> = (
+  context: StyleFunctionContext<T>,
 ) => CSSProperties;
 
-export type StyleProp<T extends Image = Image> =
+export type StyleProp<T extends Image = ImageExtended> =
   | CSSProperties
   | StyleFunction<T>;
 
@@ -68,14 +71,14 @@ export interface ImageProps<T extends ImageExtended = ImageExtended> {
   thumbnailStyle: StyleProp<T>;
   tagStyle: StyleProp<T>;
   height?: number;
-  thumbnailImageComponent?: ComponentType<ThumbnailImageProps>;
+  thumbnailImageComponent?: ComponentType<ThumbnailImageProps<T>>;
 }
 
 export interface ThumbnailImageComponentImageProps {
   key: string | number;
-  src: string;
+  src?: string;
   alt: string;
-  title: string | null;
+  title?: string;
   style: CSSProperties;
 }
 

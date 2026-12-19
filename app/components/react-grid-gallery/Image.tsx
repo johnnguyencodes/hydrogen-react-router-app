@@ -1,4 +1,5 @@
-import {useState, MouseEvent} from 'react';
+import {useState} from 'react';
+import type {MouseEvent} from 'react';
 import {CheckButton} from './CheckButton';
 import type {ImageExtended, ImageProps} from './types';
 import * as styles from './styles';
@@ -26,7 +27,7 @@ export const Image = <T extends ImageExtended>({
     'data-fancybox': 'gallery',
     src: item.src,
     alt: item.alt ? item.alt : '',
-    title: typeof item.caption === 'string' ? item.caption : null,
+    title: typeof item.caption === 'string' ? item.caption : undefined,
     style: getStyle(thumbnailStyle, styles.thumbnail, styleContext),
     className: 'p-3 bg-[var(--color-bg-3)]',
   };
@@ -67,8 +68,8 @@ export const Image = <T extends ImageExtended>({
         style={styles.tileIconBar}
       >
         <CheckButton
-          isSelected={item.isSelected}
-          isVisible={item.isSelected || (isSelectable && hover)}
+          isSelected={!!item.isSelected}
+          isVisible={!!item.isSelected || (isSelectable && hover)}
           onClick={handleCheckButtonClick}
         />
       </div>
