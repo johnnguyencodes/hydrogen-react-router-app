@@ -1,6 +1,7 @@
 import {Link} from 'react-router';
-import {Image} from '@shopify/hydrogen';
-import type {ProductItemFragment, CollectionItemFragment} from 'storefrontapi.generated';
+import type {ProductItemFragment} from '~/routes/plants.collections.$handle';
+import type {CollectionItemFragment} from '~/routes/collections.all';
+import {Image} from '~/lib/hydrogen-classic/Image';
 import {formatTimeStampToMDY, isRecentlyUpdated} from '~/lib/plantPageUtils';
 import {Badge} from '~/components/ui/badge';
 

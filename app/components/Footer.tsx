@@ -1,6 +1,6 @@
 import {Suspense} from 'react';
 import {Await} from 'react-router';
-import type {FooterQuery, HeaderQuery} from 'storefrontapi.generated';
+import type {FooterQuery, HeaderQuery} from '~/lib/fragments';
 import {ExternalLink} from 'lucide-react';
 
 interface FooterProps {

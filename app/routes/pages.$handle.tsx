@@ -1,6 +1,9 @@
+import {gql} from '@shopify/hydrogen';
 import {useLoaderData} from 'react-router';
 import type {Route} from './+types/pages.$handle';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {CacheDefault} from '~/lib/shop';
+import {classicResult, storefrontClientContext} from '~/lib/storefront';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `Hydrogen | ${data?.page.title ?? ''}`}];
@@ -26,11 +29,15 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   }
 
   const [{page}] = await Promise.all([
-    context.storefront.query(PAGE_QUERY, {
-      variables: {
-        handle: params.handle,
-      },
-    }),
+    context
+      .get(storefrontClientContext)
+      .graphql(PAGE_QUERY, {
+        variables: {
+          handle: params.handle,
+        },
+        cache: CacheDefault(),
+      })
+      .then(classicResult),
     // Add other queries here, so that they are loaded in parallel
   ]);
 
@@ -67,7 +74,7 @@ export default function Page() {
   );
 }
 
-const PAGE_QUERY = `#graphql
+const PAGE_QUERY = gql(`
   query Page(
     $language: LanguageCode,
     $country: CountryCode,
@@ -85,4 +92,4 @@ const PAGE_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);

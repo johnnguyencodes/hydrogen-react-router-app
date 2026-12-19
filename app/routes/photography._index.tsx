@@ -4,7 +4,7 @@ import {
   type LoaderFunctionArgs,
   type MetaFunction,
 } from 'react-router';
-import {getSeoMeta} from '@shopify/hydrogen';
+import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {PhotographyArticleSection} from '~/components/PhotographyArticleSection';
 import {photographyPhotos as pageSeoData} from '~/lib/photographyLandingPageSeoData';
 import {photographyJournalSeoData} from '~/lib/photographyJournalSeoData';
@@ -18,6 +18,7 @@ import HeroCarousel from '~/components/HeroCarousel';
 import PhotographyPage from '~/components/PhotographyPage';
 import {Button} from '~/components/ui/button';
 import {ArrowRight} from 'lucide-react';
+import {storefrontClientContext} from '~/lib/storefront';
 
 export async function loader(args: LoaderFunctionArgs) {
   const criticalData = await loadCriticalData(args);
@@ -28,7 +29,7 @@ export async function loader(args: LoaderFunctionArgs) {
 async function loadCriticalData(args: LoaderFunctionArgs) {
   const {context} = args;
 
-  const images = await fetchAllPhotos(context.storefront);
+  const images = await fetchAllPhotos(context.get(storefrontClientContext));
 
   return {
     criticalData: {

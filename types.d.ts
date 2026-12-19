@@ -1,8 +1,8 @@
-import {
-  ProductVariantFragment,
-  FeaturedCollectionFragment,
-  type ProductFragment,
-} from 'storefrontapi.generated';
+import type {
+  Image as StorefrontImage,
+  Maybe,
+} from '@shopify/hydrogen/storefront-api-types';
+import type {FeaturedCollectionFragment} from '~/routes/plants._index';
 
 export {};
 
@@ -173,7 +173,13 @@ declare global {
   export type PlantCollectionArray = PlantCollection[];
 
   type ProductImageProps = {
-    image: ProductVariantFragment['image'];
+    // Same shape the generated ProductVariantFragment['image'] type had.
+    image?: Maybe<
+      {__typename: 'Image'} & Pick<
+        StorefrontImage,
+        'id' | 'url' | 'altText' | 'width' | 'height'
+      >
+    >;
     key: string | number;
     alt: string;
     id: string;

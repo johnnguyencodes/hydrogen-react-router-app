@@ -1,12 +1,10 @@
 import {NavLink} from 'react-router';
-import type {HeaderQuery, CartApiQueryFragment} from 'storefrontapi.generated';
+import type {HeaderQuery} from '~/lib/fragments';
 import {useAside} from '~/components/Aside';
 import {AlignJustify} from 'lucide-react';
 
 interface HeaderProps {
   header: HeaderQuery;
-  cart: Promise<CartApiQueryFragment | null>;
-  isLoggedIn: Promise<boolean>;
   publicStoreDomain: string;
 }
 

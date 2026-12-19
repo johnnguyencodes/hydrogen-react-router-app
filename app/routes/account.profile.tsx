@@ -1,4 +1,4 @@
-import type {CustomerFragment} from 'customer-accountapi.generated';
+import type {CustomerFragment} from '~/graphql/customer-account/CustomerDetailsQuery';
 import type {CustomerUpdateInput} from '@shopify/hydrogen/customer-account-api-types';
 import {CUSTOMER_UPDATE_MUTATION} from '~/graphql/customer-account/CustomerUpdateMutation';
 import {
@@ -9,6 +9,7 @@ import {
   useOutletContext,
 } from 'react-router';
 import type {Route} from './+types/account.profile';
+import {requireCustomerAccount} from '~/lib/customer-account';
 
 export type ActionResponse = {
   error: string | null;
@@ -19,14 +20,14 @@ export const meta: Route.MetaFunction = () => {
   return [{title: 'Profile'}];
 };
 
-export async function loader({context}: Route.LoaderArgs) {
-  await context.customerAccount.handleAuthStatus();
+export async function loader({context, request}: Route.LoaderArgs) {
+  await requireCustomerAccount(context, request);
 
   return {};
 }
 
 export async function action({request, context}: Route.ActionArgs) {
-  const {customerAccount} = context;
+  const customerAccount = await requireCustomerAccount(context, request);
 
   if (request.method !== 'PUT') {
     return data({error: 'Method not allowed'}, {status: 405});
@@ -47,12 +48,12 @@ export async function action({request, context}: Route.ActionArgs) {
     }
 
     // update customer and possibly password
-    const {data, errors} = await customerAccount.mutate(
+    const {data, errors} = await customerAccount.client.graphql(
       CUSTOMER_UPDATE_MUTATION,
       {
+        accessToken: customerAccount.accessToken,
         variables: {
           customer,
-          language: customerAccount.i18n.language,
         },
       },
     );

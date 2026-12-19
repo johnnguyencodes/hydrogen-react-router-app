@@ -1,14 +1,12 @@
-import {useOptimisticCart} from '@shopify/hydrogen';
 import {Link} from 'react-router';
-import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {CartLineItem} from '~/components/CartLineItem';
+import {useCart} from '~/lib/cart';
 import {CartSummary} from './CartSummary';
 
 export type CartLayout = 'page' | 'aside';
 
 export type CartMainProps = {
-  cart: CartApiQueryFragment | null;
   layout: CartLayout;
 };
 
@@ -16,10 +14,10 @@ export type CartMainProps = {
  * The main cart component that displays the cart items and summary.
  * It is used by both the /cart route and the cart aside dialog.
  */
-export function CartMain({layout, cart: originalCart}: CartMainProps) {
-  // The useOptimisticCart hook applies pending actions to the cart
-  // so the user immediately sees feedback when they modify the cart.
-  const cart = useOptimisticCart(originalCart);
+export function CartMain({layout}: CartMainProps) {
+  // The cart store applies pending changes to the cart, so the user
+  // immediately sees feedback when they modify the cart.
+  const cart = useCart((state) => state.data);
 
   const linesCount = Boolean(cart?.lines?.nodes?.length || 0);
   const withDiscount =

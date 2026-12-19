@@ -1,10 +1,17 @@
+import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {redirect, useLoaderData} from 'react-router';
+import {CollectionViewedTracker} from '~/components/AnalyticsTrackers';
 import type {Route} from './+types/plants.collections.$handle';
-import {getPaginationVariables, Analytics} from '@shopify/hydrogen';
+import {getPaginationVariables} from '~/lib/hydrogen-classic/Pagination';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ProductItem} from '~/components/ProductItem';
-import type {ProductItemFragment} from 'storefrontapi.generated';
+import {CacheDefault} from '~/lib/shop';
+import {classicResult, storefrontClientContext} from '~/lib/storefront';
+
+export type ProductItemFragment = NonNullable<
+  StorefrontApi.ResultOf<typeof COLLECTION_QUERY>['collection']
+>['products']['nodes'][number];
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `Hydrogen | ${data?.collection.title ?? ''} Collection`}];
@@ -26,7 +33,7 @@ export async function loader(args: Route.LoaderArgs) {
  */
 async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const {handle} = params;
-  const {storefront} = context;
+  const storefront = context.get(storefrontClientContext);
   const paginationVariables = getPaginationVariables(request, {
     pageBy: 8,
   });
@@ -36,10 +43,13 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   }
 
   const [{collection}] = await Promise.all([
-    storefront.query(COLLECTION_QUERY, {
-      variables: {handle, ...paginationVariables},
-      // Add other queries here, so that they are loaded in parallel
-    }),
+    storefront
+      .graphql(COLLECTION_QUERY, {
+        variables: {handle, ...paginationVariables},
+        cache: CacheDefault(),
+        // Add other queries here, so that they are loaded in parallel
+      })
+      .then(classicResult),
   ]);
 
   if (!collection) {
@@ -90,7 +100,7 @@ export default function Collection() {
           />
         )}
       </PaginatedResourceSection>
-      <Analytics.CollectionView
+      <CollectionViewedTracker
         data={{
           collection: {
             id: collection.id,
@@ -102,7 +112,7 @@ export default function Collection() {
   );
 }
 
-const PRODUCT_ITEM_FRAGMENT = `#graphql
+const PRODUCT_ITEM_FRAGMENT = gql(`
   fragment MoneyProductItem on MoneyV2 {
     amount
     currencyCode
@@ -128,11 +138,11 @@ const PRODUCT_ITEM_FRAGMENT = `#graphql
       }
     }
   }
-` as const;
+`);
 
 // NOTE: https://shopify.dev/docs/api/storefront/2022-04/objects/collection
-const COLLECTION_QUERY = `#graphql
-  ${PRODUCT_ITEM_FRAGMENT}
+const COLLECTION_QUERY = gql(
+  `
   query Collection(
     $handle: String!
     $country: CountryCode
@@ -165,4 +175,6 @@ const COLLECTION_QUERY = `#graphql
       }
     }
   }
-` as const;
+`,
+  [PRODUCT_ITEM_FRAGMENT],
+);

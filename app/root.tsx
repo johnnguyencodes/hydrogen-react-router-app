@@ -1,4 +1,10 @@
-import {Analytics, getShopAnalytics, useNonce} from '@shopify/hydrogen';
+import {
+  Cache,
+  handleShopifyRedirects,
+  handleShopifyRoutes,
+  withStorefrontRateLimit,
+} from '@shopify/hydrogen';
+import {ShopifyScripts} from '@shopify/hydrogen/react';
 import {
   Outlet,
   useRouteError,
@@ -8,11 +14,38 @@ import {
   Meta,
   Scripts,
   ScrollRestoration,
+  useNavigate,
   useRouteLoaderData,
 } from 'react-router';
 import type {Route} from './+types/root';
+import type {loader as cartLoader} from './routes/cart';
 import favicon from '~/assets/favicon.svg';
+import {
+  CartAnalyticsTracker,
+  PageViewedTracker,
+} from '~/components/AnalyticsTrackers';
+import {CartProvider} from '~/lib/cart';
+import {cartHandlers} from '~/lib/cart-handlers';
+import {useNonce} from '~/lib/csp';
+import {
+  createRequestCustomerAccount,
+  customerAccountContext,
+} from '~/lib/customer-account';
+import {envContext} from '~/lib/env';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
+import {routeTemplates} from '~/lib/route-templates';
+import {toRoutedRequest} from '~/lib/routed-request';
+import {createEphemeralSessionManager} from '~/lib/session';
+import {
+  analyticsConsent,
+  getStoreDomain,
+  resolveShopIdentity,
+} from '~/lib/shop';
+import {
+  createRequestStorefrontClient,
+  storefrontClientContext,
+} from '~/lib/storefront';
+import {cacheContext, waitUntilContext} from '~/lib/worker-context';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
@@ -20,6 +53,79 @@ import '@fancyapps/ui/dist/fancybox/fancybox.css';
 import {PageLayout} from './components/PageLayout';
 
 export type RootLoader = typeof loader;
+
+/**
+ * The request lifecycle that classic Hydrogen's `createRequestHandler` and
+ * `server.ts` used to own:
+ * 1. create the request-scoped Storefront client (and Customer Account client
+ *    when configured),
+ * 2. let Hydrogen's handlers answer the URLs they own (`/api/cart`, the
+ *    Storefront API proxy, cart/discount permalinks, `/account/login` and
+ *    friends) before any route runs,
+ * 3. commit session cookies, run Shopify URL redirects on a 404, and apply the
+ *    Storefront API response headers.
+ */
+export const middleware: Route.MiddlewareFunction[] = [
+  async ({context, request: rawRequest, url}, next) => {
+    const request = toRoutedRequest(rawRequest, url);
+    const env = context.get(envContext);
+    const storefrontClient = createRequestStorefrontClient(
+      request,
+      env,
+      context.get(cacheContext),
+      context.get(waitUntilContext),
+    );
+    const requestContext = storefrontClient.requestContext;
+    const customerAccount = await createRequestCustomerAccount(
+      request,
+      env,
+      requestContext,
+    );
+    const sessionManager =
+      customerAccount?.customerAccount.sessionManager ??
+      createEphemeralSessionManager(request);
+
+    const shopifyRoute = handleShopifyRoutes({
+      request,
+      requestContext,
+      sessionManager,
+      storefrontClient,
+      routeTemplates,
+      rateLimitHandling: 'response',
+      handlers: customerAccount
+        ? [cartHandlers, customerAccount.handlers]
+        : [cartHandlers],
+    });
+    if (shopifyRoute) return shopifyRoute;
+
+    context.set(storefrontClientContext, storefrontClient);
+    context.set(
+      customerAccountContext,
+      customerAccount?.customerAccount ?? null,
+    );
+
+    const response = await next();
+    const sessionHeaders = new Headers(
+      (await sessionManager.commit?.()) ?? undefined,
+    );
+    for (const [name, value] of sessionHeaders) {
+      response.headers.append(name, value);
+    }
+
+    if (response.status === 404) {
+      // Check for Shopify URL redirects only when the app returns a 404.
+      const redirect = await handleShopifyRedirects({
+        request,
+        storefrontClient,
+        routeTemplates,
+      });
+      if (redirect) return redirect;
+    }
+
+    requestContext.applyResponseHeaders(response.headers, response.status);
+    return response;
+  },
+];
 
 /**
  * This is important to avoid re-fetching root queries on sub-navigations
@@ -67,44 +173,36 @@ export function links() {
   ];
 }
 
-export async function loader(args: Route.LoaderArgs) {
-  // Start fetching non-critical data without blocking time to first byte
-  const deferredData = loadDeferredData(args);
+export const loader = withStorefrontRateLimit(
+  async (args: Route.LoaderArgs) => {
+    // Start fetching non-critical data without blocking time to first byte
+    const deferredData = loadDeferredData(args);
 
-  // Await the critical data required to render initial state of the page
-  const criticalData = await loadCriticalData(args);
+    // Await the critical data required to render initial state of the page
+    const criticalData = await loadCriticalData(args);
 
-  const {storefront, env} = args.context;
+    const env = args.context.get(envContext);
 
-  return {
-    ...deferredData,
-    ...criticalData,
-    publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
-    shop: getShopAnalytics({
-      storefront,
-      publicStorefrontId: env.PUBLIC_STOREFRONT_ID,
-    }),
-    consent: {
-      checkoutDomain: env.PUBLIC_CHECKOUT_DOMAIN,
-      storefrontAccessToken: env.PUBLIC_STOREFRONT_API_TOKEN,
-      withPrivacyBanner: false,
-      // localize the privacy banner
-      country: args.context.storefront.i18n.country,
-      language: args.context.storefront.i18n.language,
-    },
-  };
-}
+    return {
+      ...deferredData,
+      ...criticalData,
+      publicStoreDomain: getStoreDomain(env),
+      shopIdentity: resolveShopIdentity(env, criticalData.header.shop.id),
+      locale: args.context.get(storefrontClientContext).locale,
+    };
+  },
+);
 
 /**
  * Load data necessary for rendering content above the fold. This is the critical data
  * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
  */
 async function loadCriticalData({context}: Route.LoaderArgs) {
-  const {storefront} = context;
+  const storefront = context.get(storefrontClientContext);
 
-  const [header] = await Promise.all([
-    storefront.query(HEADER_QUERY, {
-      cache: storefront.CacheLong(),
+  const [headerResult] = await Promise.all([
+    storefront.graphql(HEADER_QUERY, {
+      cache: Cache.long(),
       variables: {
         headerMenuHandle: 'main-menu', // Adjust to your header menu handle
       },
@@ -112,7 +210,12 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
     // Add other queries here, so that they are loaded in parallel
   ]);
 
-  return {header};
+  if (headerResult.errors) {
+    console.error(headerResult.errors);
+  }
+  if (!headerResult.data) throw new Error('Header data is unavailable.');
+
+  return {header: headerResult.data};
 }
 
 /**
@@ -121,30 +224,33 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
  * Make sure to not throw any errors here, as it will cause the page to 500.
  */
 function loadDeferredData({context}: Route.LoaderArgs) {
-  const {storefront, customerAccount, cart} = context;
+  const storefront = context.get(storefrontClientContext);
 
   // defer the footer query (below the fold)
   const footer = storefront
-    .query(FOOTER_QUERY, {
-      cache: storefront.CacheLong(),
+    .graphql(FOOTER_QUERY, {
+      cache: Cache.long(),
       variables: {
         footerMenuHandle: 'footer', // Adjust to your footer menu handle
       },
+    })
+    .then(({data, errors}) => {
+      if (errors) console.error(errors);
+      return data ?? null;
     })
     .catch((error: Error) => {
       // Log query errors, but don't throw them so the page can still render
       console.error(error);
       return null;
     });
-  return {
-    cart: cart.get(),
-    isLoggedIn: customerAccount.isLoggedIn(),
-    footer,
-  };
+  return {footer};
 }
 
 export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
+  const navigate = useNavigate();
+  // Absent when the root loader failed (error page only).
+  const rootData = useRouteLoaderData<RootLoader>('root');
 
   return (
     <html lang="en">
@@ -154,6 +260,18 @@ export function Layout({children}: {children?: React.ReactNode}) {
         <link rel="stylesheet" href={tailwindCss}></link>
         <link rel="stylesheet" href={resetStyles}></link>
         <link rel="stylesheet" href={appStyles}></link>
+        {rootData ? (
+          <ShopifyScripts
+            nonce={nonce}
+            i18n={rootData.locale}
+            shop={rootData.shopIdentity.scriptShop}
+            analytics={{channel: rootData.shopIdentity.analyticsShop.channel}}
+            shopifyAnalytics={rootData.shopIdentity.shopifyAnalytics}
+            consent={analyticsConsent}
+            navigate={navigate}
+            routes={routeTemplates}
+          />
+        ) : null}
         <Meta />
         <Links />
       </head>
@@ -172,21 +290,23 @@ export function Layout({children}: {children?: React.ReactNode}) {
 
 export default function App() {
   const data = useRouteLoaderData<RootLoader>('root');
+  // Only /cart reads the cart on the server, so other routes don't mark their
+  // responses as personalized. Everywhere else the provider loads the cart in
+  // the browser.
+  const cartRoute = useRouteLoaderData<typeof cartLoader>('routes/cart');
 
   if (!data) {
     return <Outlet />;
   }
 
   return (
-    <Analytics.Provider
-      cart={data.cart}
-      shop={data.shop}
-      consent={data.consent}
-    >
+    <CartProvider initialData={cartRoute?.cartData}>
+      <PageViewedTracker />
+      <CartAnalyticsTracker />
       <PageLayout {...data}>
         <Outlet />
       </PageLayout>
-    </Analytics.Provider>
+    </CartProvider>
   );
 }
 

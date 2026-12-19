@@ -1,169 +1,6 @@
-// NOTE: https://shopify.dev/docs/api/storefront/latest/queries/cart
-export const CART_QUERY_FRAGMENT = `#graphql
-  fragment Money on MoneyV2 {
-    currencyCode
-    amount
-  }
-  fragment CartLine on CartLine {
-    id
-    quantity
-    attributes {
-      key
-      value
-    }
-    cost {
-      totalAmount {
-        ...Money
-      }
-      amountPerQuantity {
-        ...Money
-      }
-      compareAtAmountPerQuantity {
-        ...Money
-      }
-    }
-    merchandise {
-      ... on ProductVariant {
-        id
-        availableForSale
-        compareAtPrice {
-          ...Money
-        }
-        price {
-          ...Money
-        }
-        requiresShipping
-        title
-        image {
-          id
-          url
-          altText
-          width
-          height
+import {gql, type StorefrontApi} from '@shopify/hydrogen';
 
-        }
-        product {
-          handle
-          title
-          id
-          vendor
-        }
-        selectedOptions {
-          name
-          value
-        }
-      }
-    }
-  }
-  fragment CartLineComponent on ComponentizableCartLine {
-    id
-    quantity
-    attributes {
-      key
-      value
-    }
-    cost {
-      totalAmount {
-        ...Money
-      }
-      amountPerQuantity {
-        ...Money
-      }
-      compareAtAmountPerQuantity {
-        ...Money
-      }
-    }
-    merchandise {
-      ... on ProductVariant {
-        id
-        availableForSale
-        compareAtPrice {
-          ...Money
-        }
-        price {
-          ...Money
-        }
-        requiresShipping
-        title
-        image {
-          id
-          url
-          altText
-          width
-          height
-        }
-        product {
-          handle
-          title
-          id
-          vendor
-        }
-        selectedOptions {
-          name
-          value
-        }
-      }
-    }
-  }
-  fragment CartApiQuery on Cart {
-    updatedAt
-    id
-    appliedGiftCards {
-      id
-      lastCharacters
-      amountUsed {
-        ...Money
-      }
-    }
-    checkoutUrl
-    totalQuantity
-    buyerIdentity {
-      countryCode
-      customer {
-        id
-        email
-        firstName
-        lastName
-        displayName
-      }
-      email
-      phone
-    }
-    lines(first: $numCartLines) {
-      nodes {
-        ...CartLine
-      }
-      nodes {
-        ...CartLineComponent
-      }
-    }
-    cost {
-      subtotalAmount {
-        ...Money
-      }
-      totalAmount {
-        ...Money
-      }
-      totalDutyAmount {
-        ...Money
-      }
-      totalTaxAmount {
-        ...Money
-      }
-    }
-    note
-    attributes {
-      key
-      value
-    }
-    discountCodes {
-      code
-      applicable
-    }
-  }
-` as const;
-
-const MENU_FRAGMENT = `#graphql
+const MENU_ITEM_FRAGMENT = gql(`
   fragment MenuItem on MenuItem {
     id
     resourceId
@@ -172,24 +9,43 @@ const MENU_FRAGMENT = `#graphql
     type
     url
   }
+`);
+
+const CHILD_MENU_ITEM_FRAGMENT = gql(
+  `
   fragment ChildMenuItem on MenuItem {
     ...MenuItem
   }
+`,
+  [MENU_ITEM_FRAGMENT],
+);
+
+const PARENT_MENU_ITEM_FRAGMENT = gql(
+  `
   fragment ParentMenuItem on MenuItem {
     ...MenuItem
     items {
       ...ChildMenuItem
     }
   }
+`,
+  [MENU_ITEM_FRAGMENT, CHILD_MENU_ITEM_FRAGMENT],
+);
+
+const MENU_FRAGMENT = gql(
+  `
   fragment Menu on Menu {
     id
     items {
       ...ParentMenuItem
     }
   }
-` as const;
+`,
+  [PARENT_MENU_ITEM_FRAGMENT],
+);
 
-export const HEADER_QUERY = `#graphql
+export const HEADER_QUERY = gql(
+  `
   fragment Shop on Shop {
     id
     name
@@ -217,10 +73,12 @@ export const HEADER_QUERY = `#graphql
       ...Menu
     }
   }
-  ${MENU_FRAGMENT}
-` as const;
+`,
+  [MENU_FRAGMENT],
+);
 
-export const FOOTER_QUERY = `#graphql
+export const FOOTER_QUERY = gql(
+  `
   query Footer(
     $country: CountryCode
     $footerMenuHandle: String!
@@ -230,5 +88,9 @@ export const FOOTER_QUERY = `#graphql
       ...Menu
     }
   }
-  ${MENU_FRAGMENT}
-` as const;
+`,
+  [MENU_FRAGMENT],
+);
+
+export type HeaderQuery = StorefrontApi.ResultOf<typeof HEADER_QUERY>;
+export type FooterQuery = StorefrontApi.ResultOf<typeof FOOTER_QUERY>;

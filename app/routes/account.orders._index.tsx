@@ -5,23 +5,22 @@ import {
   useSearchParams,
 } from 'react-router';
 import type {Route} from './+types/account.orders._index';
+import {requireCustomerAccount} from '~/lib/customer-account';
 import {useRef} from 'react';
-import {
-  Money,
-  getPaginationVariables,
-  flattenConnection,
-} from '@shopify/hydrogen';
+import {flattenConnection} from '@shopify/hydrogen';
+import {Money} from '~/components/Money';
+import {getPaginationVariables} from '~/lib/hydrogen-classic/Pagination';
 import {
   buildOrderSearchQuery,
   parseOrderFilters,
   ORDER_FILTER_FIELDS,
   type OrderFilterParams,
 } from '~/lib/orderFilters';
-import {CUSTOMER_ORDERS_QUERY} from '~/graphql/customer-account/CustomerOrdersQuery';
-import type {
-  CustomerOrdersFragment,
-  OrderItemFragment,
-} from 'customer-accountapi.generated';
+import {
+  CUSTOMER_ORDERS_QUERY,
+  type CustomerOrdersFragment,
+  type OrderItemFragment,
+} from '~/graphql/customer-account/CustomerOrdersQuery';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 
 type OrdersLoaderData = {
@@ -34,7 +33,7 @@ export const meta: Route.MetaFunction = () => {
 };
 
 export async function loader({request, context}: Route.LoaderArgs) {
-  const {customerAccount} = context;
+  const customerAccount = await requireCustomerAccount(context, request);
   const paginationVariables = getPaginationVariables(request, {
     pageBy: 20,
   });
@@ -43,13 +42,16 @@ export async function loader({request, context}: Route.LoaderArgs) {
   const filters = parseOrderFilters(url.searchParams);
   const query = buildOrderSearchQuery(filters);
 
-  const {data, errors} = await customerAccount.query(CUSTOMER_ORDERS_QUERY, {
-    variables: {
-      ...paginationVariables,
-      query,
-      language: customerAccount.i18n.language,
+  const {data, errors} = await customerAccount.client.graphql(
+    CUSTOMER_ORDERS_QUERY,
+    {
+      accessToken: customerAccount.accessToken,
+      variables: {
+        ...paginationVariables,
+        query,
+      },
     },
-  });
+  );
 
   if (errors?.length || !data?.customer) {
     throw Error('Customer orders not found');

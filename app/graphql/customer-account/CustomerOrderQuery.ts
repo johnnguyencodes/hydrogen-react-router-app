@@ -1,5 +1,7 @@
+import {gql} from '@shopify/hydrogen/customer-account';
+import type {ResultOf} from 'gql.tada';
 // NOTE: https://shopify.dev/docs/api/customer/latest/queries/order
-export const CUSTOMER_ORDER_QUERY = `#graphql
+export const CUSTOMER_ORDER_QUERY = gql(`
   fragment OrderMoney on MoneyV2 {
     amount
     currencyCode
@@ -87,4 +89,10 @@ export const CUSTOMER_ORDER_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);
+
+export type OrderFragment = NonNullable<
+  ResultOf<typeof CUSTOMER_ORDER_QUERY>['order']
+>;
+export type OrderLineItemFullFragment =
+  OrderFragment['lineItems']['nodes'][number];

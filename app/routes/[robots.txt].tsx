@@ -1,12 +1,18 @@
 import type {Route} from './+types/[robots.txt]';
-import {parseGid} from '@shopify/hydrogen';
+import {gql} from '@shopify/hydrogen';
+import {CacheDefault} from '~/lib/shop';
+import {storefrontClientContext} from '~/lib/storefront';
 
 export async function loader({request, context}: Route.LoaderArgs) {
   const url = new URL(request.url);
 
-  const {shop} = await context.storefront.query(ROBOTS_QUERY);
+  const storefront = context.get(storefrontClientContext);
+  const {data} = await storefront.graphql(ROBOTS_QUERY, {
+    cache: CacheDefault(),
+  });
 
-  const shopId = parseGid(shop.id).id;
+  // The numeric ID at the end of the Shop GID (gid://shopify/Shop/123).
+  const shopId = data?.shop.id.split('/').pop()?.split('?')[0];
   const body = robotsTxtData({url: url.origin, shopId});
 
   return new Response(body, {
@@ -107,11 +113,11 @@ Disallow: /.well-known/shopify/monorail
 ${sitemapUrl ? `Sitemap: ${sitemapUrl}` : ''}`;
 }
 
-const ROBOTS_QUERY = `#graphql
+const ROBOTS_QUERY = gql(`
   query StoreRobots($country: CountryCode, $language: LanguageCode)
    @inContext(country: $country, language: $language) {
     shop {
       id
     }
   }
-` as const;
+`);

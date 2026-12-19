@@ -1,6 +1,9 @@
+import {gql} from '@shopify/hydrogen';
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/policies.$handle';
 import {type Shop} from '@shopify/hydrogen/storefront-api-types';
+import {CacheDefault} from '~/lib/shop';
+import {classicResult, storefrontClientContext} from '~/lib/storefront';
 
 type SelectedPolicies = keyof Pick<
   Shop,
@@ -21,16 +24,19 @@ export async function loader({params, context}: Route.LoaderArgs) {
     (_: unknown, m1: string) => m1.toUpperCase(),
   ) as SelectedPolicies;
 
-  const data = await context.storefront.query(POLICY_CONTENT_QUERY, {
-    variables: {
-      privacyPolicy: false,
-      shippingPolicy: false,
-      termsOfService: false,
-      refundPolicy: false,
-      [policyName]: true,
-      language: context.storefront.i18n?.language,
-    },
-  });
+  const data = await context
+    .get(storefrontClientContext)
+    .graphql(POLICY_CONTENT_QUERY, {
+      variables: {
+        privacyPolicy: false,
+        shippingPolicy: false,
+        termsOfService: false,
+        refundPolicy: false,
+        [policyName]: true,
+      },
+      cache: CacheDefault(),
+    })
+    .then(classicResult);
 
   const policy = data.shop?.[policyName];
 
@@ -59,7 +65,7 @@ export default function Policy() {
 }
 
 // NOTE: https://shopify.dev/docs/api/storefront/latest/objects/Shop
-const POLICY_CONTENT_QUERY = `#graphql
+const POLICY_CONTENT_QUERY = gql(`
   fragment Policy on ShopPolicy {
     body
     handle
@@ -90,4 +96,4 @@ const POLICY_CONTENT_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);

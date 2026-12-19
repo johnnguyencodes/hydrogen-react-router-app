@@ -1,7 +1,4 @@
-import type {
-  PredictiveSearchQuery,
-  RegularSearchQuery,
-} from 'storefrontapi.generated';
+import type {PredictiveSearchQuery, RegularSearchQuery} from '~/routes/search';
 
 type ResultWithItems<Type extends 'predictive' | 'regular', Items> = {
   type: Type;

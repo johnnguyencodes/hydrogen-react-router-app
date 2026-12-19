@@ -1,6 +1,8 @@
+import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {useLoaderData} from 'react-router';
+import {SearchViewedTracker} from '~/components/AnalyticsTrackers';
 import type {Route} from './+types/search';
-import {getPaginationVariables, Analytics} from '@shopify/hydrogen';
+import {getPaginationVariables} from '~/lib/hydrogen-classic/Pagination';
 import {SearchForm} from '~/components/SearchForm';
 import {SearchResults} from '~/components/SearchResults';
 import {
@@ -8,10 +10,27 @@ import {
   type PredictiveSearchReturn,
   getEmptyPredictiveSearchResult,
 } from '~/lib/search';
-import type {
-  RegularSearchQuery,
-  PredictiveSearchQuery,
-} from 'storefrontapi.generated';
+import {CacheDefault} from '~/lib/shop';
+import {classicResult, storefrontClientContext} from '~/lib/storefront';
+
+type RawRegularSearchQuery = StorefrontApi.ResultOf<typeof SEARCH_QUERY>;
+// Each search field asks for one resource type (`types: [ARTICLE]`, ...), so
+// its nodes only hold that type. gql.tada types them as the full
+// SearchResultItem union; narrow them the way the generated types did.
+type OnlyNodesOf<Connection extends {nodes: unknown[]}, TypeName> = Omit<
+  Connection,
+  'nodes'
+> & {
+  nodes: Array<Extract<Connection['nodes'][number], {__typename: TypeName}>>;
+};
+export type RegularSearchQuery = {
+  articles: OnlyNodesOf<RawRegularSearchQuery['articles'], 'Article'>;
+  pages: OnlyNodesOf<RawRegularSearchQuery['pages'], 'Page'>;
+  products: OnlyNodesOf<RawRegularSearchQuery['products'], 'Product'>;
+};
+export type PredictiveSearchQuery = StorefrontApi.ResultOf<
+  typeof PREDICTIVE_SEARCH_QUERY
+>;
 
 export const meta: Route.MetaFunction = () => {
   return [{title: `Hydrogen | Search`}];
@@ -72,7 +91,7 @@ export default function SearchPage() {
           )}
         </SearchResults>
       )}
-      <Analytics.SearchView data={{searchTerm: term, searchResults: result}} />
+      <SearchViewedTracker data={{searchTerm: term, searchResults: result}} />
     </div>
   );
 }
@@ -81,7 +100,7 @@ export default function SearchPage() {
  * Regular search query and fragments
  * (adjust as needed)
  */
-const SEARCH_PRODUCT_FRAGMENT = `#graphql
+const SEARCH_PRODUCT_FRAGMENT = gql(`
   fragment SearchProduct on Product {
     __typename
     handle
@@ -120,9 +139,9 @@ const SEARCH_PRODUCT_FRAGMENT = `#graphql
       }
     }
   }
-` as const;
+`);
 
-const SEARCH_PAGE_FRAGMENT = `#graphql
+const SEARCH_PAGE_FRAGMENT = gql(`
   fragment SearchPage on Page {
      __typename
      handle
@@ -130,9 +149,9 @@ const SEARCH_PAGE_FRAGMENT = `#graphql
     title
     trackingParameters
   }
-` as const;
+`);
 
-const SEARCH_ARTICLE_FRAGMENT = `#graphql
+const SEARCH_ARTICLE_FRAGMENT = gql(`
   fragment SearchArticle on Article {
     __typename
     handle
@@ -140,19 +159,20 @@ const SEARCH_ARTICLE_FRAGMENT = `#graphql
     title
     trackingParameters
   }
-` as const;
+`);
 
-const PAGE_INFO_FRAGMENT = `#graphql
+const PAGE_INFO_FRAGMENT = gql(`
   fragment PageInfoFragment on PageInfo {
     hasNextPage
     hasPreviousPage
     startCursor
     endCursor
   }
-` as const;
+`);
 
 // NOTE: https://shopify.dev/docs/api/storefront/latest/queries/search
-export const SEARCH_QUERY = `#graphql
+export const SEARCH_QUERY = gql(
+  `
   query RegularSearch(
     $country: CountryCode
     $endCursor: String
@@ -204,11 +224,14 @@ export const SEARCH_QUERY = `#graphql
       }
     }
   }
-  ${SEARCH_PRODUCT_FRAGMENT}
-  ${SEARCH_PAGE_FRAGMENT}
-  ${SEARCH_ARTICLE_FRAGMENT}
-  ${PAGE_INFO_FRAGMENT}
-` as const;
+`,
+  [
+    SEARCH_PRODUCT_FRAGMENT,
+    SEARCH_PAGE_FRAGMENT,
+    SEARCH_ARTICLE_FRAGMENT,
+    PAGE_INFO_FRAGMENT,
+  ],
+);
 
 /**
  * Regular search fetcher
@@ -220,7 +243,7 @@ async function regularSearch({
   Route.LoaderArgs,
   'request' | 'context'
 >): Promise<RegularSearchReturn> {
-  const {storefront} = context;
+  const storefront = context.get(storefrontClientContext);
   const url = new URL(request.url);
   const variables = getPaginationVariables(request, {pageBy: 8});
   const term = String(url.searchParams.get('q') || '');
@@ -230,9 +253,14 @@ async function regularSearch({
     errors,
     ...items
   }: {errors?: Array<{message: string}>} & RegularSearchQuery =
-    await storefront.query(SEARCH_QUERY, {
-      variables: {...variables, term},
-    });
+    (await storefront
+      .graphql(SEARCH_QUERY, {
+        variables: {...variables, term},
+        cache: CacheDefault(),
+      })
+      .then(classicResult)) as {
+      errors?: Array<{message: string}>;
+    } & RegularSearchQuery;
 
   if (!items) {
     throw new Error('No search data returned from Shopify API');
@@ -254,7 +282,7 @@ async function regularSearch({
  * Predictive search query and fragments
  * (adjust as needed)
  */
-const PREDICTIVE_SEARCH_ARTICLE_FRAGMENT = `#graphql
+const PREDICTIVE_SEARCH_ARTICLE_FRAGMENT = gql(`
   fragment PredictiveArticle on Article {
     __typename
     id
@@ -271,9 +299,9 @@ const PREDICTIVE_SEARCH_ARTICLE_FRAGMENT = `#graphql
     }
     trackingParameters
   }
-` as const;
+`);
 
-const PREDICTIVE_SEARCH_COLLECTION_FRAGMENT = `#graphql
+const PREDICTIVE_SEARCH_COLLECTION_FRAGMENT = gql(`
   fragment PredictiveCollection on Collection {
     __typename
     id
@@ -287,9 +315,9 @@ const PREDICTIVE_SEARCH_COLLECTION_FRAGMENT = `#graphql
     }
     trackingParameters
   }
-` as const;
+`);
 
-const PREDICTIVE_SEARCH_PAGE_FRAGMENT = `#graphql
+const PREDICTIVE_SEARCH_PAGE_FRAGMENT = gql(`
   fragment PredictivePage on Page {
     __typename
     id
@@ -297,9 +325,9 @@ const PREDICTIVE_SEARCH_PAGE_FRAGMENT = `#graphql
     handle
     trackingParameters
   }
-` as const;
+`);
 
-const PREDICTIVE_SEARCH_PRODUCT_FRAGMENT = `#graphql
+const PREDICTIVE_SEARCH_PRODUCT_FRAGMENT = gql(`
   fragment PredictiveProduct on Product {
     __typename
     id
@@ -324,19 +352,20 @@ const PREDICTIVE_SEARCH_PRODUCT_FRAGMENT = `#graphql
       }
     }
   }
-` as const;
+`);
 
-const PREDICTIVE_SEARCH_QUERY_FRAGMENT = `#graphql
+const PREDICTIVE_SEARCH_QUERY_FRAGMENT = gql(`
   fragment PredictiveQuery on SearchQuerySuggestion {
     __typename
     text
     styledText
     trackingParameters
   }
-` as const;
+`);
 
 // NOTE: https://shopify.dev/docs/api/storefront/latest/queries/predictiveSearch
-const PREDICTIVE_SEARCH_QUERY = `#graphql
+const PREDICTIVE_SEARCH_QUERY = gql(
+  `
   query PredictiveSearch(
     $country: CountryCode
     $language: LanguageCode
@@ -368,12 +397,15 @@ const PREDICTIVE_SEARCH_QUERY = `#graphql
       }
     }
   }
-  ${PREDICTIVE_SEARCH_ARTICLE_FRAGMENT}
-  ${PREDICTIVE_SEARCH_COLLECTION_FRAGMENT}
-  ${PREDICTIVE_SEARCH_PAGE_FRAGMENT}
-  ${PREDICTIVE_SEARCH_PRODUCT_FRAGMENT}
-  ${PREDICTIVE_SEARCH_QUERY_FRAGMENT}
-` as const;
+`,
+  [
+    PREDICTIVE_SEARCH_ARTICLE_FRAGMENT,
+    PREDICTIVE_SEARCH_COLLECTION_FRAGMENT,
+    PREDICTIVE_SEARCH_PAGE_FRAGMENT,
+    PREDICTIVE_SEARCH_PRODUCT_FRAGMENT,
+    PREDICTIVE_SEARCH_QUERY_FRAGMENT,
+  ],
+);
 
 /**
  * Predictive search fetcher
@@ -385,7 +417,7 @@ async function predictiveSearch({
   Route.ActionArgs,
   'request' | 'context'
 >): Promise<PredictiveSearchReturn> {
-  const {storefront} = context;
+  const storefront = context.get(storefrontClientContext);
   const url = new URL(request.url);
   const term = String(url.searchParams.get('q') || '').trim();
   const limit = Number(url.searchParams.get('limit') || 10);
@@ -398,14 +430,17 @@ async function predictiveSearch({
     predictiveSearch: items,
     errors,
   }: PredictiveSearchQuery & {errors?: Array<{message: string}>} =
-    await storefront.query(PREDICTIVE_SEARCH_QUERY, {
-      variables: {
-        // customize search options as needed
-        limit,
-        limitScope: 'EACH',
-        term,
-      },
-    });
+    await storefront
+      .graphql(PREDICTIVE_SEARCH_QUERY, {
+        variables: {
+          // customize search options as needed
+          limit,
+          limitScope: 'EACH',
+          term,
+        },
+        cache: CacheDefault(),
+      })
+      .then(classicResult);
 
   if (errors) {
     throw new Error(

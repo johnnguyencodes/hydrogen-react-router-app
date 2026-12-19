@@ -2,7 +2,7 @@ import {Link, type LoaderFunctionArgs, type MetaFunction} from 'react-router';
 import type {Route} from './+types/photography._index';
 import {photographyJournalSeoData} from '~/lib/photographyJournalSeoData';
 import {formatTimeStampToMDY} from '~/lib/plantPageUtils';
-import {getSeoMeta} from '@shopify/hydrogen';
+import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {PhotographyArticleSection} from '~/components/PhotographyArticleSection';
 import HeroCarousel from '~/components/HeroCarousel';
 import {photographyLensSeoData} from '~/lib/photographyLensSeoData';

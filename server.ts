@@ -1,61 +1,73 @@
 // Virtual entry point for the app
+import {createRequestHandler, RouterContextProvider} from 'react-router';
 import * as serverBuild from 'virtual:react-router/server-build';
-import {storefrontRedirect} from '@shopify/hydrogen';
-import {createRequestHandler} from '@shopify/hydrogen/oxygen';
-import {createHydrogenRouterContext} from '~/lib/context';
+
+import {envContext} from '~/lib/env';
+import {cacheContext, waitUntilContext} from '~/lib/worker-context';
 
 /**
- * Export a fetch handler in module format.
+ * Export a fetch handler in module format for Oxygen and MiniOxygen.
+ *
+ * This only threads the Oxygen bindings (env, cache, waitUntil) into React
+ * Router's context. The Storefront client, Hydrogen's request handlers
+ * (cart, Storefront API proxy, customer account routes), Shopify redirects
+ * and session cookies are handled by the root route's middleware in
+ * `app/root.tsx`.
  */
 export default {
   async fetch(
-    request: Request,
+    rawRequest: Request,
     env: Env,
     executionContext: ExecutionContext,
   ): Promise<Response> {
     try {
-      const hydrogenContext = await createHydrogenRouterContext(
-        request,
-        env,
-        executionContext,
-      );
-
-      /**
-       * Create a Remix request handler and pass
-       * Hydrogen's Storefront client to the loader context.
-       */
-      const handleRequest = createRequestHandler({
-        build: serverBuild,
-        mode: process.env.NODE_ENV,
-        getLoadContext: () => hydrogenContext,
-      });
-
-      const response = await handleRequest(request);
-
-      if (hydrogenContext.session.isPending) {
-        response.headers.set(
-          'Set-Cookie',
-          await hydrogenContext.session.commit(),
-        );
-      }
-
-      if (response.status === 404) {
-        /**
-         * Check for redirects only when there's a 404 from the app.
-         * If the redirect doesn't exist, then `storefrontRedirect`
-         * will pass through the 404 response.
-         */
-        return storefrontRedirect({
-          request,
-          response,
-          storefront: hydrogenContext.storefront,
+      const request = toPublicRequest(rawRequest);
+      const method = request.method;
+      if ((method === 'GET' || method === 'HEAD') && request.body) {
+        return new Response(`${method} requests cannot have a body`, {
+          status: 400,
         });
       }
 
-      return response;
+      const url = new URL(request.url);
+      if (url.pathname.includes('//')) {
+        return new Response(null, {
+          status: 301,
+          headers: {location: url.pathname.replace(/[/]+/g, '/')},
+        });
+      }
+
+      const routerContext = new RouterContextProvider();
+      routerContext.set(envContext, env);
+      routerContext.set(cacheContext, await caches.open('hydrogen'));
+      routerContext.set(
+        waitUntilContext,
+        executionContext.waitUntil.bind(executionContext),
+      );
+
+      const handleRequest = createRequestHandler(
+        serverBuild,
+        process.env.NODE_ENV,
+      );
+      return await handleRequest(request, routerContext);
     } catch (error) {
       console.error(error);
       return new Response('An unexpected error occurred', {status: 500});
     }
   },
 };
+
+// Behind a proxy that terminates TLS, such as a tunnel, the worker sees `http:`
+// with `x-forwarded-proto: https`. Customer Account OAuth needs the public
+// `https:` origin.
+function toPublicRequest(request: Request): Request {
+  const url = new URL(request.url);
+  if (
+    url.protocol !== 'http:' ||
+    request.headers.get('x-forwarded-proto') !== 'https'
+  ) {
+    return request;
+  }
+  url.protocol = 'https:';
+  return new Request(url, request);
+}

@@ -1,3 +1,4 @@
+import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {
   Await,
   useLoaderData,
@@ -6,14 +7,15 @@ import {
 } from 'react-router';
 import type {Route} from './+types/plants._index';
 import {Suspense} from 'react';
-import type {CollectionQuery} from 'storefrontapi.generated';
 import HeroCarousel from '../components/HeroCarousel';
 import {PlantCard} from '~/components/PlantCard';
 import {PlantFeaturedCollections} from '~/components/PlantFeaturedCollections';
 import {PlantLastUpdated} from '~/components/PlantLastUpdated';
 import {BlogPostSection} from '~/components/PlantBlogPostSection';
-import {getSeoMeta} from '@shopify/hydrogen';
+import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {PlantsFavorites} from '~/components/PlantFavorites';
+import {CacheDefault} from '~/lib/shop';
+import {classicResult, storefrontClientContext} from '~/lib/storefront';
 
 export async function loader(args: LoaderFunctionArgs) {
   // Start fetching non-critical data without blocking time to first byte
@@ -31,7 +33,10 @@ export async function loader(args: LoaderFunctionArgs) {
  */
 async function loadCriticalData({context}: LoaderFunctionArgs) {
   const [{collections}] = await Promise.all([
-    context.storefront.query(FEATURED_COLLECTION_QUERY),
+    context
+      .get(storefrontClientContext)
+      .graphql(FEATURED_COLLECTION_QUERY, {cache: CacheDefault()})
+      .then(classicResult),
     // Add other queries here, so that they are loaded in parallel
   ]);
 
@@ -65,18 +70,23 @@ async function loadCriticalData({context}: LoaderFunctionArgs) {
  * Make sure to not throw any errors here, as it will cause the page to 500.
  */
 function loadDeferredData({context}: LoaderFunctionArgs) {
-  const featuredProducts = context.storefront
-    .query(FEATURED_PRODUCTS_QUERY)
+  const featuredProducts = context
+    .get(storefrontClientContext)
+    .graphql(FEATURED_PRODUCTS_QUERY, {cache: CacheDefault()})
+    .then(classicResult)
     .catch((error) => {
       // Log query errors, but don't throw them so the page can still render
       console.error(error);
       return null;
     });
 
-  const favoriteCollection = context.storefront
-    .query(PRODUCTS_BY_COLLECTION_QUERY, {
+  const favoriteCollection = context
+    .get(storefrontClientContext)
+    .graphql(PRODUCTS_BY_COLLECTION_QUERY, {
       variables: {handle: 'favorites'},
+      cache: CacheDefault(),
     })
+    .then(classicResult)
     .catch((error) => {
       console.error(error);
       return null;
@@ -142,7 +152,7 @@ export default function Plantpage() {
   );
 }
 
-const FEATURED_COLLECTION_QUERY = `#graphql
+const FEATURED_COLLECTION_QUERY = gql(`
   fragment FeaturedCollections on Collection {
     id
     title
@@ -163,9 +173,9 @@ const FEATURED_COLLECTION_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);
 
-const FEATURED_PRODUCTS_QUERY = `#graphql
+const FEATURED_PRODUCTS_QUERY = gql(`
   fragment FeaturedProduct on Product {
     id
     title
@@ -190,9 +200,9 @@ const FEATURED_PRODUCTS_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);
 
-const PRODUCTS_BY_COLLECTION_QUERY = `#graphql
+const PRODUCTS_BY_COLLECTION_QUERY = gql(`
   fragment favoriteProduct on Product {
     id
     title
@@ -225,4 +235,14 @@ const PRODUCTS_BY_COLLECTION_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);
+
+export type FeaturedProductsQuery = StorefrontApi.ResultOf<
+  typeof FEATURED_PRODUCTS_QUERY
+>;
+export type ProductsByCollectionQuery = StorefrontApi.ResultOf<
+  typeof PRODUCTS_BY_COLLECTION_QUERY
+>;
+export type FeaturedCollectionFragment = StorefrontApi.ResultOf<
+  typeof FEATURED_COLLECTION_QUERY
+>['collections']['nodes'][number];

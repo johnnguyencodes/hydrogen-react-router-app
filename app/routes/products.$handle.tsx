@@ -1,17 +1,20 @@
+import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {redirect, useLoaderData} from 'react-router';
+import {ProductViewedTracker} from '~/components/AnalyticsTrackers';
 import type {Route} from './+types/products.$handle';
 import {
-  getSelectedProductOptions,
-  Analytics,
-  useOptimisticVariant,
   getProductOptions,
   getAdjacentAndFirstAvailableVariants,
-  useSelectedOptionInUrlParam,
-} from '@shopify/hydrogen';
+} from '~/lib/hydrogen-classic/getProductOptions';
+import {getSelectedProductOptions} from '~/lib/hydrogen-classic/getSelectedProductOptions';
+import {useOptimisticVariant} from '~/lib/hydrogen-classic/useOptimisticVariant';
+import {useSelectedOptionInUrlParam} from '~/lib/hydrogen-classic/useSelectedOptionInUrlParam';
 import {ProductPrice} from '~/components/ProductPrice';
 import {ProductImage} from '~/components/ProductImage';
 import {ProductForm} from '~/components/ProductForm';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {CacheDefault} from '~/lib/shop';
+import {classicResult, storefrontClientContext} from '~/lib/storefront';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [
@@ -39,16 +42,22 @@ export async function loader(args: Route.LoaderArgs) {
  */
 async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const {handle} = params;
-  const {storefront} = context;
+  const storefront = context.get(storefrontClientContext);
 
   if (!handle) {
     throw new Error('Expected product handle to be defined');
   }
 
   const [{product}] = await Promise.all([
-    storefront.query(PRODUCT_QUERY, {
-      variables: {handle, selectedOptions: getSelectedProductOptions(request)},
-    }),
+    storefront
+      .graphql(PRODUCT_QUERY, {
+        variables: {
+          handle,
+          selectedOptions: getSelectedProductOptions(request),
+        },
+        cache: CacheDefault(),
+      })
+      .then(classicResult),
     // Add other queries here, so that they are loaded in parallel
   ]);
 
@@ -120,13 +129,16 @@ export default function Product() {
         <div dangerouslySetInnerHTML={{__html: descriptionHtml}} />
         <br />
       </div>
-      <Analytics.ProductView
+      <ProductViewedTracker
         data={{
           products: [
             {
               id: product.id,
               title: product.title,
-              price: selectedVariant?.price.amount || '0',
+              price: selectedVariant?.price ?? {
+                amount: '0',
+                currencyCode: 'USD',
+              },
               vendor: product.vendor,
               variantId: selectedVariant?.id || '',
               variantTitle: selectedVariant?.title || '',
@@ -139,7 +151,14 @@ export default function Product() {
   );
 }
 
-const PRODUCT_VARIANT_FRAGMENT = `#graphql
+export type ProductFragment = NonNullable<
+  StorefrontApi.ResultOf<typeof PRODUCT_QUERY>['product']
+>;
+export type ProductVariantFragment = NonNullable<
+  ProductFragment['selectedOrFirstAvailableVariant']
+>;
+
+const PRODUCT_VARIANT_FRAGMENT = gql(`
   fragment ProductVariant on ProductVariant {
     availableForSale
     compareAtPrice {
@@ -174,9 +193,10 @@ const PRODUCT_VARIANT_FRAGMENT = `#graphql
       currencyCode
     }
   }
-` as const;
+`);
 
-const PRODUCT_FRAGMENT = `#graphql
+const PRODUCT_FRAGMENT = gql(
+  `
   fragment Product on Product {
     id
     title
@@ -214,10 +234,12 @@ const PRODUCT_FRAGMENT = `#graphql
       title
     }
   }
-  ${PRODUCT_VARIANT_FRAGMENT}
-` as const;
+`,
+  [PRODUCT_VARIANT_FRAGMENT],
+);
 
-const PRODUCT_QUERY = `#graphql
+const PRODUCT_QUERY = gql(
+  `
   query Product(
     $country: CountryCode
     $handle: String!
@@ -228,5 +250,6 @@ const PRODUCT_QUERY = `#graphql
       ...Product
     }
   }
-  ${PRODUCT_FRAGMENT}
-` as const;
+`,
+  [PRODUCT_FRAGMENT],
+);

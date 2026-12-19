@@ -1,8 +1,15 @@
+import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/plants.collections._index';
-import {getPaginationVariables, Image} from '@shopify/hydrogen';
-import type {CollectionFragment} from 'storefrontapi.generated';
+import {getPaginationVariables} from '~/lib/hydrogen-classic/Pagination';
+import {Image} from '~/lib/hydrogen-classic/Image';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import {CacheDefault} from '~/lib/shop';
+import {classicResult, storefrontClientContext} from '~/lib/storefront';
+
+type CollectionFragment = StorefrontApi.ResultOf<
+  typeof COLLECTIONS_QUERY
+>['collections']['nodes'][number];
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte
@@ -24,9 +31,13 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
   });
 
   const [{collections}] = await Promise.all([
-    context.storefront.query(COLLECTIONS_QUERY, {
-      variables: paginationVariables,
-    }),
+    context
+      .get(storefrontClientContext)
+      .graphql(COLLECTIONS_QUERY, {
+        variables: paginationVariables,
+        cache: CacheDefault(),
+      })
+      .then(classicResult),
     // Add other queries here, so that they are loaded in parallel
   ]);
 
@@ -92,7 +103,7 @@ function CollectionItem({
   );
 }
 
-const COLLECTIONS_QUERY = `#graphql
+const COLLECTIONS_QUERY = gql(`
   fragment Collection on Collection {
     id
     title
@@ -130,4 +141,4 @@ const COLLECTIONS_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);

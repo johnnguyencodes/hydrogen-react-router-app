@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {Pagination} from '@shopify/hydrogen';
+import {Pagination} from '~/lib/hydrogen-classic/Pagination';
 import {buttonVariants} from '~/components/ui/button';
 import {cn} from '~/lib/utils';
 

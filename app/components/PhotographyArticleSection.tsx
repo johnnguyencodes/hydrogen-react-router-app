@@ -1,4 +1,4 @@
-import {Image} from '@shopify/hydrogen';
+import {Image} from '~/lib/hydrogen-classic/Image';
 import {Link, useLocation} from 'react-router';
 
 export function PhotographyArticleSection({

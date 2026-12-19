@@ -1,9 +1,17 @@
+import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import type {Route} from './+types/collections.all';
 import {useLoaderData} from 'react-router';
-import {getPaginationVariables, Image, Money} from '@shopify/hydrogen';
+import {getPaginationVariables} from '~/lib/hydrogen-classic/Pagination';
+import {Image} from '~/lib/hydrogen-classic/Image';
+import {Money} from '~/components/Money';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {ProductItem} from '~/components/ProductItem';
-import type {CollectionItemFragment} from 'storefrontapi.generated';
+import {CacheDefault} from '~/lib/shop';
+import {classicResult, storefrontClientContext} from '~/lib/storefront';
+
+export type CollectionItemFragment = StorefrontApi.ResultOf<
+  typeof CATALOG_QUERY
+>['products']['nodes'][number];
 
 export const meta: Route.MetaFunction = () => {
   return [{title: `Hydrogen | Products`}];
@@ -24,15 +32,18 @@ export async function loader(args: Route.LoaderArgs) {
  * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
  */
 async function loadCriticalData({context, request}: Route.LoaderArgs) {
-  const {storefront} = context;
+  const storefront = context.get(storefrontClientContext);
   const paginationVariables = getPaginationVariables(request, {
     pageBy: 8,
   });
 
   const [{products}] = await Promise.all([
-    storefront.query(CATALOG_QUERY, {
-      variables: {...paginationVariables},
-    }),
+    storefront
+      .graphql(CATALOG_QUERY, {
+        variables: {...paginationVariables},
+        cache: CacheDefault(),
+      })
+      .then(classicResult),
     // Add other queries here, so that they are loaded in parallel
   ]);
   return {products};
@@ -69,7 +80,7 @@ export default function Collection() {
   );
 }
 
-const COLLECTION_ITEM_FRAGMENT = `#graphql
+const COLLECTION_ITEM_FRAGMENT = gql(`
   fragment MoneyCollectionItem on MoneyV2 {
     amount
     currencyCode
@@ -94,10 +105,11 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
       }
     }
   }
-` as const;
+`);
 
 // NOTE: https://shopify.dev/docs/api/storefront/latest/objects/product
-const CATALOG_QUERY = `#graphql
+const CATALOG_QUERY = gql(
+  `
   query Catalog(
     $country: CountryCode
     $language: LanguageCode
@@ -118,5 +130,6 @@ const CATALOG_QUERY = `#graphql
       }
     }
   }
-  ${COLLECTION_ITEM_FRAGMENT}
-` as const;
+`,
+  [COLLECTION_ITEM_FRAGMENT],
+);
