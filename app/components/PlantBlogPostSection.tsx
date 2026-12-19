@@ -30,7 +30,7 @@ export function BlogPostSection() {
           Plant Knowledge Center
         </h2>
         <p className="text-[var(--color-fg-text)] text-lg py-1">
-          Here's what I learned from taking care of my plants:
+          Here&apos;s what I learned from taking care of my plants:
         </p>
       </div>
       <div className="grid sm:grid-cols-2 gap-5 items-start">

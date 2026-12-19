@@ -19,7 +19,9 @@ export function useContainerWidth(defaultContainerWidth: number) {
       let width = ref.current.clientWidth;
       try {
         width = ref.current.getBoundingClientRect().width;
-      } catch (err) {}
+      } catch (err) {
+        // Keep clientWidth as the fallback if getBoundingClientRect fails
+      }
       setContainerWidth(Math.floor(width));
     };
 

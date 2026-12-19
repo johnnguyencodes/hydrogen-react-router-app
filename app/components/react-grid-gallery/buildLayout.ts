@@ -13,7 +13,7 @@ const calculateCutOff = <T extends {scaledWidth: number}>(
 ) => {
   const cutOff: number[] = [];
   let cutSum = 0;
-  for (let i in items) {
+  for (const i in items) {
     const item = items[i];
     const fractionOfWidth = item.scaledWidth / totalRowWidth;
     cutOff[i] = Math.floor(fractionOfWidth * protrudingWidth);
@@ -22,7 +22,7 @@ const calculateCutOff = <T extends {scaledWidth: number}>(
 
   let stillToCutOff = protrudingWidth - cutSum;
   while (stillToCutOff > 0) {
-    for (let i in cutOff) {
+    for (const i in cutOff) {
       cutOff[i]++;
       stillToCutOff--;
       if (stillToCutOff < 0) break;

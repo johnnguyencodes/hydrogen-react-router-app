@@ -1,5 +1,5 @@
 import {MasonryGalleryImage} from './MasonryGalleryImage';
-import clsx from 'clsx';
+import {clsx} from 'clsx';
 
 export default function MasonryGallery({
   images,
