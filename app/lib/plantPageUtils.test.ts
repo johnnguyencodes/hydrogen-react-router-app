@@ -9,6 +9,8 @@ import {
   getLatestCarouselImages,
   getLatestJournalEntry,
   isRecentlyUpdated,
+  parseJsonOr,
+  preparePlantData,
   returnCarouselImages,
   returnFormattedDate,
   stripHtml,
@@ -266,5 +268,142 @@ describe('isRecentlyUpdated', () => {
 
   it('returns false for a future date', () => {
     expect(isRecentlyUpdated('2024-07-01T12:00:00.000Z')).toBe(false);
+  });
+});
+describe('parseJsonOr', () => {
+  it('returns the fallback for null, undefined, or an empty string', () => {
+    expect(parseJsonOr(null, 'fallback')).toBe('fallback');
+    expect(parseJsonOr(undefined, 'fallback')).toBe('fallback');
+    expect(parseJsonOr('', 'fallback')).toBe('fallback');
+  });
+
+  it('returns the fallback for invalid JSON', () => {
+    expect(parseJsonOr('{not json', 'fallback')).toBe('fallback');
+  });
+
+  it('returns the fallback when the JSON parses to null', () => {
+    expect(parseJsonOr('null', 'fallback')).toBe('fallback');
+  });
+
+  it('parses valid JSON objects and arrays', () => {
+    expect(parseJsonOr('{"a": 1}', {fallback: true})).toEqual({a: 1});
+    expect(parseJsonOr('[1, 2, 3]', [])).toEqual([1, 2, 3]);
+  });
+
+  it('parses valid JSON scalars, including falsy values', () => {
+    expect(parseJsonOr('0', 1)).toBe(0);
+    expect(parseJsonOr('false', true)).toBe(false);
+    expect(parseJsonOr('"hello"', 'fallback')).toBe('hello');
+  });
+});
+
+describe('preparePlantData', () => {
+  it('returns safe defaults when every metafield is missing', () => {
+    expect(
+      preparePlantData({
+        images: undefined,
+        acquisition: undefined,
+        measurement: undefined,
+      }),
+    ).toEqual({
+      parsedImageData: [],
+      parsedAcquisition: null,
+      parsedMeasurement: [],
+    });
+  });
+
+  it('returns safe defaults when every metafield is null', () => {
+    expect(
+      preparePlantData({images: null, acquisition: null, measurement: null}),
+    ).toEqual({
+      parsedImageData: [],
+      parsedAcquisition: null,
+      parsedMeasurement: [],
+    });
+  });
+
+  it('parses valid metafield JSON', () => {
+    expect(
+      preparePlantData({
+        images:
+          '[{"image": {"url": "a.jpg"}, "meta": {"date": "2024-01-02"}}]',
+        acquisition: '{"method": "cutting", "pText": "from a friend"}',
+        measurement: '[{"height": "30cm"}]',
+      }),
+    ).toEqual({
+      parsedImageData: [{image: {url: 'a.jpg'}, meta: {date: '2024-01-02'}}],
+      parsedAcquisition: {method: 'cutting', pText: 'from a friend'},
+      parsedMeasurement: [{height: '30cm'}],
+    });
+  });
+
+  it('falls back to an empty array when images is not an array', () => {
+    expect(
+      preparePlantData({
+        images: '{"not": "an array"}',
+        acquisition: null,
+        measurement: null,
+      }).parsedImageData,
+    ).toEqual([]);
+  });
+
+  it('falls back to an empty array when measurement is not an array', () => {
+    expect(
+      preparePlantData({
+        images: null,
+        acquisition: null,
+        measurement: '{"not": "an array"}',
+      }).parsedMeasurement,
+    ).toEqual([]);
+  });
+
+  it('falls back to null when acquisition is an array', () => {
+    expect(
+      preparePlantData({
+        images: null,
+        acquisition: '[1, 2]',
+        measurement: null,
+      }).parsedAcquisition,
+    ).toBeNull();
+  });
+
+  it('falls back to null when acquisition is a scalar', () => {
+    expect(
+      preparePlantData({
+        images: null,
+        acquisition: '"just a string"',
+        measurement: null,
+      }).parsedAcquisition,
+    ).toBeNull();
+  });
+
+  it('falls back when acquisition is invalid JSON', () => {
+    expect(
+      preparePlantData({
+        images: null,
+        acquisition: 'not json',
+        measurement: null,
+      }).parsedAcquisition,
+    ).toBeNull();
+  });
+});
+describe('preparePlantData with malformed entries', () => {
+  it('drops image entries the page cannot render', () => {
+    const good = {image: {url: 'a.jpg'}, meta: {date: '2024-01-02', index: 0}};
+    const images = JSON.stringify([
+      null,
+      {},
+      {image: {url: 'b.jpg'}},
+      {image: {url: 'c.jpg'}, meta: {date: 'soon'}},
+      good,
+    ]);
+
+    expect(preparePlantData({images}).parsedImageData).toEqual([good]);
+  });
+
+  it('drops measurement entries that are not objects', () => {
+    expect(
+      preparePlantData({measurement: '[null, 3]'}).parsedMeasurement,
+    ).toEqual([]);
   });
 });

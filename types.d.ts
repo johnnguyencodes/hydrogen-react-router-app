@@ -221,7 +221,7 @@ declare global {
   type PlantPageSpecsProps = {
     productTitle: string;
     llifleDatabaseLink: string;
-    parsedAcquisition: AcquisitionData;
+    parsedAcquisition: AcquisitionData | null;
     datePlantAcquired: string;
     parsedMeasurement: MeasurementDataArray;
     dateMeasurementTaken: string;
