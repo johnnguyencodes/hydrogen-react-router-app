@@ -65,7 +65,8 @@
     "tailwindcss-debug-screens": "^3.0.1",
     "type-fest": "^4.41.0",
     "typescript": "^5.9.2",
-    "vite": "^8.0.1"
+    "vite": "^8.0.1",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.12.0"
