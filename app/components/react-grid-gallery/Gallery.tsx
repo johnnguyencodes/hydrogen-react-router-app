@@ -12,7 +12,7 @@ export const Gallery = <T extends ImageInterface>({
   margin = 2,
   defaultContainerWidth = 1400,
   stretchLastRow = false,
-}: GalleryProps<T>): JSX.Element => {
+}: GalleryProps<T>): React.JSX.Element => {
   const {containerRef, containerWidth} = useContainerWidth(
     defaultContainerWidth,
   );

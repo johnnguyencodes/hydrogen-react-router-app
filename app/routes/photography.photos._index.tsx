@@ -82,7 +82,9 @@ export default function Photography() {
   const heroDataRef = useRef({parsedImages, filteredImages});
   heroDataRef.current = {parsedImages, filteredImages};
 
-  const PhotographyHeroRef = useRef<() => React.JSX.Element>();
+  const PhotographyHeroRef = useRef<(() => React.JSX.Element) | undefined>(
+    undefined,
+  );
   if (!PhotographyHeroRef.current) {
     PhotographyHeroRef.current = function PhotographyHero() {
       const {parsedImages, filteredImages} = heroDataRef.current;
