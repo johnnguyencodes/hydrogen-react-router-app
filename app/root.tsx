@@ -34,6 +34,7 @@ import {
 } from '~/lib/customer-account';
 import {envContext} from '~/lib/env';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
+import {getHiddenSectionRedirect} from '~/lib/hidden-sections';
 import {routeTemplates} from '~/lib/route-templates';
 import {toRoutedRequest} from '~/lib/routed-request';
 import {createEphemeralSessionManager} from '~/lib/session';
@@ -72,6 +73,9 @@ export const middleware: Route.MiddlewareFunction[] = [
 
     const commerceRedirect = getCommerceRedirect(request);
     if (commerceRedirect) return commerceRedirect;
+
+    const hiddenSectionRedirect = getHiddenSectionRedirect(request);
+    if (hiddenSectionRedirect) return hiddenSectionRedirect;
 
     const env = context.get(envContext);
     const storefrontClient = createRequestStorefrontClient(
