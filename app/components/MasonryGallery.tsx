@@ -1,8 +1,12 @@
 import {MasonryGalleryImage} from './MasonryGalleryImage';
 import clsx from 'clsx';
 
-export default function MasonryGallery({images}) {
-  const getColSpan = (className, breakpoint) => {
+export default function MasonryGallery({
+  images,
+}: {
+  images: MasonryGalleryImage[];
+}) {
+  const getColSpan = (className: string, breakpoint: string) => {
     const order = ['2xl', 'xl', 'lg', 'md', 'sm', 'base'];
     const startIndex = breakpoint ? order.indexOf(breakpoint) : 5;
     for (let i = startIndex; i < order.length; i++) {
@@ -22,7 +26,7 @@ export default function MasonryGallery({images}) {
           const ratio = item.image.width / item.image.height;
 
           // Row height is 50px
-          const calcRS = (contW, bp) =>
+          const calcRS = (contW: number, bp: string) =>
             Math.ceil(
               ((contW / 12) * getColSpan(item.className, bp)) / ratio / 11,
             );
