@@ -86,6 +86,15 @@ export function preparePlantData(
   };
 }
 
+export function parseJournal(raw: string | null | undefined): JournalEntry[] {
+  const parsed = parseJsonOr<unknown>(raw, []);
+  if (!Array.isArray(parsed)) return [];
+  return parsed.filter(
+    (entry): entry is JournalEntry =>
+      isObject(entry) && typeof entry.date === 'string',
+  );
+}
+
 export function extractMetafieldValues(
   metafields: PlantCriticalMetafield[],
 ): Record<string, string> {

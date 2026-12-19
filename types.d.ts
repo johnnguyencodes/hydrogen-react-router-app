@@ -245,10 +245,12 @@ declare global {
 
   type PlantPageTitleProps = {
     productTitle: string;
+    hasCarousel: boolean;
   };
 
   type PlantPageDescriptionProps = {
     modifiedProductDescription: string;
+    hasCarousel: boolean;
   };
 
   type CarouselImagesProps = {

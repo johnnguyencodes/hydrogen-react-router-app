@@ -1,6 +1,7 @@
 import {Suspense} from 'react';
 import {Await} from 'react-router';
 import {JournalEntry} from './JournalEntry';
+import {parseJournal} from '~/lib/plantPageUtils';
 
 export function PlantPageJournalComponent({
   journalPromise,
@@ -9,25 +10,16 @@ export function PlantPageJournalComponent({
   latestCarouselDateString,
 }: PlantPageJournalComponentProps) {
   return (
-    <Suspense fallback={<p> Loading journal...</p>}>
+    <Suspense fallback={null}>
       <Await resolve={journalPromise}>
         {/* data is the resolved value of journalPromise */}
         {(data) => {
           // Await gives us the result of journalPromise when it's done
           const journalMetafield = data?.product?.journal;
 
-          let journal: JournalEntry[] = [];
+          const journal = parseJournal(journalMetafield?.value);
 
-          try {
-            // Parse the raw metafield JSON into a JS array
-            journal = journalMetafield?.value
-              ? (JSON.parse(journalMetafield.value) as JournalEntry[])
-              : [];
-          } catch (error) {
-            console.error('Failed to parse journal JSON:', error);
-          }
-
-          // Render parsed journal entries
+          // Render parsed journal entries, or nothing when there are none
           return journal.length > 0 ? (
             <div className="mt-10">
               <div className="journal-entries">
@@ -43,9 +35,7 @@ export function PlantPageJournalComponent({
                 ))}
               </div>
             </div>
-          ) : (
-            <p>No journal entries yet.</p>
-          );
+          ) : null;
         }}
       </Await>
     </Suspense>

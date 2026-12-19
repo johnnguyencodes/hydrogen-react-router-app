@@ -244,6 +244,7 @@ export default function Plant() {
     carouselImages,
     latestCarouselDateString,
   );
+  const hasCarouselImages = latestCarouselImages.length > 0;
 
   const additionalDescription = latestCarouselDateString
     ? `<p class="p1">(Plant photos taken on ${formattedCarousalImagesDate})`
@@ -265,9 +266,18 @@ export default function Plant() {
 
   return (
     <div className="plant-page xxs:mx-5 2xl:mx-0" ref={fancyboxRef}>
-      <div className="grid lg:grid-cols-[1fr_440px] lg:grid-rows-[min-content_1fr] gap-5 gap-x-10 relative">
+      <div
+        className={
+          hasCarouselImages
+            ? 'grid lg:grid-cols-[1fr_440px] lg:grid-rows-[min-content_1fr] gap-5 gap-x-10 relative'
+            : 'grid gap-5 gap-x-10 relative'
+        }
+      >
         {/* Render core product info immediately */}
-        <PlantPageTitle productTitle={product.title} />
+        <PlantPageTitle
+          productTitle={product.title}
+          hasCarousel={hasCarouselImages}
+        />
         <CarouselImages
           images={latestCarouselImages}
           productTitle={product.title}
@@ -276,6 +286,7 @@ export default function Plant() {
         />
         <PlantPageDescription
           modifiedProductDescription={modifiedProductDescription}
+          hasCarousel={hasCarouselImages}
         />
       </div>
       <div className="block border border-[var(--color-fg-text)] my-10"></div>
