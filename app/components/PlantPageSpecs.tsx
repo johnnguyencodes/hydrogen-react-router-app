@@ -187,7 +187,9 @@ export function PlantPageSpecs({
             <ul className="text-[var(--color-fg-text)] text-center text-pretty text-sm">
               <li>Grown indoors with 24/7 fan circulation</li>
               <li>15 hours of light daily under T5 6500K LEDs</li>
-              <li>Deep watered every {wateringFrequency}</li>
+              {wateringFrequency ? (
+                <li>Deep watered every {wateringFrequency}</li>
+              ) : null}
             </ul>
           </div>
         </div>
