@@ -9,6 +9,7 @@
     "dev": "hydrogen skills check --mode=warn && vite dev",
     "preview": "react-router build && vite preview",
     "lint": "eslint --no-error-on-unmatched-pattern .",
+    "test": "vitest run",
     "typecheck": "react-router typegen && tsc --noEmit && hydrogen gql check --fail-on-warn",
     "dev:https": "hydrogen skills check --mode=warn && vite dev",
     "deploy": "shopify hydrogen deploy --assets-dir dist/client --worker-dir dist/server"
