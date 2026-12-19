@@ -1,5 +1,7 @@
 import {Link} from 'react-router';
-import {Image, Money, Pagination} from '@shopify/hydrogen';
+import {Image} from '~/lib/hydrogen-classic/Image';
+import {Money} from '~/components/Money';
+import {Pagination} from '~/lib/hydrogen-classic/Pagination';
 import {urlWithTrackingParams, type RegularSearchReturn} from '~/lib/search';
 
 type SearchItems = RegularSearchReturn['result']['items'];

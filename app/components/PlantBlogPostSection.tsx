@@ -1,4 +1,4 @@
-import {Image} from '@shopify/hydrogen';
+import {Image} from '~/lib/hydrogen-classic/Image';
 import {Link} from 'react-router';
 import {plantBlogPostSeo} from '~/lib/plantBlogPostSeo';
 import {formatTimeStampToMDY} from '~/lib/plantPageUtils';

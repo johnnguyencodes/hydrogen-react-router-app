@@ -1,49 +1,53 @@
 import {ServerRouter} from 'react-router';
 import {isbot} from 'isbot';
 import {renderToReadableStream} from 'react-dom/server';
-import {
-  createContentSecurityPolicy,
-  type HydrogenRouterContextProvider,
-} from '@shopify/hydrogen';
-import type {EntryContext} from 'react-router';
+import {createContentSecurityPolicy} from '@shopify/hydrogen';
+import type {EntryContext, RouterContextProvider} from 'react-router';
+import {NonceProvider} from '~/lib/csp';
+import {envContext} from '~/lib/env';
+import {getStoreDomain} from '~/lib/shop';
 
 export default async function handleRequest(
   request: Request,
   responseStatusCode: number,
   responseHeaders: Headers,
   reactRouterContext: EntryContext,
-  context: HydrogenRouterContextProvider,
+  context: RouterContextProvider,
 ) {
-  const {nonce, header, NonceProvider} = createContentSecurityPolicy({
+  const env = context.get(envContext);
+
+  const csp = createContentSecurityPolicy({
     shop: {
-      checkoutDomain: context.env.PUBLIC_CHECKOUT_DOMAIN,
-      storeDomain: context.env.PUBLIC_STORE_DOMAIN,
+      checkoutDomain: env.PUBLIC_CHECKOUT_DOMAIN,
+      storeDomain: getStoreDomain(env),
     },
-    imgSrc: [
-      "'self'",
-      'data:',
-      'https://cdn.shopify.com',
-      'https://shopify.com',
-      'https://files.johnnguyen.codes',
-    ],
-    mediaSrc: ["'self'", 'https://files.johnnguyen.codes'],
-    connectSrc: [
-      "'self'",
-      'https://cdn.shopify.com',
-      'https://files.johnnguyen.codes',
-    ],
+    directives: {
+      imgSrc: [
+        "'self'",
+        'data:',
+        'https://cdn.shopify.com',
+        'https://shopify.com',
+        'https://files.johnnguyen.codes',
+      ],
+      mediaSrc: ["'self'", 'https://files.johnnguyen.codes'],
+      connectSrc: [
+        "'self'",
+        'https://cdn.shopify.com',
+        'https://files.johnnguyen.codes',
+      ],
+    },
   });
 
   const body = await renderToReadableStream(
-    <NonceProvider>
+    <NonceProvider value={csp.nonce}>
       <ServerRouter
         context={reactRouterContext}
         url={request.url}
-        nonce={nonce}
+        nonce={csp.nonce}
       />
     </NonceProvider>,
     {
-      nonce,
+      nonce: csp.nonce,
       signal: request.signal,
       onError(error) {
         console.error(error);
@@ -57,7 +61,7 @@ export default async function handleRequest(
   }
 
   responseHeaders.set('Content-Type', 'text/html');
-  responseHeaders.set('Content-Security-Policy', header);
+  csp.applyResponseHeaders(responseHeaders);
 
   return new Response(body, {
     headers: responseHeaders,

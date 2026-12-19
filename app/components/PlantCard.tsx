@@ -1,4 +1,4 @@
-import {Image} from '@shopify/hydrogen';
+import {Image} from '~/lib/hydrogen-classic/Image';
 import {Link} from 'react-router';
 import {formatTimeStampToMDY, isRecentlyUpdated} from '~/lib/plantPageUtils';
 import {Badge} from '~/components/ui/badge';

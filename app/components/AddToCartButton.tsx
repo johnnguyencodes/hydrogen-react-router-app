@@ -1,37 +1,44 @@
-import {type FetcherWithComponents} from 'react-router';
-import {CartForm, type OptimisticCartLineInput} from '@shopify/hydrogen';
+import {useCart, useCartForm} from '~/lib/cart';
+
+export type AddToCartLine = {merchandiseId: string; quantity: number};
 
 export function AddToCartButton({
-  analytics,
   children,
   disabled,
   lines,
   onClick,
 }: {
-  analytics?: unknown;
   children: React.ReactNode;
   disabled?: boolean;
-  lines: Array<OptimisticCartLineInput>;
+  lines: Array<AddToCartLine>;
   onClick?: () => void;
 }) {
+  const {formProps, register} = useCartForm();
+  const isPending = useCart((state) => state.pending.lines.size > 0);
+  const line = lines[0];
+
   return (
-    <CartForm route="/cart" inputs={{lines}} action={CartForm.ACTIONS.LinesAdd}>
-      {(fetcher: FetcherWithComponents<any>) => (
+    <form {...formProps()}>
+      {line ? (
         <>
           <input
-            name="analytics"
             type="hidden"
-            value={JSON.stringify(analytics)}
+            {...register('merchandiseId', {value: line.merchandiseId})}
           />
-          <button
-            type="submit"
-            onClick={onClick}
-            disabled={disabled ?? fetcher.state !== 'idle'}
-          >
-            {children}
-          </button>
+          <input
+            type="hidden"
+            {...register('quantity', {value: line.quantity})}
+          />
         </>
-      )}
-    </CartForm>
+      ) : null}
+      <button
+        type="submit"
+        onClick={onClick}
+        disabled={disabled ?? !!isPending}
+        {...register('add')}
+      >
+        {children}
+      </button>
+    </form>
   );
 }

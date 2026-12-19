@@ -1,9 +1,16 @@
+import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$blogHandle._index';
-import {Image, getPaginationVariables} from '@shopify/hydrogen';
-import type {ArticleItemFragment} from 'storefrontapi.generated';
+import {Image} from '~/lib/hydrogen-classic/Image';
+import {getPaginationVariables} from '~/lib/hydrogen-classic/Pagination';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {CacheDefault} from '~/lib/shop';
+import {classicResult, storefrontClientContext} from '~/lib/storefront';
+
+type ArticleItemFragment = NonNullable<
+  StorefrontApi.ResultOf<typeof BLOGS_QUERY>['blog']
+>['articles']['nodes'][number];
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `Hydrogen | ${data?.blog.title ?? ''} blog`}];
@@ -33,12 +40,16 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   }
 
   const [{blog}] = await Promise.all([
-    context.storefront.query(BLOGS_QUERY, {
-      variables: {
-        blogHandle: params.blogHandle,
-        ...paginationVariables,
-      },
-    }),
+    context
+      .get(storefrontClientContext)
+      .graphql(BLOGS_QUERY, {
+        variables: {
+          blogHandle: params.blogHandle,
+          ...paginationVariables,
+        },
+        cache: CacheDefault(),
+      })
+      .then(classicResult),
     // Add other queries here, so that they are loaded in parallel
   ]);
 
@@ -116,7 +127,7 @@ function ArticleItem({
 }
 
 // NOTE: https://shopify.dev/docs/api/storefront/latest/objects/blog
-const BLOGS_QUERY = `#graphql
+const BLOGS_QUERY = gql(`
   query Blog(
     $language: LanguageCode
     $blogHandle: String!
@@ -172,4 +183,4 @@ const BLOGS_QUERY = `#graphql
       handle
     }
   }
-` as const;
+`);

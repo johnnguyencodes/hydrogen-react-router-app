@@ -2,7 +2,7 @@ import type {CustomerAddressInput} from '@shopify/hydrogen/customer-account-api-
 import type {
   AddressFragment,
   CustomerFragment,
-} from 'customer-accountapi.generated';
+} from '~/graphql/customer-account/CustomerDetailsQuery';
 import {
   data,
   Form,
@@ -12,6 +12,10 @@ import {
   type Fetcher,
 } from 'react-router';
 import type {Route} from './+types/account.addresses';
+import {
+  getCustomerAccount,
+  requireCustomerAccount,
+} from '~/lib/customer-account';
 import {
   UPDATE_ADDRESS_MUTATION,
   DELETE_ADDRESS_MUTATION,
@@ -31,14 +35,14 @@ export const meta: Route.MetaFunction = () => {
   return [{title: 'Addresses'}];
 };
 
-export async function loader({context}: Route.LoaderArgs) {
-  await context.customerAccount.handleAuthStatus();
+export async function loader({context, request}: Route.LoaderArgs) {
+  await requireCustomerAccount(context, request);
 
   return {};
 }
 
 export async function action({request, context}: Route.ActionArgs) {
-  const {customerAccount} = context;
+  const customerAccount = await getCustomerAccount(context);
 
   try {
     const form = await request.formData();
@@ -51,8 +55,7 @@ export async function action({request, context}: Route.ActionArgs) {
     }
 
     // this will ensure redirecting to login never happen for mutatation
-    const isLoggedIn = await customerAccount.isLoggedIn();
-    if (!isLoggedIn) {
+    if (!customerAccount) {
       return data(
         {error: {[addressId]: 'Unauthorized'}},
         {
@@ -70,7 +73,7 @@ export async function action({request, context}: Route.ActionArgs) {
       'address2',
       'city',
       'company',
-      'territoryCode',
+      'countryCode',
       'firstName',
       'lastName',
       'phoneNumber',
@@ -81,7 +84,8 @@ export async function action({request, context}: Route.ActionArgs) {
     for (const key of keys) {
       const value = form.get(key);
       if (typeof value === 'string') {
-        address[key] = value;
+        // Form values are strings; the API validates enum fields like countryCode.
+        Object.assign(address, {[key]: value});
       }
     }
 
@@ -89,13 +93,13 @@ export async function action({request, context}: Route.ActionArgs) {
       case 'POST': {
         // handle new address creation
         try {
-          const {data, errors} = await customerAccount.mutate(
+          const {data, errors} = await customerAccount.client.graphql(
             CREATE_ADDRESS_MUTATION,
             {
+              accessToken: customerAccount.accessToken,
               variables: {
                 address,
                 defaultAddress,
-                language: customerAccount.i18n.language,
               },
             },
           );
@@ -138,14 +142,14 @@ export async function action({request, context}: Route.ActionArgs) {
       case 'PUT': {
         // handle address updates
         try {
-          const {data, errors} = await customerAccount.mutate(
+          const {data, errors} = await customerAccount.client.graphql(
             UPDATE_ADDRESS_MUTATION,
             {
+              accessToken: customerAccount.accessToken,
               variables: {
                 address,
                 addressId: decodeURIComponent(addressId),
                 defaultAddress,
-                language: customerAccount.i18n.language,
               },
             },
           );
@@ -188,12 +192,12 @@ export async function action({request, context}: Route.ActionArgs) {
       case 'DELETE': {
         // handles address deletion
         try {
-          const {data, errors} = await customerAccount.mutate(
+          const {data, errors} = await customerAccount.client.graphql(
             DELETE_ADDRESS_MUTATION,
             {
+              accessToken: customerAccount.accessToken,
               variables: {
                 addressId: decodeURIComponent(addressId),
-                language: customerAccount.i18n.language,
               },
             },
           );
@@ -291,7 +295,8 @@ function NewAddressForm() {
     address2: '',
     city: '',
     company: '',
-    territoryCode: '',
+    // An enum now; the input still renders '' (see `?? ''` below).
+    countryCode: undefined,
     firstName: '',
     id: 'new',
     lastName: '',
@@ -466,13 +471,13 @@ export function AddressForm({
           required
           type="text"
         />
-        <label htmlFor="territoryCode">Country Code*</label>
+        <label htmlFor="countryCode">Country Code*</label>
         <input
-          aria-label="territoryCode"
+          aria-label="countryCode"
           autoComplete="country"
-          defaultValue={address?.territoryCode ?? ''}
-          id="territoryCode"
-          name="territoryCode"
+          defaultValue={address?.countryCode ?? ''}
+          id="countryCode"
+          name="countryCode"
           placeholder="Country"
           required
           type="text"

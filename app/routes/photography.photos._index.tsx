@@ -4,7 +4,7 @@ import {
   type LoaderFunctionArgs,
   type MetaFunction,
 } from 'react-router';
-import {getSeoMeta} from '@shopify/hydrogen';
+import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {photographyPhotos as pageSeoData} from '~/lib/photographyLandingPageSeoData';
 import {fetchAllPhotos} from '~/lib/photographyPageUtils';
 import PhotographyPage from '~/components/PhotographyPage';
@@ -14,6 +14,7 @@ import {
   filterPhotosByActiveFilters,
 } from '~/components/PhotoFilterBar';
 import {useMemo, useRef} from 'react';
+import {storefrontClientContext} from '~/lib/storefront';
 
 export async function loader(args: LoaderFunctionArgs) {
   const criticalData = await loadCriticalData(args);
@@ -24,7 +25,7 @@ export async function loader(args: LoaderFunctionArgs) {
 async function loadCriticalData(args: LoaderFunctionArgs) {
   const {context} = args;
 
-  const images = await fetchAllPhotos(context.storefront);
+  const images = await fetchAllPhotos(context.get(storefrontClientContext));
 
   return {
     criticalData: {

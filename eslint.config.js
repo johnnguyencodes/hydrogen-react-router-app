@@ -31,6 +31,8 @@ export default [
       '**/*.graphql.ts',
       '**/*.generated.d.ts',
       '**/.react-router/',
+      // Code copied unchanged from classic Hydrogen; see the header in each file.
+      'app/lib/hydrogen-classic/',
       '**/packages/hydrogen/dist/',
     ],
   },

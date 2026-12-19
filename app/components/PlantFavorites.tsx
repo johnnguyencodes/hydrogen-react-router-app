@@ -1,7 +1,7 @@
 import {Suspense} from 'react';
+import type {ProductsByCollectionQuery} from '~/routes/plants._index';
 import {Await, Link} from 'react-router';
 import {ArrowRight} from 'lucide-react';
-import type {ProductsByCollectionQuery} from 'storefrontapi.generated';
 import {PlantCard} from './PlantCard';
 import {Button} from '~/components/ui/button';
 

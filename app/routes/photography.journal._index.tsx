@@ -1,7 +1,7 @@
 import {Link, type LoaderFunctionArgs, type MetaFunction} from 'react-router';
 import type {Route} from './+types/photography._index';
 import {photographyJournalSeoData} from '~/lib/photographyJournalSeoData';
-import {getSeoMeta} from '@shopify/hydrogen';
+import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {PhotographyArticleSection} from '~/components/PhotographyArticleSection';
 import HeroCarousel from '~/components/HeroCarousel';
 import {photography as pageSeoData} from '~/lib/photographyLandingPageSeoData';

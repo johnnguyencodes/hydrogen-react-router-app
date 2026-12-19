@@ -1,3 +1,4 @@
+import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {
   Await,
   Link,
@@ -17,7 +18,12 @@ import {
   getEntryImage,
   stripHtml,
 } from '~/lib/plantPageUtils';
-import type {HomepagePlantsWithJournalQuery} from 'storefrontapi.generated';
+import {CacheDefault} from '~/lib/shop';
+import {classicResult, storefrontClientContext} from '~/lib/storefront';
+
+type HomepagePlantsWithJournalQuery = StorefrontApi.ResultOf<
+  typeof PRODUCTS_BY_COLLECTION_QUERY
+>;
 
 export async function loader(args: LoaderFunctionArgs) {
   // Await the critical data required to render initial state of the page
@@ -153,10 +159,13 @@ function buildPlantJournalItems(
  * Make sure to not throw any errors here, as it will cause the page to 500.
  */
 async function loadCriticalData({context}: LoaderFunctionArgs) {
-  const allPlantsCollection = context.storefront
-    .query(PRODUCTS_BY_COLLECTION_QUERY, {
+  const allPlantsCollection = context
+    .get(storefrontClientContext)
+    .graphql(PRODUCTS_BY_COLLECTION_QUERY, {
       variables: {handle: 'all-plants'},
+      cache: CacheDefault(),
     })
+    .then(classicResult)
     .catch((error) => {
       console.error(error);
       return null;
@@ -285,7 +294,7 @@ export default function Homepage() {
   );
 }
 
-const PRODUCTS_BY_COLLECTION_QUERY = `#graphql
+const PRODUCTS_BY_COLLECTION_QUERY = gql(`
   fragment homepagePlantWithJournal on Product {
     id
     title
@@ -327,4 +336,4 @@ const PRODUCTS_BY_COLLECTION_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);

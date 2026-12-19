@@ -10,9 +10,10 @@ import {
 import {masonryLayoutGroups} from '~/assets/imageData20250822';
 import MasonryGallery from '~/components/MasonryGallery';
 import {SunIcon} from 'lucide-react';
+import {storefrontClientContext} from '~/lib/storefront';
 
 export async function loader(args: LoaderFunctionArgs) {
-  const photos = await fetchAllPhotos(args.context.storefront);
+  const photos = await fetchAllPhotos(args.context.get(storefrontClientContext));
 
   return {
     criticalData: {

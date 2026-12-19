@@ -1,5 +1,11 @@
 import type {LoaderFunctionArgs} from 'react-router';
-import {getSeoMeta} from '@shopify/hydrogen';
+import {gql, type StorefrontApi} from '@shopify/hydrogen';
+import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
+import {CacheDefault} from '~/lib/shop';
+import {
+  storefrontClientContext,
+  type RequestStorefrontClient,
+} from '~/lib/storefront';
 
 // Maps a page's metaobjectType (the URL segment's category) to the field on
 // each `photo` metaobject that should be matched against the URL's handle.
@@ -14,16 +20,28 @@ const REFERENCE_FIELD_BY_METAOBJECT_TYPE: Record<
   filmformat: 'filmFormat',
 };
 
-type StorefrontClient = LoaderFunctionArgs['context']['storefront'];
+type PhotoNode = StorefrontApi.ResultOf<
+  typeof ALL_PHOTOS_QUERY
+>['metaobjects']['nodes'][number];
+type PhotoReference = NonNullable<NonNullable<PhotoNode['lens']>['reference']>;
+
+// The query only selects Metaobject fields on `reference`, so narrow the
+// reference union to the Metaobject branch.
+function asMetaobject(ref: PhotoReference | null | undefined) {
+  return ref && 'handle' in ref ? ref : undefined;
+}
 
 export async function fetchAllPhotos(
-  storefront: StorefrontClient,
+  storefront: RequestStorefrontClient,
 ): Promise<PhotographyImageWithMetadata[]> {
-  const response = await storefront.query(ALL_PHOTOS_QUERY, {
+  const {data, errors} = await storefront.graphql(ALL_PHOTOS_QUERY, {
     variables: {first: 250},
+    cache: CacheDefault(),
   });
+  if (errors) console.error(errors);
+  if (!data) throw new Error('Photo metaobjects are unavailable.');
 
-  return response.metaobjects.nodes.map((node) => ({
+  return data.metaobjects.nodes.map((node) => ({
     alt: node.alt?.value ?? '',
     image: {
       url: node.imageUrl?.value ?? '',
@@ -34,17 +52,17 @@ export async function fetchAllPhotos(
       fileType: node.fileType?.value ?? '',
       date: node.date?.value ?? '',
       index: node.index?.value ?? '',
-      filmFormat: node.filmFormat?.reference?.handle ?? '',
+      filmFormat: asMetaobject(node.filmFormat?.reference)?.handle ?? '',
       filmFormatDisplayName:
-        node.filmFormat?.reference?.displayName?.value ?? undefined,
-      cameraBody: node.cameraBody?.reference?.handle ?? '',
+        asMetaobject(node.filmFormat?.reference)?.displayName?.value ?? undefined,
+      cameraBody: asMetaobject(node.cameraBody?.reference)?.handle ?? '',
       cameraBodyDisplayName:
-        node.cameraBody?.reference?.displayName?.value ?? undefined,
-      lens: node.lens?.reference?.handle ?? '',
-      lensDisplayName: node.lens?.reference?.displayName?.value ?? undefined,
-      filmStockBrand: node.filmStock?.reference?.handle ?? '',
+        asMetaobject(node.cameraBody?.reference)?.displayName?.value ?? undefined,
+      lens: asMetaobject(node.lens?.reference)?.handle ?? '',
+      lensDisplayName: asMetaobject(node.lens?.reference)?.displayName?.value ?? undefined,
+      filmStockBrand: asMetaobject(node.filmStock?.reference)?.handle ?? '',
       filmStockDisplayName:
-        node.filmStock?.reference?.displayName?.value ?? undefined,
+        asMetaobject(node.filmStock?.reference)?.displayName?.value ?? undefined,
       isoNumber: node.iso?.value ?? '',
       aperture: node.aperture?.value ?? '',
       shutterspeed: node.shutterspeed?.value ?? '',
@@ -79,7 +97,7 @@ export async function loadPhotographyPageData(
 ) {
   const {context} = args;
 
-  const allPhotos = await fetchAllPhotos(context.storefront);
+  const allPhotos = await fetchAllPhotos(context.get(storefrontClientContext));
 
   const metaobjectType = seoData.metaobjectType ?? 'allphotos';
   const referenceField = REFERENCE_FIELD_BY_METAOBJECT_TYPE[metaobjectType];
@@ -88,7 +106,7 @@ export async function loadPhotographyPageData(
     ? allPhotos.filter(
         (photo) =>
           photo.meta[referenceField] ===
-          seoData.relativeUrlPath.split('/')[3],
+            seoData.relativeUrlPath.split('/')[3],
       )
     : allPhotos;
 
@@ -115,7 +133,7 @@ export function createPhotographyPageMeta(matches: any, data: any) {
   return getSeoMeta(rootSeo, pageSeo);
 }
 
-export const ALL_PHOTOS_QUERY = `#graphql
+export const ALL_PHOTOS_QUERY = gql(`
   query AllPhotos($first: Int!) {
     metaobjects(type: "photo", first: $first) {
       nodes {
@@ -164,4 +182,4 @@ export const ALL_PHOTOS_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);

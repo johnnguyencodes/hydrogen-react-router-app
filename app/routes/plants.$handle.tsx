@@ -1,3 +1,4 @@
+import {gql} from '@shopify/hydrogen';
 // React and Remix imports
 import {
   useLoaderData,
@@ -19,7 +20,9 @@ import {PlantPageJournalComponent} from '~/components/PlantPageJournalComponent'
 import {PlantPageTitle} from '~/components/PlantPageTitle';
 import useFancybox from '~/lib/useFancybox';
 import {Fancybox} from '@fancyapps/ui';
-import {getSeoMeta} from '@shopify/hydrogen';
+import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
+import {CacheDefault} from '~/lib/shop';
+import {classicResult, storefrontClientContext} from '~/lib/storefront';
 import {fancyboxOptions} from '~/lib/fancyboxOptions';
 
 // =========================
@@ -50,7 +53,7 @@ export async function loader(args: LoaderFunctionArgs) {
 async function loadCriticalData(args: LoaderFunctionArgs) {
   const {context, params} = args;
   const {handle} = params;
-  const {storefront} = context;
+  const storefront = context.get(storefrontClientContext);
 
   if (!handle) {
     throw new Error('Expected product handle to be defined');
@@ -112,7 +115,12 @@ async function loadCriticalData(args: LoaderFunctionArgs) {
   };
 
   // Shopify storefront query using product handle
-  const {product} = await storefront.query(PRODUCT_QUERY, {variables});
+  const {product} = classicResult(
+    await storefront.graphql(PRODUCT_QUERY, {
+      variables,
+      cache: CacheDefault(),
+    }),
+  );
 
   if (!product?.id) {
     throw new Response(null, {status: 404});
@@ -151,7 +159,7 @@ async function loadCriticalData(args: LoaderFunctionArgs) {
  */
 function loadDeferredData({context, params}: LoaderFunctionArgs) {
   const {handle} = params;
-  const {storefront} = context;
+  const storefront = context.get(storefrontClientContext);
 
   if (!handle) {
     throw new Error('Expected handle to be defined in loadDeferredData');
@@ -161,14 +169,16 @@ function loadDeferredData({context, params}: LoaderFunctionArgs) {
     variables: {
       handle,
     },
+    cache: CacheDefault(),
   };
 
-  const journalPromise = storefront.query(JOURNAL_QUERY, queryOptions);
+  const journalPromise = storefront
+    .graphql(JOURNAL_QUERY, queryOptions)
+    .then(classicResult);
 
-  const carouselCopyPromise = storefront.query(
-    CAROUSEL_COPY_QUERY,
-    queryOptions,
-  );
+  const carouselCopyPromise = storefront
+    .graphql(CAROUSEL_COPY_QUERY, queryOptions)
+    .then(classicResult);
 
   return {journalPromise, carouselCopyPromise};
   // to make this actual deferred data, wrap the return in `defer({journalPromise, carouselCopyPromise})` and then
@@ -290,7 +300,7 @@ export default function Plant() {
 /**
  * Critical product data with specific metafields defined in loadCriticalData
  */
-const PRODUCT_QUERY = `#graphql
+const PRODUCT_QUERY = gql(`
   query PlantProduct($handle: String!, $metafieldIdentifiers: [HasMetafieldsIdentifier!]!) {
     product(handle: $handle) {
       id
@@ -314,14 +324,14 @@ const PRODUCT_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);
 
 /**
  * Deferred journal query — fetches only the journal metafield by key.
  * This is different from how the metafield query is structured in the PRODUCT_QUERY because we are only querying for one singular
  * metafield, so this can be directly defined in the graphql query.
  */
-const JOURNAL_QUERY = `#graphql
+const JOURNAL_QUERY = gql(`
   query PlantJournal($handle: String!) {
     product(handle: $handle) {
       journal: metafield(namespace: "plant", key: "journal") {
@@ -332,9 +342,9 @@ const JOURNAL_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);
 
-const CAROUSEL_COPY_QUERY = `#graphql
+const CAROUSEL_COPY_QUERY = gql(`
   query PlantCarouselCopy($handle: String!) {
     product(handle: $handle) {
       journal: metafield(namespace: "plant", key: "carousel-copy") {
@@ -345,4 +355,4 @@ const CAROUSEL_COPY_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);

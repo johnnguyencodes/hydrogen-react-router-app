@@ -1,24 +1,21 @@
-import {
-  data as remixData,
-  Form,
-  NavLink,
-  Outlet,
-  useLoaderData,
-} from 'react-router';
+import {data as remixData, NavLink, Outlet, useLoaderData} from 'react-router';
 import type {Route} from './+types/account';
+import {requireCustomerAccount} from '~/lib/customer-account';
 import {CUSTOMER_DETAILS_QUERY} from '~/graphql/customer-account/CustomerDetailsQuery';
 
 export function shouldRevalidate() {
   return true;
 }
 
-export async function loader({context}: Route.LoaderArgs) {
-  const {customerAccount} = context;
-  const {data, errors} = await customerAccount.query(CUSTOMER_DETAILS_QUERY, {
-    variables: {
-      language: customerAccount.i18n.language,
+export async function loader({context, request}: Route.LoaderArgs) {
+  const customerAccount = await requireCustomerAccount(context, request);
+  const {data, errors} = await customerAccount.client.graphql(
+    CUSTOMER_DETAILS_QUERY,
+    {
+      accessToken: customerAccount.accessToken,
+      variables: {},
     },
-  });
+  );
 
   if (errors?.length || !data?.customer) {
     throw new Error('Customer not found');
@@ -88,10 +85,12 @@ function AccountMenu() {
   );
 }
 
+// A plain form: `/account/logout` is owned by the Customer Account handlers
+// in the root middleware, not by a route, so it must be a document POST.
 function Logout() {
   return (
-    <Form className="account-logout" method="POST" action="/account/logout">
+    <form className="account-logout" method="POST" action="/account/logout">
       &nbsp;<button type="submit">Sign out</button>
-    </Form>
+    </form>
   );
 }

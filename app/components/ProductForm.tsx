@@ -1,12 +1,12 @@
 import {Link, useNavigate} from 'react-router';
-import {type MappedProductOptions} from '@shopify/hydrogen';
+import {type MappedProductOptions} from '~/lib/hydrogen-classic/getProductOptions';
 import type {
   Maybe,
   ProductOptionValueSwatch,
 } from '@shopify/hydrogen/storefront-api-types';
 import {AddToCartButton} from './AddToCartButton';
 import {useAside} from './Aside';
-import type {ProductFragment} from 'storefrontapi.generated';
+import type {ProductFragment} from '~/routes/products.$handle';
 
 export function ProductForm({
   productOptions,
@@ -112,7 +112,6 @@ export function ProductForm({
                 {
                   merchandiseId: selectedVariant.id,
                   quantity: 1,
-                  selectedVariant,
                 },
               ]
             : []

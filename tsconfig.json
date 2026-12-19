@@ -7,11 +7,15 @@
     "*.ts",
     "*.tsx",
     "*.d.ts",
-    ".graphqlrc.ts",
     ".react-router/types/**/*"
   ],
   "exclude": ["node_modules", "dist", "build", "packages/**/dist/**/*"],
   "compilerOptions": {
+    "plugins": [
+      {
+        "name": "@shopify/hydrogen/ts-plugin"
+      }
+    ],
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
     "isolatedModules": true,
     "esModuleInterop": true,
@@ -27,8 +31,8 @@
     "baseUrl": ".",
     "types": [
       "@shopify/oxygen-workers-types",
+      "node",
       "react-router",
-      "@shopify/hydrogen/react-router-types",
       "vite/client"
     ],
     "paths": {

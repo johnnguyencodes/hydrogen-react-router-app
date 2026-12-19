@@ -1,7 +1,10 @@
+import {gql} from '@shopify/hydrogen';
 import {useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$blogHandle.$articleHandle';
-import {Image} from '@shopify/hydrogen';
+import {Image} from '~/lib/hydrogen-classic/Image';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {CacheDefault} from '~/lib/shop';
+import {classicResult, storefrontClientContext} from '~/lib/storefront';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `Hydrogen | ${data?.article.title ?? ''} article`}];
@@ -29,9 +32,13 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   }
 
   const [{blog}] = await Promise.all([
-    context.storefront.query(ARTICLE_QUERY, {
-      variables: {blogHandle, articleHandle},
-    }),
+    context
+      .get(storefrontClientContext)
+      .graphql(ARTICLE_QUERY, {
+        variables: {blogHandle, articleHandle},
+        cache: CacheDefault(),
+      })
+      .then(classicResult),
     // Add other queries here, so that they are loaded in parallel
   ]);
 
@@ -95,7 +102,7 @@ export default function Article() {
 }
 
 // NOTE: https://shopify.dev/docs/api/storefront/latest/objects/blog#field-blog-articlebyhandle
-const ARTICLE_QUERY = `#graphql
+const ARTICLE_QUERY = gql(`
   query Article(
     $articleHandle: String!
     $blogHandle: String!
@@ -126,4 +133,4 @@ const ARTICLE_QUERY = `#graphql
       }
     }
   }
-` as const;
+`);
