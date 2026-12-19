@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {MouseEvent} from 'react';
+import type {KeyboardEvent, MouseEvent} from 'react';
 import {CheckButton} from './CheckButton';
 import type {ImageExtended, ImageProps} from './types';
 import * as styles from './styles';
@@ -41,6 +41,13 @@ export const Image = <T extends ImageExtended>({
 
   const handleViewportClick = (event: MouseEvent<HTMLElement>) => {
     onClick(index, event);
+  };
+
+  const handleViewportKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      event.currentTarget.click();
+    }
   };
 
   const thumbnailImageProps = {
@@ -114,6 +121,9 @@ export const Image = <T extends ImageExtended>({
         data-testid="grid-gallery-item_viewport"
         style={getStyle(tileViewportStyle, styles.tileViewport, styleContext)}
         onClick={handleViewportClick}
+        role="button"
+        tabIndex={0}
+        onKeyDown={handleViewportKeyDown}
       >
         {ThumbnailImageComponent ? (
           <ThumbnailImageComponent
@@ -121,7 +131,7 @@ export const Image = <T extends ImageExtended>({
             imageProps={thumbnailProps}
           />
         ) : (
-          <img {...thumbnailProps} />
+          <img {...thumbnailProps} alt={thumbnailProps.alt} />
         )}
       </div>
       {item.thumbnailCaption && (

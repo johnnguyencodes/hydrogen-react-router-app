@@ -166,10 +166,12 @@ export function PlantPageSpecs({
           </p>
 
           <ul className="text-[var(--color-fg-text)] text-center text-pretty text-sm">
-            <li>67 μL Schultz Cactus Plus (2–2–7)</li>
-            <li>133 μL Grow More Cactus Juice (1–7–6)</li>
-            <li>133 μL epsom salt stock solution (5 g/30 mL)</li>
-            <li>30 mg chelated micronutrients</li>
+            <li>67&#8239;μL Schultz Cactus Plus (2–2–7)</li>
+            <li>133&#8239;μL Grow More Cactus Juice (1–7–6)</li>
+            <li>
+              133&#8239;μL epsom salt stock solution (5&#8239;g/30&#8239;mL)
+            </li>
+            <li>30&#8239;mg chelated micronutrients</li>
           </ul>
         </div>
         <div className="col-span-1 rounded-md bg-[var(--color-bg-2)] p-5">

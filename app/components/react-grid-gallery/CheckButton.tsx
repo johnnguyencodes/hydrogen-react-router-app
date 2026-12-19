@@ -18,12 +18,25 @@ export const CheckButton = ({
   const handleMouseOver = () => setHover(true);
   const handleMouseOut = () => setHover(false);
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      event.currentTarget.click();
+    }
+  };
+
   return (
     <div
+      role="checkbox"
+      aria-checked={isSelected}
+      tabIndex={0}
       data-testid="grid-gallery-item_check-button"
       title="Select"
       style={styles.checkButton({isVisible})}
       onClick={onClick}
+      onFocus={handleMouseOver}
+      onBlur={handleMouseOut}
+      onKeyDown={handleKeyDown}
       onMouseOver={handleMouseOver}
       onMouseOut={handleMouseOut}
     >

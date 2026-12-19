@@ -1,5 +1,5 @@
 import {Image} from '~/lib/hydrogen-classic/Image';
-import clsx from 'clsx';
+import {clsx} from 'clsx';
 import {buildPhotoMetaDataAttributes} from '~/lib/photoMetaDataAttributes';
 
 export function MasonryGalleryImage({

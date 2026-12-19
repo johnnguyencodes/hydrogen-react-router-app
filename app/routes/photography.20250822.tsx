@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/no-redundant-roles -- role="list" is deliberate: Safari/VoiceOver drops list semantics from lists with list-style: none (Tailwind preflight), and only an explicit role restores them. */
 import {useLoaderData, type LoaderFunctionArgs, type MetaFunction} from 'react-router';
 import PhotographyPage from '~/components/PhotographyPage';
 import {journal20250822 as seoData} from '~/lib/photographyJournalSeoData';
@@ -137,10 +138,10 @@ function PhotographyHero(): React.JSX.Element {
             <figure className="mt-10 border-l border-[var(--color-fg-yellow)] pl-9">
               <blockquote className="font-semibold text-[var(--color-fg-statusline-3)]">
                 <p>
-                  "Vel ultricies morbi odio facilisi ultrices accumsan donec
+                  &quot;Vel ultricies morbi odio facilisi ultrices accumsan donec
                   lacus purus. Lectus nibh ullamcorper ac dictum justo in
                   euismod. Risus aenean ut elit massa. In amet aliquet eget
-                  cras. Sem volutpat enim tristique."
+                  cras. Sem volutpat enim tristique.&quot;
                 </p>
               </blockquote>
             </figure>
@@ -252,10 +253,10 @@ function PhotographyHero(): React.JSX.Element {
             <figure className="mt-10 border-l border-[var(--color-fg-yellow)] pl-9">
               <blockquote className="font-semibold text-[var(--color-fg-statusline-3)]">
                 <p>
-                  "Vel ultricies morbi odio facilisi ultrices accumsan donec
+                  &quot;Vel ultricies morbi odio facilisi ultrices accumsan donec
                   lacus purus. Lectus nibh ullamcorper ac dictum justo in
                   euismod. Risus aenean ut elit massa. In amet aliquet eget
-                  cras. Sem volutpat enim tristique."
+                  cras. Sem volutpat enim tristique.&quot;
                 </p>
               </blockquote>
             </figure>
@@ -367,10 +368,10 @@ function PhotographyHero(): React.JSX.Element {
             <figure className="mt-10 border-l border-[var(--color-fg-yellow)] pl-9">
               <blockquote className="font-semibold text-[var(--color-fg-statusline-3)]">
                 <p>
-                  "Vel ultricies morbi odio facilisi ultrices accumsan donec
+                  &quot;Vel ultricies morbi odio facilisi ultrices accumsan donec
                   lacus purus. Lectus nibh ullamcorper ac dictum justo in
                   euismod. Risus aenean ut elit massa. In amet aliquet eget
-                  cras. Sem volutpat enim tristique."
+                  cras. Sem volutpat enim tristique.&quot;
                 </p>
               </blockquote>
             </figure>
@@ -482,10 +483,10 @@ function PhotographyHero(): React.JSX.Element {
             <figure className="mt-10 border-l border-[var(--color-fg-yellow)] pl-9">
               <blockquote className="font-semibold text-[var(--color-fg-statusline-3)]">
                 <p>
-                  "Vel ultricies morbi odio facilisi ultrices accumsan donec
+                  &quot;Vel ultricies morbi odio facilisi ultrices accumsan donec
                   lacus purus. Lectus nibh ullamcorper ac dictum justo in
                   euismod. Risus aenean ut elit massa. In amet aliquet eget
-                  cras. Sem volutpat enim tristique."
+                  cras. Sem volutpat enim tristique.&quot;
                 </p>
               </blockquote>
             </figure>
@@ -597,10 +598,10 @@ function PhotographyHero(): React.JSX.Element {
             <figure className="mt-10 border-l border-[var(--color-fg-yellow)] pl-9">
               <blockquote className="font-semibold text-[var(--color-fg-statusline-3)]">
                 <p>
-                  "Vel ultricies morbi odio facilisi ultrices accumsan donec
+                  &quot;Vel ultricies morbi odio facilisi ultrices accumsan donec
                   lacus purus. Lectus nibh ullamcorper ac dictum justo in
                   euismod. Risus aenean ut elit massa. In amet aliquet eget
-                  cras. Sem volutpat enim tristique."
+                  cras. Sem volutpat enim tristique.&quot;
                 </p>
               </blockquote>
             </figure>
@@ -867,3 +868,4 @@ export default function Route() {
     </div>
   );
 }
+/* eslint-enable jsx-a11y/no-redundant-roles */
