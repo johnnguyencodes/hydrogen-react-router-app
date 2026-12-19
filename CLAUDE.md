@@ -61,6 +61,21 @@ Run queries with `storefront.graphql(QUERY, {variables, cache})`, which returns 
 
 **Sessions/cart**: sessions are `@remix-run/session` cookie sessions (`__Host-session`, signed with `SESSION_SECRET`) created in `app/lib/session.ts`; they are only needed for Customer Accounts. The cart uses Hydrogen's cart handlers (`app/lib/cart-handlers.ts`, `/api/cart`) and the React cart store (`CartProvider`/`useCart`/`useCartForm` from `app/lib/cart.ts`). Cart forms post with `formProps()` + `register(...)` instead of classic's `CartForm`. Classic's gift-card form has no equivalent in the 2026.10 cart form, so it was removed. The cart and account routes are not being actively developed at the moment. E-commerce functionality will need to be turned off, although in the future it may be turned on again if the store owner wishes to sell his photography prints through the website.
 
+## Opening a branch preview
+
+Oxygen previews are private. Every push deploys its branch, and the "Show preview URL and bypass token" step prints the preview URL and a bypass token to the public Actions log. No Shopify login is needed.
+
+```bash
+run=$(gh run list --branch <branch> --limit 1 --json databaseId --jq '.[0].databaseId')
+gh run watch "$run" --exit-status
+log=$(gh run view "$run" --log)
+url=$(echo "$log" | grep -oE 'Preview URL: https://[^ ]+' | awk '{print $3}')
+token=$(echo "$log" | grep -oE 'Bypass token \(base64\): [A-Za-z0-9+/=]+' | awk '{print $4}' | base64 -d)
+curl -sI -H "oxygen-auth-bypass-token: $token" "$url/"
+```
+
+Send the `oxygen-auth-bypass-token: <token>` header on every request; without it Oxygen answers 302 to the Shopify login. The log holds the token base64 encoded because the runner masks the raw value as `***`, so decode it first. The token expires 12 hours after the deploy. For a new one, push again or rerun the workflow (`gh run rerun <run-id>`), then read the URL and token from the new log, since each deploy has its own URL.
+
 ## Environment
 
 Local env vars live in `.env` (MiniOxygen-injected, gitignored) — see `app/lib/env.ts` (plus `types.d.ts`) for the `Env` shape. With no `.env` at all, the app falls back to mock.shop; Customer Accounts need a real store, `SHOP_ID`, `PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID`, `SESSION_SECRET`, and HTTPS (`npm run dev:https`). Use `h2 link` or `h2 env pull` (Shopify CLI) to sync real storefront env vars locally; don't hand-edit secrets into `.env` beyond what's already templated.

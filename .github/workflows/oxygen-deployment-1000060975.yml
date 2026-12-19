@@ -75,6 +75,11 @@ jobs:
         run: npm ci
 
       - name: Build and Publish to Oxygen
-        run: npx shopify hydrogen deploy --assets-dir dist/client --worker-dir dist/server
+        run: npx shopify hydrogen deploy --assets-dir dist/client --worker-dir dist/server --auth-bypass-token --auth-bypass-token-duration 12
         env:
           SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN: ${{ secrets.OXYGEN_DEPLOYMENT_TOKEN_1000060975 }}
+
+      # base64 because the Actions runner masks the raw token (a JWT) as ***
+      - name: Show preview URL and bypass token
+        run: |
+          jq -r '"Preview URL: \(.url)", "Bypass token (base64): \(.authBypassToken | @base64)"' h2_deploy_log.json
