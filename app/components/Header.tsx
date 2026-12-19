@@ -1,5 +1,7 @@
-import {NavLink} from 'react-router';
+import {Link, NavLink} from 'react-router';
 import type {HeaderQuery} from '~/lib/fragments';
+import {useCart} from '~/lib/cart';
+import {COMMERCE_ENABLED} from '~/lib/features';
 import {useAside} from '~/components/Aside';
 import {AlignJustify} from 'lucide-react';
 
@@ -34,8 +36,18 @@ export function Header({header, publicStoreDomain}: HeaderProps) {
             />
           </div>
         </div>
-        <div className="md:hidden z-50 m-0 p-0 mr-5">
-          <HeaderMenuMobileToggle />
+        <div
+          className={`z-50 m-0 p-0 mr-5 ${COMMERCE_ENABLED ? 'flex items-center gap-3' : 'md:hidden'}`}
+        >
+          {COMMERCE_ENABLED && (
+            <>
+              <SearchToggle />
+              <CartToggle />
+            </>
+          )}
+          <div className="md:hidden">
+            <HeaderMenuMobileToggle />
+          </div>
         </div>
       </header>
     </div>
@@ -171,9 +183,25 @@ function HeaderMenuMobileToggle() {
 function SearchToggle() {
   const {open} = useAside();
   return (
-    <button className="reset" onClick={() => open('search')}>
+    <button type="button" className="reset" onClick={() => open('search')}>
       Search
     </button>
+  );
+}
+
+function CartToggle() {
+  const {open} = useAside();
+  const count = useCart((s) => s.data?.totalQuantity ?? 0);
+  return (
+    <Link
+      to="/cart"
+      onClick={(event) => {
+        event.preventDefault();
+        open('cart');
+      }}
+    >
+      Cart ({count})
+    </Link>
   );
 }
 
