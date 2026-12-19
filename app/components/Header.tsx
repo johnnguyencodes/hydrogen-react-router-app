@@ -2,6 +2,7 @@ import {Link, NavLink} from 'react-router';
 import type {HeaderQuery} from '~/lib/fragments';
 import {useCart} from '~/lib/cart';
 import {COMMERCE_ENABLED} from '~/lib/features';
+import {isHiddenSection} from '~/lib/hidden-sections';
 import {useAside} from '~/components/Aside';
 import {AlignJustify} from 'lucide-react';
 
@@ -66,12 +67,6 @@ export function HeaderMenu({
   publicStoreDomain: HeaderProps['publicStoreDomain'];
 }) {
   const headerMenuClassName = `header-menu-${viewport} flex items-center w-full`;
-  const headerMenuDivider =
-    viewport === 'mobile' ? (
-      <hr className="border border-[var(--color-fg-text)] w-25" />
-    ) : (
-      <span className="mx-2">|</span>
-    );
   const {close} = useAside();
 
   return (
@@ -79,64 +74,8 @@ export function HeaderMenu({
       <div
         className={`flex ${viewport === 'mobile' ? 'flex-col gap-4 items-end ml-auto' : 'items-center ml-auto mr-4'} `}
       >
-        {HEADER_MENU_1.items.map((item) => {
-          if (!item.url) return null;
-
-          // if the url is internal, we strip the domain
-          const url =
-            item.url.includes('myshopify.com') ||
-            item.url.includes(publicStoreDomain) ||
-            item.url.includes(primaryDomainUrl)
-              ? new URL(item.url).pathname
-              : item.url;
-          return (
-            <NavLink
-              className="header-menu-item text-[var(--color-fg-text)] mx-2"
-              end={false}
-              key={item.id}
-              onClick={close}
-              prefetch="intent"
-              style={({isActive}) => ({
-                fontWeight: isActive ? 'bold' : undefined,
-              })}
-              to={url}
-            >
-              {item.title}
-            </NavLink>
-          );
-        })}
-        {/*
-        <span className="mx-2">{headerMenuDivider}</span>
-        {HEADER_MENU_2.items.map((item) => {
-          if (!item.url) return null;
-
-          // if the url is internal, we strip the domain
-          const url =
-            item.url.includes('myshopify.com') ||
-            item.url.includes(publicStoreDomain) ||
-            item.url.includes(primaryDomainUrl)
-              ? new URL(item.url).pathname
-              : item.url;
-          return (
-            <NavLink
-              className="header-menu-item text-[var(--color-fg-text)] mx-2"
-              end={false}
-              key={item.id}
-              onClick={close}
-              prefetch="intent"
-              style={({isActive}) => ({
-                fontWeight: isActive ? 'bold' : undefined,
-              })}
-              to={url}
-            >
-              {item.title}
-            </NavLink>
-          );
-        })}
-        <span className="mx-2">{headerMenuDivider}</span>
-        */}
-        {HEADER_MENU_3.items.map((item) => {
-          if (!item.url) return null;
+        {HEADER_MENU.map((item) => {
+          if (!item.url || isHiddenSection(item.url)) return null;
 
           // if the url is internal, we strip the domain
           const url =
@@ -205,48 +144,38 @@ function CartToggle() {
   );
 }
 
-const HEADER_MENU_1 = {
-  id: '',
-  items: [
-    {
-      id: 'header-menu-photography',
-      title: 'Photography',
-      url: '/photography',
-    },
-    {
-      id: 'header-menu-plants',
-      title: 'Plants',
-      url: '/plants',
-    },
-    // {
-    //   id: 'header-menu-trails',
-    //   title: 'Trails',
-    //   url: '/trails',
-    // },
-  ],
-};
-
-const HEADER_MENU_2 = {
-  id: '',
-  items: [
-    {
-      id: 'header-menu-web-dev',
-      title: 'Web Dev',
-      url: '/web-dev',
-    },
-  ],
-};
-
-const HEADER_MENU_3 = {
-  id: '',
-  items: [
-    {
-      id: 'header-menu-about',
-      title: 'About',
-      url: '/about',
-    },
-  ],
-};
+const HEADER_MENU = [
+  {
+    id: 'header-menu-photography',
+    title: 'Photography',
+    url: '/photography',
+  },
+  {
+    id: 'header-menu-plants',
+    title: 'Plants',
+    url: '/plants',
+  },
+  {
+    id: 'header-menu-trails',
+    title: 'Trails',
+    url: '/trails',
+  },
+  {
+    id: 'header-menu-web-dev',
+    title: 'Web Dev',
+    url: '/web-dev',
+  },
+  {
+    id: 'header-menu-curios',
+    title: 'Curios',
+    url: '/curios',
+  },
+  {
+    id: 'header-menu-about',
+    title: 'About',
+    url: '/about',
+  },
+];
 
 function activeLinkStyle({
   isActive,
