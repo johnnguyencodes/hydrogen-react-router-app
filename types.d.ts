@@ -266,7 +266,6 @@ declare global {
     thumbnailImageWidth: number;
     thumbnailImageHeight: number;
     sizes: string;
-    fancyboxRef: any;
   };
 
   type JournalEntryComponentProps = {
@@ -275,16 +274,16 @@ declare global {
     parsedImageData: AdminImageWithMetadata[];
     productTitle: string;
     latestCarouselDateString: string;
-    setImageGalleryArray: React.Dispatch<
+    setImageGalleryArray?: React.Dispatch<
       React.SetStateAction<imageGalleryArray>
     >;
-    setIsImageGalleryVisible: React.Dispatch<React.SetStateAction<boolean>>;
-    isImageGalleryVisible: boolean;
-    width: number;
-    height: number;
-    setImageGalleryStartIndex: React.Dispatch<React.SetStateAction<number>>;
-    imageGalleryStartIndex: number;
-    sizes: string;
+    setIsImageGalleryVisible?: React.Dispatch<React.SetStateAction<boolean>>;
+    isImageGalleryVisible?: boolean;
+    width?: number;
+    height?: number;
+    setImageGalleryStartIndex?: React.Dispatch<React.SetStateAction<number>>;
+    imageGalleryStartIndex?: number;
+    sizes?: string;
     backgroundColor: number;
   };
 
@@ -313,11 +312,11 @@ declare global {
     pageType: string;
     publishedAt: string;
     updatedAt: string;
-    media: mediaSeoData[];
+    media: MediaSeoData[];
   };
 
   type PhotographyArticleSectionProps = {
-    pageSeoDataArray: pageSeoDataArray;
+    pageSeoDataArray: PageSeoDataArray;
     sectionTitle: string;
     sectionDescription: string;
   };

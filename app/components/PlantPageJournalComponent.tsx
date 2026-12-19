@@ -7,7 +7,6 @@ export function PlantPageJournalComponent({
   parsedImageData,
   productTitle,
   latestCarouselDateString,
-  fancyboxRef,
 }: PlantPageJournalComponentProps) {
   return (
     <Suspense fallback={<p> Loading journal...</p>}>
@@ -40,7 +39,6 @@ export function PlantPageJournalComponent({
                     productTitle={productTitle}
                     latestCarouselDateString={latestCarouselDateString}
                     backgroundColor={index % 2 === 0 ? 4 : 0}
-                    fancyboxRef={fancyboxRef}
                   />
                 ))}
               </div>

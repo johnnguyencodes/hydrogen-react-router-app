@@ -33,7 +33,11 @@ const calculateCutOff = <T extends {scaledWidth: number}>(
 
 const getRow = <T extends LayoutItem = Image>(
   images: T[],
-  {containerWidth, rowHeight, margin}: BuildLayoutOptions & {rowHeight: number; margin: number},
+  {
+    containerWidth,
+    rowHeight,
+    margin,
+  }: BuildLayoutOptions & {rowHeight: number; margin: number},
 ): [ImageExtendedRow<T>, T[]] => {
   const row: ImageExtendedRow<T> = [];
   const imgMargin = 2 * margin;

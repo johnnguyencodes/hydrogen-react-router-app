@@ -1,3 +1,5 @@
+import type {FancyboxOptions} from '@fancyapps/ui/dist/fancybox/';
+
 import {humanizeHandle} from './photoMetaDataAttributes';
 
 // The trigger anchors always point at the raw, untransformed Shopify CDN
@@ -555,7 +557,7 @@ function advanceZoomPhase(
   panzoom.execute('zoomTo', {scale: panzoom.getScale('base')});
 }
 
-export const fancyboxOptions = {
+export const fancyboxOptions: Partial<FancyboxOptions> = {
   on: {
     // Fires before Carousel builds each slide's <img>, so mutating the
     // slide objects here (rather than the DOM later) is race-free: the
