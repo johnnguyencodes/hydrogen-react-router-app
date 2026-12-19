@@ -26,6 +26,7 @@ import {
 } from '~/components/AnalyticsTrackers';
 import {CartProvider} from '~/lib/cart';
 import {cartHandlers} from '~/lib/cart-handlers';
+import {getCommerceRedirect} from '~/lib/commerce-redirects';
 import {useNonce} from '~/lib/csp';
 import {
   createRequestCustomerAccount,
@@ -68,6 +69,10 @@ export type RootLoader = typeof loader;
 export const middleware: Route.MiddlewareFunction[] = [
   async ({context, request: rawRequest, url}, next) => {
     const request = toRoutedRequest(rawRequest, url);
+
+    const commerceRedirect = getCommerceRedirect(request);
+    if (commerceRedirect) return commerceRedirect;
+
     const env = context.get(envContext);
     const storefrontClient = createRequestStorefrontClient(
       request,
