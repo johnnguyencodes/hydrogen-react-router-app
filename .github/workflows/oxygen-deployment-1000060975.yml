@@ -80,4 +80,5 @@ jobs:
           SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN: ${{ secrets.OXYGEN_DEPLOYMENT_TOKEN_1000060975 }}
 
       - name: Show preview URL and bypass token
-        run: jq -r '"Preview URL: \(.url)", "Bypass token: \(.authBypassToken)"' h2_deploy_log.json
+        run: |
+          jq -r '"Preview URL: \(.url)", "Bypass token: \(.authBypassToken)"' h2_deploy_log.json
