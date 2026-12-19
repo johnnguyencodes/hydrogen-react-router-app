@@ -6,10 +6,10 @@ import type {
   StyleProp,
 } from './types';
 
-export const getStyle = (
-  styleProp: StyleProp | undefined,
-  fallback: StyleFunction,
-  context: StyleFunctionContext,
+export const getStyle = <T extends ImageExtended = ImageExtended>(
+  styleProp: StyleProp<T> | undefined,
+  fallback: StyleFunction<T>,
+  context: StyleFunctionContext<T>,
 ): CSSProperties => {
   if (typeof styleProp === 'function') {
     return styleProp(context);

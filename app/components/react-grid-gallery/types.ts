@@ -19,6 +19,7 @@ export interface Image {
   width: number;
   height: number;
   nano?: string;
+  src?: string;
   alt?: string;
   tags?: ImageTag[];
   isSelected?: boolean;
@@ -50,15 +51,15 @@ export type EventHandler<T extends Image = Image> = (
   event: MouseEvent<HTMLElement>,
 ) => void;
 
-export type StyleFunctionContext<T extends Image = Image> = {
+export type StyleFunctionContext<T extends Image = ImageExtended> = {
   item: T;
 };
 
-export type StyleFunction<T extends Image = Image> = (
-  context: StyleFunctionContext,
+export type StyleFunction<T extends Image = ImageExtended> = (
+  context: StyleFunctionContext<T>,
 ) => CSSProperties;
 
-export type StyleProp<T extends Image = Image> =
+export type StyleProp<T extends Image = ImageExtended> =
   | CSSProperties
   | StyleFunction<T>;
 
@@ -73,14 +74,14 @@ export interface ImageProps<T extends ImageExtended = ImageExtended> {
   thumbnailStyle: StyleProp<T>;
   tagStyle: StyleProp<T>;
   height?: number;
-  thumbnailImageComponent?: ComponentType<ThumbnailImageProps>;
+  thumbnailImageComponent?: ComponentType<ThumbnailImageProps<T>>;
 }
 
 export interface ThumbnailImageComponentImageProps {
   key: string | number;
-  src: string;
+  src?: string;
   alt: string;
-  title: string | null;
+  title?: string;
   style: CSSProperties;
 }
 
