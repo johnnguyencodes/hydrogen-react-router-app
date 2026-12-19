@@ -4,34 +4,49 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-A Shopify Hydrogen storefront ("Plants") built on React Router 7, deployed to Shopify Oxygen. It's a personal photography/plant journal site: product/collection/cart/account routes alongside `photography.*`, `plants.blog.*`, `about`, `trails`, and `web-dev` content routes.
+A Shopify Hydrogen storefront ("Plants") built on React Router 7 and Hydrogen 2026.10 (the framework-agnostic server-handler library, not classic Hydrogen), deployed to Shopify Oxygen. It's a personal photography/plant journal site: product/collection/cart/account routes alongside `photography.*`, `plants.blog.*`, `about`, `trails`, and `web-dev` content routes.
 
 Currently, the product, cart, and account routes are not being actively worked on and are not displayed in the website's menu in the header.
 
 ## Commands
 
 ```bash
-npm run dev         # start local dev server (shopify hydrogen dev --codegen)
-npm run build       # production build (shopify hydrogen build --codegen)
-npm run preview     # preview a production build
+npm run dev         # local dev server (vite dev, MiniOxygen via the oxygen() Vite plugin)
+npm run dev:https   # same, over local HTTPS (needed to test Customer Account login)
+npm run build       # production build (react-router build -> dist/client + dist/server)
+npm run preview     # build, then preview the production build (vite preview)
 npm run lint        # eslint .
-npm run typecheck   # react-router typegen && tsc --noEmit
-npm run codegen     # regenerate GraphQL types (shopify hydrogen codegen && react-router typegen)
+npm run typecheck   # react-router typegen && tsc --noEmit && hydrogen gql check --fail-on-warn
 ```
 
 There is no test suite/runner configured in this repo (no test script, no `*.test.*` files). Don't assume Jest/Vitest exists.
 
-Run `npm run codegen` after adding or editing any GraphQL query/mutation/fragment — it regenerates `storefrontapi.generated.d.ts` and `customer-accountapi.generated.d.ts`, which route types depend on. Run `npm run typecheck` after route or loader changes since React Router generates per-route types under `.react-router/` (`./+types/<route>`).
+There is no codegen step any more. GraphQL types come from gql.tada at type-check time (see the GraphQL section below). Run `npm run typecheck` after route, loader or query changes: React Router generates per-route types under `.react-router/` (`./+types/<route>`), and `hydrogen gql check` validates every `gql()` document against the API schema. `tsc` does not catch fields that don't exist in the schema, so don't skip the gql check. Because `tsc` currently exits non-zero on existing errors, the `&&` chain stops before the gql check; run `npx hydrogen gql check --fail-on-warn` on its own too.
+
+Deploys go through the GitHub Action (`.github/workflows/oxygen-deployment-*.yml`), which runs `shopify hydrogen deploy --assets-dir dist/client --worker-dir dist/server`. Don't deploy by hand.
 
 ## Architecture
 
-**Routing**: File-based routing via `@react-router/fs-routes` (`app/routes.ts` → `flatRoutes()`), wrapped in `hydrogenRoutes()` from `@shopify/hydrogen`. Routes live in `app/routes/` using flat-file naming (e.g. `photography.film-and-gear.nikon-f6.tsx` → `/photography/film-and-gear/nikon-f6`). `$` segments are splat/catch-all routes (e.g. `account.$.tsx`, `$.tsx` as the 404 catch-all). Bracketed filenames like `[robots.txt].tsx` and `[sitemap.xml].tsx` produce literal static paths.
+**Routing**: File-based routing via `@react-router/fs-routes` (`app/routes.ts` → `flatRoutes()`). (Classic Hydrogen's `hydrogenRoutes()` wrapper is gone.) Routes live in `app/routes/` using flat-file naming (e.g. `photography.film-and-gear.nikon-f6.tsx` → `/photography/film-and-gear/nikon-f6`). `$` segments are splat/catch-all routes (e.g. `account.$.tsx`, `$.tsx` as the 404 catch-all). Bracketed filenames like `[robots.txt].tsx` and `[sitemap.xml].tsx` produce literal static paths.
 
-**Request lifecycle**: `server.ts` is the Oxygen worker entry. It builds a per-request `HydrogenRouterContextProvider` via `app/lib/context.ts` (`createHydrogenRouterContext`), then hands off to React Router's request handler. It also commits session cookies and runs `storefrontRedirect` for unmatched 404s. Any new backend integration (CMS client, 3P SDK, etc.) should be added to `additionalContext` in `app/lib/context.ts`, which augments the global `HydrogenAdditionalContext` type so it's available as `context.<name>` in every loader/action.
+**Request lifecycle**: `server.ts` is the Oxygen worker entry. It only puts the Oxygen bindings into a React Router `RouterContextProvider` (`envContext` from `app/lib/env.ts`; `cacheContext`/`waitUntilContext` from `app/lib/worker-context.ts`) and calls React Router's request handler. Everything Shopify-specific happens in the root route `middleware` in `app/root.tsx` (enabled by `future.v8_middleware` in `react-router.config.ts`):
+1. creates the request's Storefront client (`createRequestStorefrontClient` in `app/lib/storefront.ts`; mock.shop when `MOCK_SHOP=1` or there is no `PUBLIC_STORE_DOMAIN`) and, when configured, the Customer Account client (`app/lib/customer-account.ts`);
+2. lets `handleShopifyRoutes` answer the URLs Hydrogen's handlers own, before any route runs: `/api/cart` (cart reads/changes), the Storefront API proxy, cart permalinks `/cart/<variant>:<qty>`, `/discount/<code>`, and `/account/login|authorize|refresh|logout`. There are no route files for these URLs, so don't add any;
+3. after the route renders, commits session cookies, calls `handleShopifyRedirects` on a 404 (Shopify admin URL redirects), and applies the Storefront API response headers.
 
-**Root layout** (`app/root.tsx`): loads header/footer menu data (`HEADER_QUERY`/`FOOTER_QUERY` from `app/lib/fragments.ts`), sets up `Analytics.Provider`, and renders `PageLayout`. `shouldRevalidate` is customized to skip root-loader revalidation on GET sub-navigations for performance — be aware this can cause stale header/footer/cart data if you don't account for it. Stylesheets (`tailwind.css`, `reset.css`, `app.css`) are linked directly in the `Layout` component rather than via route `links()`, intentionally, to avoid an HMR `insertBefore` bug.
+Middleware only runs when some route matches, which is one reason the `$.tsx` catch-all must stay. Loaders read clients with `context.get(storefrontClientContext)` (and `requireCustomerAccount(context, request)` / `getCustomerAccount(context)` for accounts), not `context.storefront`. For a new backend integration, create a `createContext()` key, set it in the root middleware, and read it with `context.get()`.
 
-**GraphQL**: Two separate GraphQL projects configured in `.graphqlrc.ts` — the Storefront API (queries anywhere under `app/**` except `app/graphql/`) and the Customer Account API (`app/graphql/customer-account/*`). Shared fragments (cart, header, footer) live in `app/lib/fragments.ts`. Types are generated, not hand-written — never manually edit `storefrontapi.generated.d.ts` / `customer-accountapi.generated.d.ts`.
+**Root layout** (`app/root.tsx`): loads header/footer menu data (`HEADER_QUERY`/`FOOTER_QUERY` from `app/lib/fragments.ts`, `Cache.long()`), renders `<ShopifyScripts>` (from `@shopify/hydrogen/react`; Shopify analytics and consent, `{mode: 'no-banner'}` in `app/lib/shop.ts`) in `<head>`, wraps the app in `CartProvider` plus the trackers in `app/components/AnalyticsTrackers.tsx`, and renders `PageLayout`. `shouldRevalidate` is customized to skip root-loader revalidation on GET sub-navigations for performance — be aware this can cause stale header/footer/cart data if you don't account for it. Stylesheets (`tailwind.css`, `reset.css`, `app.css`) are linked directly in the `Layout` component rather than via route `links()`, intentionally, to avoid an HMR `insertBefore` bug.
+
+**GraphQL**: queries are written with `gql()`. Use `gql` from `@shopify/hydrogen` for the Storefront API (anywhere under `app/`), and `gql` from `@shopify/hydrogen/customer-account` for the Customer Account API (`app/graphql/customer-account/*`). Pass fragments as the second argument (`gql(source, [FRAGMENT])`) or define them inline in the same document, and never interpolate with `${}`, which loses the types. Result types are inferred by gql.tada (through the `@shopify/hydrogen/ts-plugin` in `tsconfig.json`, whose generated `*-graphql-env.d.ts` files are gitignored). No `*.generated.d.ts` files and no `.graphqlrc.ts` exist. To name a type, derive it from the query: `StorefrontApi.ResultOf<typeof MY_QUERY>['product']` (`StorefrontApi` from `@shopify/hydrogen`; use `ResultOf` from `gql.tada` for Customer Account documents). `ResultOf` on a fragment-only document gives `never`, so index into the query result instead. Union fields (for example a metafield `reference` or search results) come back typed as the full union and need narrowing. `$country`/`$language` are filled in automatically.
+
+Run queries with `storefront.graphql(QUERY, {variables, cache})`, which returns `{data, errors, headers}` and does not throw on GraphQL errors. Two things differ from classic Hydrogen:
+- The new client caches nothing unless you pass `cache`. Pass `CacheDefault()` (from `app/lib/shop.ts`, classic's default: maxAge 1s, SWR 1 day), `Cache.long()` or `Cache.short()`, matching what the page needs.
+- Existing loaders wrap the result in `classicResult()` (`app/lib/storefront.ts`), which returns classic's `{...data, errors}` shape and logs errors in development. New code can use `{data, errors}` directly.
+
+**Classic Hydrogen helpers**: 2026.10 removed `Image`, `Money`, `Pagination`/`getPaginationVariables`, `getSeoMeta`, the sitemap helpers, `CartForm`/`useOptimisticCart`, `Analytics.*` and the product-option helpers. To keep rendering identical, copies live in `app/lib/hydrogen-classic/` (vendored from 2026.4.9, MIT; ignored by ESLint, don't refactor them), plus `app/components/Money.tsx` (built on `formatMoney`) and `app/lib/sitemap.ts`. Import these from there, not from `@shopify/hydrogen`.
+
+**CSP**: built in `app/entry.server.tsx` with `createContentSecurityPolicy` from `@shopify/hydrogen`. Add a new external image/media/script origin to its `directives` (`files.johnnguyen.codes` is already allowed for images, media and connect). The nonce is shared through `app/lib/csp.ts` (`NonceProvider`/`useNonce`).
 
 **React Router, not Remix**: this project migrated from Remix to React Router v7. Always import router hooks/components (`useLoaderData`, `Link`, `Form`, `useNavigation`, `useSubmit`, etc.) from `react-router`, never from `@remix-run/react` or `react-router-dom`. See `.cursor/rules/hydrogen-react-router.mdc` for the full Remix→React Router package mapping if porting old examples.
 
@@ -41,8 +56,8 @@ Run `npm run codegen` after adding or editing any GraphQL query/mutation/fragmen
 
 **Plants section**: each plant is modeled as a Shopify product (`plants.$handle.tsx`), with plant-specific data stored in `plant.*` metafields (`images`, `acquisition`, `measurement`, `watering-frequency`, `llifle-database-link`) rather than product options/variants — see the metafield JSON shape documented inline in the route's `loader`. A per-plant `journal` metafield holds a JSON array of dated entries, deferred-loaded and rendered via `PlantPageJournalComponent`/`JournalEntry`. `app/lib/plantPageUtils.ts` has the shared helpers for parsing metafields and deriving the latest carousel images/date. Plant care/how-to content lives in static `plants.blog.*` routes (soil, fertilizer-and-watering, plant-shelf-setup-and-care, recommended-sellers, knowledge-center), distinct from the photography journal.
 
-**Sessions/cart**: custom session handling in `app/lib/session.ts` (`AppSession`), wired into the Hydrogen context in `app/lib/context.ts`. Cart uses a custom `CART_QUERY_FRAGMENT` from `app/lib/fragments.ts`. However, the cart route is not being actively developed at the moment. E-commerce functionality will need to be turned off, although in the future it may be turned on again if the store owner wishes to sell his photography prints through the website.
+**Sessions/cart**: sessions are `@remix-run/session` cookie sessions (`__Host-session`, signed with `SESSION_SECRET`) created in `app/lib/session.ts`; they are only needed for Customer Accounts. The cart uses Hydrogen's cart handlers (`app/lib/cart-handlers.ts`, `/api/cart`) and the React cart store (`CartProvider`/`useCart`/`useCartForm` from `app/lib/cart.ts`). Cart forms post with `formProps()` + `register(...)` instead of classic's `CartForm`. Classic's gift-card form has no equivalent in the 2026.10 cart form, so it was removed. The cart and account routes are not being actively developed at the moment. E-commerce functionality will need to be turned off, although in the future it may be turned on again if the store owner wishes to sell his photography prints through the website.
 
 ## Environment
 
-Local env vars live in `.env` (MiniOxygen-injected, gitignored) — see `env.d.ts`/`types.d.ts` for the `Env` shape. Use `h2 link` or `h2 env pull` (Shopify CLI) to sync real storefront env vars locally; don't hand-edit secrets into `.env` beyond what's already templated.
+Local env vars live in `.env` (MiniOxygen-injected, gitignored) — see `app/lib/env.ts` (plus `types.d.ts`) for the `Env` shape. With no `.env` at all, the app falls back to mock.shop; Customer Accounts need a real store, `SHOP_ID`, `PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID`, `SESSION_SECRET`, and HTTPS (`npm run dev:https`). Use `h2 link` or `h2 env pull` (Shopify CLI) to sync real storefront env vars locally; don't hand-edit secrets into `.env` beyond what's already templated.
