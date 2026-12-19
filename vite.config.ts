@@ -38,6 +38,10 @@ export default defineConfig({
        * @see https://vitejs.dev/config/dep-optimization-options
        */
       include: [
+        // CJS dependencies of flowbite-react that workerd can't load as ESM
+        // (added by MiniOxygen during dev on Vite 8).
+        'debounce',
+        'classnames',
         'react-router > set-cookie-parser',
         'react-router > cookie',
         'react-router',
