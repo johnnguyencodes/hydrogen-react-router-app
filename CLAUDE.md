@@ -16,10 +16,11 @@ npm run dev:https   # same, over local HTTPS (needed to test Customer Account lo
 npm run build       # production build (react-router build -> dist/client + dist/server)
 npm run preview     # build, then preview the production build (vite preview)
 npm run lint        # eslint .
+npm test            # vitest run
 npm run typecheck   # react-router typegen && tsc --noEmit && hydrogen gql check --fail-on-warn
 ```
 
-There is no test suite/runner configured in this repo (no test script, no `*.test.*` files). Don't assume Jest/Vitest exists.
+Unit tests use Vitest (`npm test`, which runs `vitest run`; config in `vitest.config.ts`). Tests sit next to the code as `app/**/*.test.ts` and import `describe`/`it`/`expect` explicitly from `vitest`. They currently cover only the pure helpers in `plantPageUtils.ts` and `photographyPageUtils.ts`; there are no component or route tests. CI runs them after lint and typecheck.
 
 There is no codegen step any more. GraphQL types come from gql.tada at type-check time (see the GraphQL section below). Run `npm run typecheck` after route, loader or query changes: React Router generates per-route types under `.react-router/` (`./+types/<route>`), and `hydrogen gql check` validates every `gql()` document against the API schema. `tsc` does not catch fields that don't exist in the schema, so don't skip the gql check. Because `tsc` currently exits non-zero on existing errors, the `&&` chain stops before the gql check; run `npx hydrogen gql check --fail-on-warn` on its own too.
 
