@@ -30,6 +30,62 @@ function getISODate(date: Date | string) {
   return new Date(date).toISOString().split('T')[0];
 }
 
+export function parseJsonOr<T>(raw: string | null | undefined, fallback: T): T {
+  if (raw === null || raw === undefined) return fallback;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return parsed === null ? fallback : (parsed as T);
+  } catch {
+    return fallback;
+  }
+}
+
+export type PlantMetafieldRawValues = {
+  images?: string | null;
+  acquisition?: string | null;
+  measurement?: string | null;
+};
+
+export type PreparedPlantData = {
+  parsedImageData: AdminImageWithMetadata[];
+  parsedAcquisition: AcquisitionData | null;
+  parsedMeasurement: MeasurementDataArray;
+};
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// The page reads `image.url`, `meta.index` and `meta.date` from every entry, and
+// an unparseable date makes `toISOString` throw.
+function isPlantImage(value: unknown): value is AdminImageWithMetadata {
+  if (!isObject(value) || !isObject(value.image) || !isObject(value.meta)) {
+    return false;
+  }
+  const {date} = value.meta;
+  return typeof date === 'string' && !Number.isNaN(Date.parse(date));
+}
+
+export function preparePlantData(
+  raw: PlantMetafieldRawValues,
+): PreparedPlantData {
+  const parsedImages = parseJsonOr<unknown>(raw.images, []);
+  const parsedMeasurementValue = parseJsonOr<unknown>(raw.measurement, []);
+  const parsedAcquisitionValue = parseJsonOr<unknown>(raw.acquisition, null);
+
+  return {
+    parsedImageData: Array.isArray(parsedImages)
+      ? parsedImages.filter(isPlantImage)
+      : [],
+    parsedAcquisition: isObject(parsedAcquisitionValue)
+      ? (parsedAcquisitionValue as AcquisitionData)
+      : null,
+    parsedMeasurement: Array.isArray(parsedMeasurementValue)
+      ? (parsedMeasurementValue.filter(isObject) as MeasurementDataArray)
+      : [],
+  };
+}
+
 export function extractMetafieldValues(
   metafields: PlantCriticalMetafield[],
 ): Record<string, string> {

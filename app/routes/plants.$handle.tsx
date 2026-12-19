@@ -12,6 +12,7 @@ import {
   getLatestCarouselDate,
   getLatestCarouselImages,
   extractMetafieldValues,
+  preparePlantData,
   returnFormattedDate,
 } from '../lib/plantPageUtils';
 import {PlantPageDescription} from '~/components/PlantPageDescription';
@@ -132,19 +133,23 @@ async function loadCriticalData(args: LoaderFunctionArgs) {
 
   const {metaDescription} = metafieldValues;
 
+  const firstImage = product.images?.nodes?.[0];
+
   const plantPageSeoData = {
     title: product.title,
     description: metaDescription ?? '',
     url: `https://www.johnnguyen.codes/plants/${product.handle}`,
     relativeUrlPath: `/plants/${product.handle}`,
-    media: [
-      {
-        url: product.images.nodes[0].url,
-        width: product.images.nodes[0].width,
-        height: product.images.nodes[0].height,
-        altText: product.images.nodes[0].altText,
-      },
-    ],
+    media: firstImage
+      ? [
+          {
+            url: firstImage.url,
+            width: firstImage.width,
+            height: firstImage.height,
+            altText: firstImage.altText,
+          },
+        ]
+      : [],
   };
 
   return {
@@ -176,12 +181,8 @@ function loadDeferredData({context, params}: LoaderFunctionArgs) {
     .graphql(JOURNAL_QUERY, queryOptions)
     .then(classicResult);
 
-  const carouselCopyPromise = storefront
-    .graphql(CAROUSEL_COPY_QUERY, queryOptions)
-    .then(classicResult);
-
-  return {journalPromise, carouselCopyPromise};
-  // to make this actual deferred data, wrap the return in `defer({journalPromise, carouselCopyPromise})` and then
+  return {journalPromise};
+  // to make this actual deferred data, wrap the return in `defer({journalPromise})` and then
   // use <Suspense> and <Await> to stream in data after critical data is retrieved
   // <Suspense fallback={<JournalSkeleton />}>
   // <Await resolve={journalPromise}>
@@ -218,16 +219,18 @@ export default function Plant() {
   const metafieldValues = extractMetafieldValues(
     product.metafields.filter(Boolean) as PlantCriticalMetafield[],
   );
-  const {acquisition, measurement, llifleDatabaseLink, wateringFrequency} =
-    metafieldValues;
+  const {llifleDatabaseLink, wateringFrequency} = metafieldValues;
+
+  const {parsedImageData, parsedAcquisition, parsedMeasurement} =
+    preparePlantData({
+      images: metafieldValues.images,
+      acquisition: metafieldValues.acquisition,
+      measurement: metafieldValues.measurement,
+    });
 
   // image data manipulation
-  const rawImageData = metafieldValues.images;
-  const parsedImageData = JSON.parse(rawImageData) as AdminImageWithMetadata[];
   const carouselImages = returnCarouselImages(parsedImageData);
-  const latestCarouselDateString = getLatestCarouselDate(
-    carouselImages,
-  ) as string;
+  const latestCarouselDateString = getLatestCarouselDate(carouselImages) ?? '';
   const carouselImagesDate = new Date(latestCarouselDateString);
   const formattedCarousalImagesDate = carouselImagesDate.toLocaleString(
     'en-US',
@@ -242,13 +245,19 @@ export default function Plant() {
     latestCarouselDateString,
   );
 
-  const additionalDescription = `<p class="p1">(Plant photos taken on ${formattedCarousalImagesDate})`;
+  const additionalDescription = latestCarouselDateString
+    ? `<p class="p1">(Plant photos taken on ${formattedCarousalImagesDate})`
+    : '';
   const modifiedProductDescription =
     product.descriptionHtml + additionalDescription;
-  const parsedAcquisition = JSON.parse(acquisition) as AcquisitionData;
-  const parsedMeasurement = JSON.parse(measurement) as MeasurementDataArray;
-  const datePlantAcquired = returnFormattedDate(parsedAcquisition.date);
-  const dateMeasurementTaken = returnFormattedDate(parsedMeasurement[0].date);
+  const datePlantAcquired =
+    typeof parsedAcquisition?.date === 'string'
+      ? returnFormattedDate(parsedAcquisition.date)
+      : '';
+  const dateMeasurementTaken =
+    typeof parsedMeasurement[0]?.date === 'string'
+      ? returnFormattedDate(parsedMeasurement[0].date)
+      : '';
 
   /**
    * HTML markup starts here
@@ -335,19 +344,6 @@ const JOURNAL_QUERY = gql(`
   query PlantJournal($handle: String!) {
     product(handle: $handle) {
       journal: metafield(namespace: "plant", key: "journal") {
-        namespace
-        key
-        value
-        type
-      }
-    }
-  }
-`);
-
-const CAROUSEL_COPY_QUERY = gql(`
-  query PlantCarouselCopy($handle: String!) {
-    product(handle: $handle) {
-      journal: metafield(namespace: "plant", key: "carousel-copy") {
         namespace
         key
         value

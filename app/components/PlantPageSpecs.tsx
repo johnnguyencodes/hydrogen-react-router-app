@@ -79,12 +79,12 @@ export function PlantPageSpecs({
                     {parsedAcquisition.method}
                   </p>
                 )}
-                {parsedAcquisition?.pText.length > 0 && (
+                {parsedAcquisition?.pText?.length ? (
                   <p className="text-[var(--color-fg-text)] text-sm">
                     {parsedAcquisition.pText}
                   </p>
-                )}
-                {parsedAcquisition?.aHref.length > 0 && (
+                ) : null}
+                {parsedAcquisition?.aHref?.length ? (
                   <a
                     href={parsedAcquisition.aHref}
                     target="_blank"
@@ -96,17 +96,17 @@ export function PlantPageSpecs({
                       <ExternalLink size="16" className="ml-1" />
                     </span>
                   </a>
-                )}
-                {parsedAcquisition?.date.length > 0 && (
+                ) : null}
+                {parsedAcquisition?.date?.length ? (
                   <p className="text-[var(--color-fg-text)] text-sm">
                     {datePlantAcquired}
                   </p>
-                )}
+                ) : null}
               </div>
             )}
           </div>
         )}
-        {parsedMeasurement && (
+        {parsedMeasurement.length > 0 && (
           <div className="col-span-1 rounded-md bg-[var(--color-bg-2)] p-5">
             <div className="flex flex-col items-center justify-center">
               <IconBadge icon={Ruler} size={34} />
