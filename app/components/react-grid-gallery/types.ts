@@ -29,7 +29,9 @@ export interface Image {
   orientation?: number;
 }
 
-export type ImageExtended<T extends Image = Image> = T & {
+export type LayoutItem = {width: number; height: number; orientation?: number};
+
+export type ImageExtended<T extends LayoutItem = Image> = T & {
   scaledWidth: number;
   scaledHeight: number;
   viewportWidth: number;
@@ -43,7 +45,7 @@ export interface BuildLayoutOptions {
   margin?: number;
 }
 
-export type ImageExtendedRow<T extends Image = Image> = ImageExtended<T>[];
+export type ImageExtendedRow<T extends LayoutItem = Image> = ImageExtended<T>[];
 
 export type EventHandler<T extends Image = Image> = (
   index: number,

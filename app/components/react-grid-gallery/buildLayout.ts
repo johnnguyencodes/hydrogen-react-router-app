@@ -1,11 +1,12 @@
 import type {
   ImageExtended,
   Image,
+  LayoutItem,
   BuildLayoutOptions,
   ImageExtendedRow,
 } from './types';
 
-const calculateCutOff = <T extends ImageExtended = ImageExtended>(
+const calculateCutOff = <T extends {scaledWidth: number}>(
   items: T[],
   totalRowWidth: number,
   protrudingWidth: number,
@@ -30,9 +31,9 @@ const calculateCutOff = <T extends ImageExtended = ImageExtended>(
   return cutOff;
 };
 
-const getRow = <T extends Image = Image>(
+const getRow = <T extends LayoutItem = Image>(
   images: T[],
-  {containerWidth, rowHeight, margin}: BuildLayoutOptions,
+  {containerWidth, rowHeight, margin}: BuildLayoutOptions & {rowHeight: number; margin: number},
 ): [ImageExtendedRow<T>, T[]] => {
   const row: ImageExtendedRow<T> = [];
   const imgMargin = 2 * margin;
@@ -40,7 +41,7 @@ const getRow = <T extends Image = Image>(
 
   let totalRowWidth = 0;
   while (items.length > 0 && totalRowWidth < containerWidth) {
-    const item = items.shift();
+    const item = items.shift()!; // non-null: loop guard checks items.length
     const scaledWidth = Math.floor(rowHeight * (item.width / item.height));
     const extendedItem: ImageExtended<T> = {
       ...item,
@@ -67,9 +68,9 @@ const getRow = <T extends Image = Image>(
   return [row, items];
 };
 
-const getRows = <T extends Image = Image>(
+const getRows = <T extends LayoutItem = Image>(
   images: T[],
-  options: BuildLayoutOptions,
+  options: BuildLayoutOptions & {rowHeight: number; margin: number},
   rows: ImageExtendedRow<T>[] = [],
 ): ImageExtendedRow<T>[] => {
   const [row, imagesLeft] = getRow(images, options);
@@ -84,7 +85,7 @@ const getRows = <T extends Image = Image>(
   return nextRows;
 };
 
-export const buildLayout = <T extends Image = Image>(
+export const buildLayout = <T extends LayoutItem = Image>(
   images: T[],
   {containerWidth, maxItems, rowHeight, margin}: BuildLayoutOptions,
 ): ImageExtendedRow<T>[] => {
@@ -98,10 +99,10 @@ export const buildLayout = <T extends Image = Image>(
   return getRows(images, options);
 };
 
-export const buildLayoutFlat = <T extends Image = Image>(
+export const buildLayoutFlat = <T extends LayoutItem = Image>(
   images: T[],
   options: BuildLayoutOptions,
 ): ImageExtendedRow<T> => {
   const rows = buildLayout(images, options);
-  return [].concat.apply([], rows);
+  return ([] as ImageExtendedRow<T>).concat(...rows);
 };
