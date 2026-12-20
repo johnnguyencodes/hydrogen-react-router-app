@@ -39,14 +39,13 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 const journalProps: PhotographyArticleSectionProps = {
   pageSeoDataArray: photographyJournalSeoData,
   sectionTitle: 'My journal',
-  sectionDescription:
-    'AA place for reflections about photographyA place for reflections about photographyA place for reflections about photographyA place for reflections about photographyA place for reflections about photographyA place for reflections about photographyA place for reflections about photographyA place for reflections about photography place for reflections about photography',
+  sectionDescription: 'Notes and photos from each roll and shoot.',
 };
 
 const carouselItems = [
   <div
     key="1"
-    className="flex h-96 items-center justify-center bg-[url('https://files.johnnguyen.codes/cdn/shop/files/photography--2025-11-13--001--full-frame--nikon-d850--35mm-105mm-zoom-ais--45mp--iso-1000--f8--1-250s.webp')] bg-cover bg-center text-[var(--color-fg-text)]"
+    className="flex h-96 items-center justify-center bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--001--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-1000--f8--1-250s.webp')] bg-cover bg-center text-[var(--color-fg-text)]"
   >
     <div className="text-center">
       <h1 className="text-5xl font-bold mb-2">The Photography Shelf</h1>
@@ -55,7 +54,7 @@ const carouselItems = [
   </div>,
   <div
     key="2"
-    className="flex h-96 items-center justify-center bg-[url('https://files.johnnguyen.codes/cdn/shop/files/photography--2025-11-13--002--full-frame--nikon-d850--35mm-105mm-zoom-ais--45mp--iso-64--f56--1-3s.webp')] bg-cover bg-center text-[var(--color-fg-text)]"
+    className="flex h-96 items-center justify-center bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--002--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-64--f56--1-3s.webp')] bg-cover bg-center text-[var(--color-fg-text)]"
   >
     <div className="text-center">
       <h2 className="text-5xl font-bold mb-2">Slide 2</h2>
@@ -64,7 +63,7 @@ const carouselItems = [
   </div>,
   <div
     key="3"
-    className="flex h-96 items-center justify-center bg-[url('https://files.johnnguyen.codes/cdn/shop/files/photography--2025-11-13--013--full-frame--nikon-d850--35mm-105mm-zoom-ais--45mp--iso-200--f56--1-3s.webp')] bg-cover bg-center text-[var(--color-fg-text)]"
+    className="flex h-96 items-center justify-center bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--013--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-200--f56--1-3s.webp')] bg-cover bg-center text-[var(--color-fg-text)]"
   >
     <div className="text-center">
       <h2 className="text-5xl font-bold mb-2">Slide 3</h2>
@@ -81,8 +80,6 @@ export default function Photography() {
         autoPlay={true}
         autoPlayInterval={15000}
       />
-      <h1>Journal Page</h1>
-      <div className="grid sm:grid-cols-1 md:grid-cols-3"></div>
       <PhotographyArticleSection
         photographyArticleSectionProps={journalProps}
       />
