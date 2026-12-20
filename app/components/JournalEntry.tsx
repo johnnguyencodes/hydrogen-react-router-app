@@ -13,6 +13,9 @@ export function JournalEntry({
   const bgColor = `bg-[var(--color-bg-${backgroundColor})]`;
 
   const formattedEntryDate = returnFormattedDate(entry.date);
+  const isSinglePhoto =
+    parsedImageData.filter((image) => image.meta.date === entry.date).length ===
+    1;
 
   // use these npm packages
   // lightbox: https://yet-another-react-lightbox.com/plugins/thumbnails
@@ -47,9 +50,11 @@ export function JournalEntry({
                 return (
                   <div
                     className={
-                      image.meta.index <= 2
-                        ? 'gap-1 col-span-4'
-                        : 'gap-1 col-span-2'
+                      isSinglePhoto
+                        ? 'gap-1 col-span-12 lg:col-span-4'
+                        : image.meta.index <= 2
+                          ? 'gap-1 col-span-6 lg:col-span-4'
+                          : 'gap-1 col-span-4 lg:col-span-2'
                     }
                     key={image.image?.url ?? idx}
                   >
@@ -68,9 +73,11 @@ export function JournalEntry({
                       width={width}
                       height={height}
                       sizes={
-                        image.meta.index <= 2
-                          ? '(max-width: 350px) 100px, (max-width: 650px) 200px, (max-width: 950px) 300px, (max-width: 1246px) 400px, 500px'
-                          : '(max-width: 660px) 100px, (max-width: 1260px) 200px, 300px'
+                        isSinglePhoto
+                          ? '(min-width: 64em) 400px, 100vw'
+                          : image.meta.index <= 2
+                            ? '(max-width: 350px) 100px, (max-width: 650px) 200px, (max-width: 950px) 300px, (max-width: 1246px) 400px, 500px'
+                            : '(max-width: 660px) 100px, (max-width: 1260px) 200px, 300px'
                       }
                       data-fancybox="gallery"
                     />

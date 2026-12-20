@@ -37,7 +37,10 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 
 export default function Blog() {
   return (
-    <div className="projects-page xxs:mx-5 2xl:mx-0">
+    <div className="projects-page xxs:mx-5 2xl:mx-0 mt-4 text-[var(--color-fg-text)]">
+      <h1 className="text-3xl mt-4 font-medium leading-tight max-w-[30ch] text-balance text-[var(--color-fg-blue)]">
+        {plantBlogPostSeoData.title}
+      </h1>
       <p>This is the Projects page</p>
       <p>
         Donec cursus ipsum quis felis imperdiet pretium. Maecenas ut mauris
