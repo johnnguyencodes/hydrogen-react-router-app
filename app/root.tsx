@@ -286,8 +286,10 @@ export function Layout({children}: {children?: React.ReactNode}) {
         <Meta />
         <Links />
       </head>
+      {/* overflow-x-clip: the header/footer backgrounds are 100vw wide, which
+          is a scrollbar's width too wide when scrollbars always show. */}
       <body
-        className={`${process.env.NODE_ENV === 'development' ? 'debug-screens' : ''} bg-[var(--color-bg-0)]`}
+        className={`${process.env.NODE_ENV === 'development' ? 'debug-screens' : ''} bg-[var(--color-bg-0)] overflow-x-clip`}
       >
         {/* Lets HeroCarousel measure the window in cqw. xl only: older browsers
             anchor position:fixed (the mobile menu) to a container. */}
