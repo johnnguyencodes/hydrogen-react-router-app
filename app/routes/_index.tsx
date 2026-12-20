@@ -1,5 +1,5 @@
 import {pageMeta} from '~/lib/seo';
-import {gql, type StorefrontApi} from '@shopify/hydrogen';
+import {gql} from '@shopify/hydrogen';
 import {
   Await,
   Link,
@@ -14,17 +14,9 @@ import {Button} from '../components/ui/button';
 import {ImageIcon} from 'lucide-react';
 import {PhotographyHomepageArticleSection} from '~/components/PhotographyHomepageArticleSection';
 import {photographyJournalSeoData} from '~/lib/photographyJournalSeoData';
-import {
-  getLatestJournalEntry,
-  getEntryImage,
-  stripHtml,
-} from '~/lib/plantPageUtils';
+import {buildPlantJournalItems} from '~/lib/homepagePlantItems';
 import {CacheDefault} from '~/lib/shop';
 import {classicResult, storefrontClientContext} from '~/lib/storefront';
-
-type HomepagePlantsWithJournalQuery = StorefrontApi.ResultOf<
-  typeof PRODUCTS_BY_COLLECTION_QUERY
->;
 
 export async function loader(args: LoaderFunctionArgs) {
   // Await the critical data required to render initial state of the page
@@ -71,87 +63,6 @@ const sectionCards = [
 ];
 
 /**
- * Builds PageSeoData-shaped items from plant products so they can be
- * merged with photography journal items and rendered by the same card
- * component. Only plants with at least one journal entry are included;
- * the card uses that entry's latest-dated image and stripped-text body.
- */
-function buildPlantJournalItems(
-  response: HomepagePlantsWithJournalQuery | null,
-): PageSeoData[] {
-  if (!response?.collection) return [];
-
-  const items: PageSeoData[] = [];
-
-  for (const product of response.collection.products.nodes) {
-    const metafields = product.metafields ?? [];
-    const journalMetafield = metafields.find(
-      (metafield) => metafield?.key === 'journal',
-    );
-    const imagesMetafield = metafields.find(
-      (metafield) => metafield?.key === 'images',
-    );
-
-    if (!journalMetafield?.value) continue;
-
-    let journal: JournalEntry[] = [];
-    try {
-      journal = JSON.parse(journalMetafield.value) as JournalEntry[];
-    } catch (error) {
-      console.error('Failed to parse journal metafield:', error);
-      continue;
-    }
-
-    const latestEntry = getLatestJournalEntry(journal);
-    if (!latestEntry) continue;
-
-    let entryImage = null;
-    if (imagesMetafield?.value) {
-      try {
-        const parsedImages = JSON.parse(
-          imagesMetafield.value,
-        ) as AdminImageWithMetadata[];
-        entryImage = getEntryImage(parsedImages, latestEntry.date);
-      } catch (error) {
-        console.error('Failed to parse images metafield:', error);
-      }
-    }
-
-    const fallbackImage = product.images.nodes[0];
-    const media = entryImage?.image
-      ? {
-          url: entryImage.image.url,
-          width: entryImage.image.width,
-          height: entryImage.image.height,
-          altText:
-            entryImage.alt ||
-            fallbackImage?.altText ||
-            `${product.title} journal image`,
-        }
-      : {
-          url: fallbackImage?.url ?? '',
-          width: fallbackImage?.width ?? 0,
-          height: fallbackImage?.height ?? 0,
-          altText: fallbackImage?.altText || product.title,
-        };
-
-    items.push({
-      status: 'active',
-      title: product.title,
-      description: stripHtml(latestEntry.content),
-      url: `https://www.johnnguyen.codes/plants/${product.handle}`,
-      relativeUrlPath: `/plants/${product.handle}`,
-      pageType: 'plants',
-      publishedAt: latestEntry.date,
-      updatedAt: product.updatedAt,
-      media: [media],
-    });
-  }
-
-  return items;
-}
-
-/**
  * Load data necessary for rendering content above the fold. This is the critical data
  * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
  */
@@ -169,9 +80,10 @@ async function loadCriticalData({context}: LoaderFunctionArgs) {
       cache: CacheDefault(),
     })
     .then(classicResult)
+    .then(buildPlantJournalItems)
     .catch((error) => {
       console.error(error);
-      return null;
+      return [];
     });
 
   return {
@@ -249,8 +161,7 @@ export default function Homepage() {
             <div className="flex gap-3 overflow-x-auto scrollbar-hide">
               <Suspense fallback={<div>Loading...</div>}>
                 <Await resolve={data.data.allPlantsCollection}>
-                  {(response) => {
-                    const plantItems = buildPlantJournalItems(response);
+                  {(plantItems) => {
                     const mergedItems = [...allSeoData, ...plantItems].sort(
                       (a, b) =>
                         new Date(b.publishedAt).getTime() -
