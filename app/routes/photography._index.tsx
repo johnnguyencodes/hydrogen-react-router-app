@@ -181,7 +181,7 @@ export default function Photography() {
   const displayedImages = parsedImages.slice(0, 10);
 
   return (
-    <div className="photography xxs:mx-5 2xl:mx-0 w-full">
+    <div className="photography xxs:mx-5 2xl:mx-0">
       <HeroCarousel
         items={carouselItems}
         autoPlay={true}

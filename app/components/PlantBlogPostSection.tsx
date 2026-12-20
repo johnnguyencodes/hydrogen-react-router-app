@@ -33,7 +33,7 @@ export function BlogPostSection() {
           Here&apos;s what I learned from taking care of my plants:
         </p>
       </div>
-      <div className="grid sm:grid-cols-2 gap-5 items-start">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
         {plantBlogPostSeo.map((blogPost, index) =>
           index === 0 ? (
             <div
@@ -78,7 +78,7 @@ export function BlogPostSection() {
                     to={`${blogPost.relativeUrlPath}`}
                   >
                     <div className="flex">
-                      <div className="p-2 w-[200px] shrink-0">
+                      <div className="w-28 shrink-0 p-2 sm:w-[200px]">
                         <Image
                           data={blogPost.media[0]}
                           aspectRatio="1/1"
