@@ -97,7 +97,7 @@ export default function Homepage() {
     <div className="home-page xxs:mx-5 2xl:mx-0 mt-4">
       <HeroCarousel items={carouselItems} />
       <header className="hero rounded-md text-base lg:top-4">
-        <h1 className="hero-title text-pretty text-7xl font-medium text-[var(--color-fg-blue)] max-w-[30ch] mb-5">
+        <h1 className="hero-title text-pretty mt-6 text-5xl sm:text-7xl font-medium text-[var(--color-fg-blue)] max-w-[30ch] mb-5">
           John Nguyen
         </h1>
         <div className="prose max-w-prose prose-p:text-small space-y-2">
@@ -124,7 +124,7 @@ export default function Homepage() {
       </div>
       <div>
         {/* TEMP: card styling/copy to be revisited in a future pass */}
-        <section className="mt-10 2xl:mt-16 grid grid-cols-2 gap-3">
+        <section className="mt-10 2xl:mt-16 grid grid-cols-1 sm:grid-cols-2 gap-3">
           {sectionCards.map((card) => (
             <Link to={card.href} key={card.href} className="block">
               <article className="flex flex-col rounded-md overflow-hidden">
