@@ -21,9 +21,13 @@ export function JournalEntry({
   // lightbox: https://yet-another-react-lightbox.com/plugins/thumbnails
   // justified gallery: https://benhowell.github.io/react-grid-gallery/examples/with-yet-another-react-lightbox
 
+  // At xl the background undoes the page wrapper's 20px gutter and, past the
+  // 1400px page column, grows to the window edge (2xl: at most 100px past the
+  // column). The equal padding keeps the content on the wrapper. 50cqw is half
+  // the window without the scrollbar; see the container in root.tsx.
   return (
     <div
-      className={`journal-entry ${bgColor} xxs:-mx-5 xxs:px-5 xxs:rounded-none xl:-mx-25 xl:px-25 pb-15 pt-10 xl:rounded-md`}
+      className={`journal-entry ${bgColor} xxs:-mx-5 xxs:px-5 xxs:rounded-none xl:[--bleed:calc(20px+max(0px,50cqw-700px))] 2xl:[--bleed:clamp(0px,50cqw-700px,100px)] xl:-mx-(--bleed) xl:px-(--bleed) pb-15 pt-10 2xl:rounded-md`}
       key={entry.date}
     >
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[440px_1fr] lg:items-start lg:gap-x-10">
