@@ -304,6 +304,10 @@ declare global {
   };
 
   type PageSeoData = {
+    /** <title> page name, when the visible title is not a good one. */
+    metaTitle?: string;
+    /** Meta description, when the visible description should stay. */
+    metaDescription?: string;
     status?: string;
     title: string;
     description: string;

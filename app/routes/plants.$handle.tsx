@@ -1,3 +1,4 @@
+import {withPageTitle} from '~/lib/seo';
 import {gql} from '@shopify/hydrogen';
 // React and Remix imports
 import {
@@ -137,7 +138,9 @@ async function loadCriticalData(args: LoaderFunctionArgs) {
 
   const plantPageSeoData = {
     title: product.title,
-    description: metaDescription ?? '',
+    description:
+      metaDescription ||
+      `Photos, measurements and care notes for ${product.title}.`,
     url: `https://www.johnnguyen.codes/plants/${product.handle}`,
     relativeUrlPath: `/plants/${product.handle}`,
     media: firstImage
@@ -195,7 +198,7 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
   const rootSeo = (matches as any)[1].data?.seo;
   const pageSeo = data?.seo;
 
-  return getSeoMeta(rootSeo, pageSeo);
+  return getSeoMeta(rootSeo, withPageTitle(pageSeo));
 };
 
 // =========================

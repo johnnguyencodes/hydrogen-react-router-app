@@ -1,3 +1,4 @@
+import {NOT_FOUND_TITLE, pageMeta, toDescription} from '~/lib/seo';
 import {gql} from '@shopify/hydrogen';
 import {useLoaderData} from 'react-router';
 import type {Route} from './+types/pages.$handle';
@@ -6,7 +7,12 @@ import {CacheDefault} from '~/lib/shop';
 import {classicResult, storefrontClientContext} from '~/lib/storefront';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.page.title ?? ''}`}];
+  if (!data) return pageMeta({title: NOT_FOUND_TITLE});
+  const {page} = data;
+  return pageMeta({
+    title: page.title,
+    description: page.seo?.description || toDescription(page.body),
+  });
 };
 
 export async function loader(args: Route.LoaderArgs) {

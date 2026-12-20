@@ -1,3 +1,4 @@
+import {pageMeta} from '~/lib/seo';
 import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {
   Await,
@@ -34,7 +35,9 @@ export async function loader(args: LoaderFunctionArgs) {
   };
 }
 export const meta: MetaFunction = () => {
-  return [{title: 'Hydrogen | Home'}];
+  return pageMeta({
+    description: 'John Nguyen’s photography and plant journal.',
+  });
 };
 
 const carouselItems = [

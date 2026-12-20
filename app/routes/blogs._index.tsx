@@ -1,3 +1,4 @@
+import {pageMeta} from '~/lib/seo';
 import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs._index';
@@ -11,7 +12,10 @@ type BlogsQuery = StorefrontApi.ResultOf<typeof BLOGS_QUERY>;
 type BlogNode = BlogsQuery['blogs']['nodes'][0];
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `Hydrogen | Blogs`}];
+  return pageMeta({
+    title: 'Blogs',
+    description: 'All blogs on John Nguyen Codes.',
+  });
 };
 
 export async function loader(args: Route.LoaderArgs) {

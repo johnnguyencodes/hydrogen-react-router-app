@@ -1,9 +1,17 @@
+import {pageMeta} from '~/lib/seo';
 import {AnimatePresence, motion} from 'motion/react';
 import {useState, useEffect} from 'react';
 import {Button, ButtonGroup} from 'flowbite-react';
 import MasonryGallery from '~/components/MasonryGallery';
 import '@fancyapps/ui/dist/fancybox/fancybox.css';
 import type {Route} from './+types/about';
+
+export const meta: Route.MetaFunction = () => {
+  return pageMeta({
+    title: 'About',
+    description: 'About John Nguyen and this photography and plant journal.',
+  });
+};
 
 export default function About() {
   const [isVisible, setIsVisible] = useState(true);
