@@ -58,7 +58,7 @@ function FooterMenu() {
             </span>
           </a>
           <a
-            href="https://github.com/johnnguyencodes/hydrogen-app"
+            href="https://github.com/johnnguyencodes/hydrogen-react-router-app"
             target="_blank"
             rel="noreferrer noopener"
             className="flex items-center mx-2 md:mr-0 py-3 text-[var(--color-fg-text)] hover:text-[var(--color-fg-text-hover)]"
