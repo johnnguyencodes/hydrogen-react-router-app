@@ -15,6 +15,7 @@ import {
   extractMetafieldValues,
   preparePlantData,
   returnFormattedDate,
+  formatLongDate,
 } from '../lib/plantPageUtils';
 import {PlantPageDescription} from '~/components/PlantPageDescription';
 import {PlantPageSpecs} from '~/components/PlantPageSpecs';
@@ -234,15 +235,6 @@ export default function Plant() {
   // image data manipulation
   const carouselImages = returnCarouselImages(parsedImageData);
   const latestCarouselDateString = getLatestCarouselDate(carouselImages) ?? '';
-  const carouselImagesDate = new Date(latestCarouselDateString);
-  const formattedCarousalImagesDate = carouselImagesDate.toLocaleString(
-    'en-US',
-    {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    },
-  );
   const latestCarouselImages = getLatestCarouselImages(
     carouselImages,
     latestCarouselDateString,
@@ -250,7 +242,7 @@ export default function Plant() {
   const hasCarouselImages = latestCarouselImages.length > 0;
 
   const additionalDescription = latestCarouselDateString
-    ? `<p class="p1">(Plant photos taken on ${formattedCarousalImagesDate})`
+    ? `<p class="p1">(Plant photos taken on ${formatLongDate(latestCarouselDateString)})`
     : '';
   const modifiedProductDescription =
     product.descriptionHtml + additionalDescription;

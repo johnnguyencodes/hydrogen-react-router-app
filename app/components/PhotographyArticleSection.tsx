@@ -1,5 +1,6 @@
 import {Image} from '~/lib/hydrogen-classic/Image';
 import {Link, useLocation} from 'react-router';
+import {formatLongDate} from '~/lib/plantPageUtils';
 
 export function PhotographyArticleSection({
   photographyArticleSectionProps,
@@ -20,12 +21,7 @@ export function PhotographyArticleSection({
       <div className="w-full columns-1 md:columns-2 lg:columns-3 gap-3 space-y-3">
         {photographyArticleSectionProps.pageSeoDataArray.map(
           (post: PageSeoData) => {
-            const dateObj = new Date(post.publishedAt);
-            const formattedDate = dateObj.toLocaleString('en-US', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            });
+            const formattedDate = formatLongDate(post.publishedAt);
             const tags =
               location.pathname === '/photography/journal' && post.tags
                 ? post.tags

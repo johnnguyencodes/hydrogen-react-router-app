@@ -129,6 +129,20 @@ function toCamelCase(str: string) {
   return str.replace(/-([a-z])/g, (_, char) => char.toUpperCase());
 }
 
+/**
+ * "June 15, 2024". The time zone is fixed so the server (UTC) and the browser
+ * render the same text; a local time zone breaks hydration (React error #418)
+ * and shows date-only values a day early west of UTC.
+ */
+export function formatLongDate(value: string): string {
+  return new Date(value).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 export function formatTimeStampToMDY(iso: string): string {
   const d = new Date(iso);
   const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
