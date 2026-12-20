@@ -289,10 +289,14 @@ export function Layout({children}: {children?: React.ReactNode}) {
       <body
         className={`${process.env.NODE_ENV === 'development' ? 'debug-screens' : ''} bg-[var(--color-bg-0)]`}
       >
-        <div className="max-w-[1400px] mx-auto flex flex-col min-h-screen w-full">
-          {children}
-          <ScrollRestoration nonce={nonce} />
-          <Scripts nonce={nonce} />
+        {/* Lets HeroCarousel measure the window in cqw. xl only: older browsers
+            anchor position:fixed (the mobile menu) to a container. */}
+        <div className="xl:@container">
+          <div className="max-w-[1400px] mx-auto flex flex-col min-h-screen w-full">
+            {children}
+            <ScrollRestoration nonce={nonce} />
+            <Scripts nonce={nonce} />
+          </div>
         </div>
       </body>
     </html>

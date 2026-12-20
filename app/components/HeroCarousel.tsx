@@ -30,9 +30,12 @@ export default function HeroCarousel({
   }, [autoPlay, autoPlayInterval, items.length]);
 
   return (
-    <div className="relative xxs:-mx-5 xxs:rounded-none xl:-mx-25 overflow-hidden 2xl:-mx-20 2xl:mb-16 first:2xl:mt-10 2xl:rounded-t-lg 2xl:rounded-b-lg">
+    // The side margins undo the page wrapper's 20px gutter and, past the 1400px
+    // page column, grow to the window edge (2xl: at most 80px past the column).
+    // 50cqw is half the window without the scrollbar; see the container in root.tsx.
+    <div className="relative xxs:-mx-5 xxs:rounded-none xl:mx-[calc(-20px-max(0px,50cqw-700px))] overflow-hidden 2xl:mx-[calc(-1*clamp(0px,50cqw-700px,80px))] 2xl:mb-16 first:2xl:mt-10 2xl:rounded-t-lg 2xl:rounded-b-lg">
       {/* Carousel Content */}
-      <div className="overflow-hidden rounded-lg">
+      <div className="overflow-hidden rounded-lg xl:rounded-none 2xl:rounded-lg">
         <div
           className="flex transition-transform duration-500 ease-out"
           style={{transform: `translateX(-${currentIndex * 100}%)`}}
