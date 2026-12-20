@@ -47,10 +47,8 @@ describe('withPageTitle', () => {
     expect(seo).toHaveProperty('description', 'Meta text');
   });
 
-  it('titles a missing page as not found', () => {
-    expect(withPageTitle(undefined).title).toBe(
-      'Page not found · John Nguyen Codes',
-    );
+  it('adds nothing without a seo object', () => {
+    expect(withPageTitle(undefined)).toEqual({});
   });
 });
 

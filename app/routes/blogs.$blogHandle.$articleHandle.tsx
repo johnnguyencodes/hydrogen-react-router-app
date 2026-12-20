@@ -1,4 +1,4 @@
-import {NOT_FOUND_TITLE, pageMeta, toDescription} from '~/lib/seo';
+import {pageMeta, toDescription} from '~/lib/seo';
 import {gql} from '@shopify/hydrogen';
 import {useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$blogHandle.$articleHandle';
@@ -8,7 +8,7 @@ import {CacheDefault} from '~/lib/shop';
 import {classicResult, storefrontClientContext} from '~/lib/storefront';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  if (!data) return pageMeta({title: NOT_FOUND_TITLE});
+  if (!data) return [];
   const {article} = data;
   return pageMeta({
     title: article.title,

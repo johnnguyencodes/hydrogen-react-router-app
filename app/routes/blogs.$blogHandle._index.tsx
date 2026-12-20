@@ -1,4 +1,4 @@
-import {NOT_FOUND_TITLE, pageMeta} from '~/lib/seo';
+import {pageMeta} from '~/lib/seo';
 import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$blogHandle._index';
@@ -14,12 +14,11 @@ type ArticleItemFragment = NonNullable<
 >['articles']['nodes'][number];
 
 export const meta: Route.MetaFunction = ({data}) => {
-  if (!data) return pageMeta({title: NOT_FOUND_TITLE});
+  if (!data) return [];
   const {blog} = data;
   return pageMeta({
     title: blog.title,
-    description:
-      blog.seo?.description || `Articles from the ${blog.title} blog.`,
+    description: blog.seo?.description || `Articles from ${blog.title}.`,
   });
 };
 

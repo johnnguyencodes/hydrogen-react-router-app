@@ -26,12 +26,10 @@ export function pageMeta({
   }
   return meta;
 }
-export const NOT_FOUND_TITLE = 'Page not found';
-
 /**
  * Prepares a page's seo object for getSeoMeta: formats the title, preferring
- * metaTitle/metaDescription over the text shown on the page. No seo object
- * means the loader threw, so the page is titled "Page not found".
+ * metaTitle/metaDescription over the text shown on the page. Error pages are
+ * titled by the root meta, so there is nothing to add without a seo object.
  */
 export function withPageTitle<
   T extends {
@@ -41,7 +39,7 @@ export function withPageTitle<
     metaDescription?: string;
   },
 >(seo: T | null | undefined) {
-  if (!seo) return {title: pageTitle(NOT_FOUND_TITLE)};
+  if (!seo) return {} as {title?: string; description?: string};
   return {
     ...seo,
     title: pageTitle(seo.metaTitle ?? seo.title ?? undefined),

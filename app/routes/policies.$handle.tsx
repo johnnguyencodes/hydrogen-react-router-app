@@ -1,4 +1,4 @@
-import {NOT_FOUND_TITLE, pageMeta, toDescription} from '~/lib/seo';
+import {pageMeta, toDescription} from '~/lib/seo';
 import {gql} from '@shopify/hydrogen';
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/policies.$handle';
@@ -12,7 +12,7 @@ type SelectedPolicies = keyof Pick<
 >;
 
 export const meta: Route.MetaFunction = ({data}) => {
-  if (!data) return pageMeta({title: NOT_FOUND_TITLE});
+  if (!data) return [];
   const {policy} = data;
   return pageMeta({
     title: policy.title,

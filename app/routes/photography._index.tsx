@@ -7,7 +7,7 @@ import {
 } from 'react-router';
 import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {PhotographyArticleSection} from '~/components/PhotographyArticleSection';
-import {photographyPhotos as pageSeoData} from '~/lib/photographyLandingPageSeoData';
+import {photography as pageSeoData} from '~/lib/photographyLandingPageSeoData';
 import {photographyJournalSeoData} from '~/lib/photographyJournalSeoData';
 // import {photographyLensSeoData} from '~/lib/photographyLensSeoData';
 // import {photographyFilmStockSeoData} from '~/lib/photographyFilmStockSeoData';

@@ -1,4 +1,4 @@
-import {NOT_FOUND_TITLE, pageMeta, toDescription} from '~/lib/seo';
+import {pageMeta, toDescription} from '~/lib/seo';
 import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {redirect, useLoaderData} from 'react-router';
 import {CollectionViewedTracker} from '~/components/AnalyticsTrackers';
@@ -15,7 +15,7 @@ export type ProductItemFragment = NonNullable<
 >['products']['nodes'][number];
 
 export const meta: Route.MetaFunction = ({data}) => {
-  if (!data) return pageMeta({title: NOT_FOUND_TITLE});
+  if (!data) return [];
   const {collection} = data;
   return pageMeta({
     title: collection.title,

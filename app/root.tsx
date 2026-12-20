@@ -5,7 +5,9 @@ import {
   withStorefrontRateLimit,
 } from '@shopify/hydrogen';
 import {ShopifyScripts} from '@shopify/hydrogen/react';
+import {pageMeta} from '~/lib/seo';
 import {
+  type MetaFunction,
   Outlet,
   useRouteError,
   isRouteErrorResponse,
@@ -314,6 +316,13 @@ export default function App() {
     </CartProvider>
   );
 }
+
+// React Router only runs the root's meta when the root ErrorBoundary renders.
+export const meta: MetaFunction = ({error}) => {
+  if (!error) return [];
+  const notFound = isRouteErrorResponse(error) && error.status === 404;
+  return pageMeta({title: notFound ? 'Page not found' : 'Error'});
+};
 
 export function ErrorBoundary() {
   const error = useRouteError();
