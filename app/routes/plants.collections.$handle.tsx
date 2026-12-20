@@ -43,7 +43,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const {handle} = params;
   const storefront = context.get(storefrontClientContext);
   const paginationVariables = getPaginationVariables(request, {
-    pageBy: 8,
+    pageBy: 24,
   });
 
   if (!handle) {
@@ -99,6 +99,7 @@ export default function Collection() {
       <PaginatedResourceSection<ProductItemFragment>
         connection={collection.products}
         resourcesClassName="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mt-5 mb-5"
+        autoLoad
       >
         {({node: product, index}) => (
           <ProductItem
