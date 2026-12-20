@@ -28,12 +28,12 @@ export function Footer({footer: footerPromise, header}: FooterProps) {
 function FooterMenu() {
   return (
     <>
-      <div className="xxs:block xs:flex items-center justify-center md:justify-end xxs:text-sm sm:text-base xxs:mx-0 xs:mx-5 2xl:mx-0">
+      <div className="sm:flex items-center justify-center md:justify-end xxs:text-sm sm:text-base xxs:mx-0 xs:mx-5 2xl:mx-0">
         <div className="justify-end items-center text-center xxs:block md:flex my-2">
           <p className="mx-2">John Nguyen</p>
         </div>
-        <span className="mx-2 hidden xs:block">|</span>
-        <hr className="mx-10 xs:hidden" />
+        <span className="mx-2 hidden sm:block">|</span>
+        <hr className="mx-10 sm:hidden" />
         <div className="flex flex-wrap justify-center my-2">
           <a
             href="https://www.shopify.com"
@@ -61,7 +61,7 @@ function FooterMenu() {
             href="https://github.com/johnnguyencodes/hydrogen-app"
             target="_blank"
             rel="noreferrer noopener"
-            className="flex items-center ml-2 py-3 text-[var(--color-fg-text)] hover:text-[var(--color-fg-text-hover)]"
+            className="flex items-center mx-2 md:mr-0 py-3 text-[var(--color-fg-text)] hover:text-[var(--color-fg-text-hover)]"
           >
             <span className="inline-flex items-center border-b border-transparent hover:border-current">
               GitHub
