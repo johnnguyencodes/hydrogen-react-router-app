@@ -1,3 +1,4 @@
+import {withPageTitle} from '~/lib/seo';
 import {Link, type LoaderFunctionArgs, type MetaFunction} from 'react-router';
 import type {Route} from './+types/photography._index';
 import {photographyJournalSeoData} from '~/lib/photographyJournalSeoData';
@@ -21,7 +22,7 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
   const rootSeo = (matches as any)[1].data?.seo;
   const pageSeo = data?.seo;
 
-  return getSeoMeta(rootSeo, pageSeo);
+  return getSeoMeta(rootSeo, withPageTitle(pageSeo));
 };
 
 const carouselItems = [

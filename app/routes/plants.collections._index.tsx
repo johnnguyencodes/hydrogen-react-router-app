@@ -1,3 +1,4 @@
+import {pageMeta} from '~/lib/seo';
 import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/plants.collections._index';
@@ -10,6 +11,13 @@ import {classicResult, storefrontClientContext} from '~/lib/storefront';
 type CollectionFragment = StorefrontApi.ResultOf<
   typeof COLLECTIONS_QUERY
 >['collections']['nodes'][number];
+
+export const meta: Route.MetaFunction = () => {
+  return pageMeta({
+    title: 'Plant Collections',
+    description: 'Browse John Nguyen’s plants by collection.',
+  });
+};
 
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte

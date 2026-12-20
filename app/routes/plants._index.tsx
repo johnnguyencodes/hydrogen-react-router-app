@@ -1,3 +1,4 @@
+import {withPageTitle} from '~/lib/seo';
 import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {
   Await,
@@ -41,8 +42,9 @@ async function loadCriticalData({context}: LoaderFunctionArgs) {
   ]);
 
   const pageSeoData = {
-    title: 'Plant Home Page',
-    description: 'My home page for my plants',
+    title: 'Plants',
+    description:
+      'John Nguyen’s plant collection: favorite plants, recent updates and care notes.',
     url: 'https://www.johnnguyen.codes/plants',
     relativeUrlPath: '/plants',
     pageType: 'plants',
@@ -102,7 +104,7 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
   const rootSeo = (matches as any)[1].data?.seo;
   const pageSeo = data?.seo;
 
-  return getSeoMeta(rootSeo, pageSeo);
+  return getSeoMeta(rootSeo, withPageTitle(pageSeo));
 };
 
 const carouselItems = [

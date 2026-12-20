@@ -1,3 +1,4 @@
+import {withPageTitle} from '~/lib/seo';
 import {
   useLoaderData,
   useSearchParams,
@@ -39,7 +40,7 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
   const rootSeo = (matches as any)[1].data?.seo;
   const pageSeo = data?.criticalData.seo;
 
-  return getSeoMeta(rootSeo, pageSeo);
+  return getSeoMeta(rootSeo, withPageTitle(pageSeo));
 };
 
 function sortImages(

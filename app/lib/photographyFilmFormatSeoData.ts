@@ -1,6 +1,7 @@
 export const fullFrame: PageSeoData = {
   status: 'active',
   title: 'Full-Frame Format',
+  metaDescription: 'Photos shot in the full-frame format.',
   description: 'This is about Full-Frame Format.',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/full-frame',
   relativeUrlPath: '/photography/film-and-gear/full-frame',
@@ -22,6 +23,7 @@ export const fullFrame: PageSeoData = {
 export const halfFrame: PageSeoData = {
   status: 'active',
   title: 'Half-Frame Format',
+  metaDescription: 'Photos shot in the half-frame format.',
   description: 'This is about Half-Frame Format.',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/half-frame',
   relativeUrlPath: '/photography/film-and-gear/half-frame',

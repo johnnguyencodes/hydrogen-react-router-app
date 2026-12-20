@@ -1,8 +1,10 @@
+import {withPageTitle} from '~/lib/seo';
 import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {type MetaFunction} from 'react-router';
 
 export const plantBlogPostSeoData = {
   title: 'Recommended Sellers',
+  metaDescription: 'Plant sellers I recommend.',
   description: 'I review my favorite plant sellers',
   url: 'https://www.johnnguyen.codes/plants/blog/recommended-sellers',
   relativeUrlPath: '/plants/blog/recommended-sellers',
@@ -30,7 +32,7 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
   const rootSeo = (matches as any)[1].data?.seo;
   const pageSeo = data?.seo;
 
-  return getSeoMeta(rootSeo, pageSeo);
+  return getSeoMeta(rootSeo, withPageTitle(pageSeo));
 };
 
 export default function Blog() {

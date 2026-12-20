@@ -1,6 +1,8 @@
 export const journal20251113: PageSeoData = {
   status: 'active',
   title: 'My first landscape pictures',
+  metaDescription:
+    'Journal entry from John Nguyen’s first landscape pictures, with the photos.',
   description:
     'Description about my experiences shooting my first landscape pictures.',
   url: 'https://www.johnnguyen.codes/photography/20251113',
@@ -22,6 +24,8 @@ export const journal20251113: PageSeoData = {
 export const journal20251025: PageSeoData = {
   status: 'active',
   title: 'My first pictures shot with my Nikon D850',
+  metaDescription:
+    'Journal entry about the first pictures shot with a Nikon D850, with the photos.',
   description:
     'Description about my experiences shooting pictures with my Nikon D850',
   url: 'https://www.johnnguyen.codes/photography/20251025',
@@ -43,6 +47,8 @@ export const journal20251025: PageSeoData = {
 export const journal20251004: PageSeoData = {
   status: 'active',
   title: 'My first two rolls that I developed and scanned myself.',
+  metaDescription:
+    'Journal entry about the first two rolls of film developed and scanned at home.',
   description:
     'Description about my experiences shooting, developing, and scanning my first two rolls of film.',
   url: 'https://www.johnnguyen.codes/photography/20251004',
@@ -64,6 +70,8 @@ export const journal20251004: PageSeoData = {
 export const journal20250822: PageSeoData = {
   status: 'active',
   title: 'My first two rolls of 35mm film ever with my Pentax 17',
+  metaDescription:
+    'Journal entry about the first two rolls of 35mm film shot with a Pentax 17.',
   description:
     'Description about my experiences using this camera as a beginner photographer',
   url: 'https://www.johnnguyen.codes/photography/20250822',

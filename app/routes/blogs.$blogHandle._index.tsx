@@ -1,3 +1,4 @@
+import {pageMeta} from '~/lib/seo';
 import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$blogHandle._index';
@@ -13,7 +14,12 @@ type ArticleItemFragment = NonNullable<
 >['articles']['nodes'][number];
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.blog.title ?? ''} blog`}];
+  if (!data) return [];
+  const {blog} = data;
+  return pageMeta({
+    title: blog.title,
+    description: blog.seo?.description || `Articles from ${blog.title}.`,
+  });
 };
 
 export async function loader(args: Route.LoaderArgs) {

@@ -1,6 +1,8 @@
 export const nikonD850: PageSeoData = {
   status: 'active',
   title: 'Photography - Nikon D850',
+  metaDescription: 'Photos taken with the Nikon D850.',
+  metaTitle: 'Nikon D850',
   description: 'This is about Nikon D850',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/nikon-d850',
   relativeUrlPath: '/photography/film-and-gear/nikon-d850',
@@ -22,6 +24,8 @@ export const nikonD850: PageSeoData = {
 export const nikonF2: PageSeoData = {
   status: 'active',
   title: 'Photography - Nikon F2',
+  metaDescription: 'Photos taken with the Nikon F2.',
+  metaTitle: 'Nikon F2',
   description: 'This is about Nikon F2',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/nikon-f2',
   relativeUrlPath: '/photography/film-and-gear/nikon-f2',
@@ -43,6 +47,8 @@ export const nikonF2: PageSeoData = {
 export const nikonF6: PageSeoData = {
   status: 'draft',
   title: 'Photography - Nikon F6',
+  metaDescription: 'Photos taken with the Nikon F6.',
+  metaTitle: 'Nikon F6',
   description: 'This is about Nikon F6',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/nikon-f6',
   relativeUrlPath: '/photography/film-and-gear/nikon-f6',
@@ -64,6 +70,8 @@ export const nikonF6: PageSeoData = {
 export const pentax17: PageSeoData = {
   status: 'active',
   title: 'Photography - Pentax 17',
+  metaDescription: 'Photos taken with the Pentax 17.',
+  metaTitle: 'Pentax 17',
   description: 'This is about Pentax 17',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/pentax-17',
   relativeUrlPath: '/photography/film-and-gear/pentax-17',

@@ -1,3 +1,4 @@
+import {withPageTitle} from '~/lib/seo';
 import {
   Link,
   useLoaderData,
@@ -6,7 +7,7 @@ import {
 } from 'react-router';
 import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {PhotographyArticleSection} from '~/components/PhotographyArticleSection';
-import {photographyPhotos as pageSeoData} from '~/lib/photographyLandingPageSeoData';
+import {photography as pageSeoData} from '~/lib/photographyLandingPageSeoData';
 import {photographyJournalSeoData} from '~/lib/photographyJournalSeoData';
 // import {photographyLensSeoData} from '~/lib/photographyLensSeoData';
 // import {photographyFilmStockSeoData} from '~/lib/photographyFilmStockSeoData';
@@ -43,7 +44,7 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
   const rootSeo = (matches as any)[1].data?.seo;
   const pageSeo = data?.criticalData.seo;
 
-  return getSeoMeta(rootSeo, pageSeo);
+  return getSeoMeta(rootSeo, withPageTitle(pageSeo));
 };
 
 const carouselItems = [

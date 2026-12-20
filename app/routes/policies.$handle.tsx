@@ -1,3 +1,4 @@
+import {pageMeta, toDescription} from '~/lib/seo';
 import {gql} from '@shopify/hydrogen';
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/policies.$handle';
@@ -11,7 +12,12 @@ type SelectedPolicies = keyof Pick<
 >;
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.policy.title ?? ''}`}];
+  if (!data) return [];
+  const {policy} = data;
+  return pageMeta({
+    title: policy.title,
+    description: toDescription(policy.body),
+  });
 };
 
 export async function loader({params, context}: Route.LoaderArgs) {

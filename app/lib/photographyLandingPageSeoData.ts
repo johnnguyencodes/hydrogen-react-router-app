@@ -1,7 +1,9 @@
 export const photography: PageSeoData = {
   status: 'active',
   title: 'Photography Home Page',
-  description: 'My home page for my photography',
+  metaTitle: 'Photography',
+  description:
+    'John Nguyen’s photography: a journal of film and digital shooting, and recent images.',
   url: 'https://www.johnnguyen.codes/photography',
   relativeUrlPath: '/photography',
   pageType: 'photography',
@@ -20,7 +22,9 @@ export const photography: PageSeoData = {
 export const photographyFilmAndGear: PageSeoData = {
   status: 'active',
   title: 'Photography Film and Gear',
-  description: 'My home page for my photography film and gear',
+  metaTitle: 'Film and Gear',
+  description:
+    'The cameras, lenses, film stocks and film formats John Nguyen shoots with.',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear',
   relativeUrlPath: '/photography/film-and-gear',
   pageType: 'photography',
@@ -39,7 +43,7 @@ export const photographyFilmAndGear: PageSeoData = {
 export const photographyPhotos: PageSeoData = {
   status: 'active',
   title: 'All Photos',
-  description: 'My home page for my photos',
+  description: 'All of John Nguyen’s photos in one gallery.',
   url: 'https://www.johnnguyen.codes/photography/photos',
   relativeUrlPath: '/photography/photos',
   metaobjectType: 'allphotos',

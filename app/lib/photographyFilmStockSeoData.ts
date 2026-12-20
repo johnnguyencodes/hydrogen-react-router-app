@@ -1,6 +1,7 @@
 export const fujifilm400: PageSeoData = {
   status: 'active',
   title: 'Fujifilm 400',
+  metaDescription: 'Photos shot on Fujifilm 400 film.',
   description: 'This is about Fujifilm 400.',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/fujifilm-400',
   relativeUrlPath: '/photography/film-and-gear/fujifilm-400',
@@ -22,6 +23,7 @@ export const fujifilm400: PageSeoData = {
 export const kodakDoubleX5222: PageSeoData = {
   status: 'draft',
   title: 'Kodak Double-X 5222 Film',
+  metaDescription: 'Photos shot on Kodak Double-X 5222 film.',
   description: 'This is about Kodak Double-X 5222 film',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/kodak-double-x-5222',
   relativeUrlPath: '/photography/film-and-gear/kodak-double-x-5222',
@@ -43,6 +45,7 @@ export const kodakDoubleX5222: PageSeoData = {
 export const kodakGold200: PageSeoData = {
   status: 'active',
   title: 'Kodak Gold 200',
+  metaDescription: 'Photos shot on Kodak Gold 200 film.',
   description: 'This is about Kodak Gold 200 film',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/kodak-gold-200',
   relativeUrlPath: '/photography/film-and-gear/kodak-gold-200',
@@ -64,6 +67,7 @@ export const kodakGold200: PageSeoData = {
 export const kodakTMax400: PageSeoData = {
   status: 'draft',
   title: 'Kodak T-Max 400 Film',
+  metaDescription: 'Photos shot on Kodak T-Max 400 film.',
   description: 'This is about Kodak T-Max 400 film',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/kodak-t-max-400',
   relativeUrlPath: '/photography/film-and-gear/kodak-t-max-400',
@@ -85,6 +89,7 @@ export const kodakTMax400: PageSeoData = {
 export const kodakTMaxP3200: PageSeoData = {
   status: 'draft',
   title: 'Kodak T-Max P3200',
+  metaDescription: 'Photos shot on Kodak T-Max P3200 film.',
   description: 'This is about Kodak T-Max P3200 film',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/kodak-t-max-p3200',
   relativeUrlPath: '/photography/film-and-gear/kodak-t-max-p3200',
@@ -106,6 +111,7 @@ export const kodakTMaxP3200: PageSeoData = {
 export const kodakVision3200T: PageSeoData = {
   status: 'draft',
   title: 'Kodak Vision 3 200T',
+  metaDescription: 'Photos shot on Kodak Vision3 200T film.',
   description: 'This is about Kodak Vision3 200T film',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/kodak-vision3-200t',
   relativeUrlPath: '/photography/film-and-gear/kodak-vision3-200t',
@@ -126,7 +132,8 @@ export const kodakVision3200T: PageSeoData = {
 
 export const kodakVision3500T: PageSeoData = {
   status: 'draft',
-  title: 'Kodak Vison3 500T',
+  title: 'Kodak Vision3 500T',
+  metaDescription: 'Photos shot on Kodak Vision3 500T film.',
   description: 'This is about Kodak Vision3 500T',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/kodak-vision3-500t',
   relativeUrlPath: '/photography/film-and-gear/kodak-vision3-500t',
@@ -148,6 +155,7 @@ export const kodakVision3500T: PageSeoData = {
 export const kodakVision350D: PageSeoData = {
   status: 'draft',
   title: 'Kodak Vision3 50D',
+  metaDescription: 'Photos shot on Kodak Vision3 50D film.',
   description: 'This is about Kodak Vision3 50D',
   url: 'https://www.johnnguyen.codes/photography/film-and-gear/kodak-vision3-50d',
   relativeUrlPath: '/photography/film-and-gear/kodak-vision3-50d',

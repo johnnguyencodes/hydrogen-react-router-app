@@ -1,3 +1,4 @@
+import {pageMeta} from '~/lib/seo';
 import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/policies._index';
@@ -8,6 +9,13 @@ type PoliciesQuery = StorefrontApi.ResultOf<typeof POLICIES_QUERY>;
 type PolicyItemFragment = NonNullable<
   NonNullable<PoliciesQuery['shop']>['privacyPolicy']
 >;
+
+export const meta: Route.MetaFunction = () => {
+  return pageMeta({
+    title: 'Policies',
+    description: 'The policies for John Nguyen Codes.',
+  });
+};
 
 export async function loader({context}: Route.LoaderArgs) {
   const data: PoliciesQuery = await context

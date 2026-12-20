@@ -1,3 +1,4 @@
+import {withPageTitle} from './seo';
 import type {LoaderFunctionArgs} from 'react-router';
 import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
@@ -54,15 +55,19 @@ export async function fetchAllPhotos(
       index: node.index?.value ?? '',
       filmFormat: asMetaobject(node.filmFormat?.reference)?.handle ?? '',
       filmFormatDisplayName:
-        asMetaobject(node.filmFormat?.reference)?.displayName?.value ?? undefined,
+        asMetaobject(node.filmFormat?.reference)?.displayName?.value ??
+        undefined,
       cameraBody: asMetaobject(node.cameraBody?.reference)?.handle ?? '',
       cameraBodyDisplayName:
-        asMetaobject(node.cameraBody?.reference)?.displayName?.value ?? undefined,
+        asMetaobject(node.cameraBody?.reference)?.displayName?.value ??
+        undefined,
       lens: asMetaobject(node.lens?.reference)?.handle ?? '',
-      lensDisplayName: asMetaobject(node.lens?.reference)?.displayName?.value ?? undefined,
+      lensDisplayName:
+        asMetaobject(node.lens?.reference)?.displayName?.value ?? undefined,
       filmStockBrand: asMetaobject(node.filmStock?.reference)?.handle ?? '',
       filmStockDisplayName:
-        asMetaobject(node.filmStock?.reference)?.displayName?.value ?? undefined,
+        asMetaobject(node.filmStock?.reference)?.displayName?.value ??
+        undefined,
       isoNumber: node.iso?.value ?? '',
       aperture: node.aperture?.value ?? '',
       shutterspeed: node.shutterspeed?.value ?? '',
@@ -105,8 +110,7 @@ export async function loadPhotographyPageData(
   const images = referenceField
     ? allPhotos.filter(
         (photo) =>
-          photo.meta[referenceField] ===
-            seoData.relativeUrlPath.split('/')[3],
+          photo.meta[referenceField] === seoData.relativeUrlPath.split('/')[3],
       )
     : allPhotos;
 
@@ -130,7 +134,7 @@ export function createPhotographyPageMeta(matches: any, data: any) {
   const rootSeo = matches?.[1]?.data?.seo;
   const pageSeo = data?.criticalData?.seo;
 
-  return getSeoMeta(rootSeo, pageSeo);
+  return getSeoMeta(rootSeo, withPageTitle(pageSeo));
 }
 
 export const ALL_PHOTOS_QUERY = gql(`
