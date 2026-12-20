@@ -63,7 +63,7 @@ export function Aside({
         <header className="bg-[var(--color-bg-5)]">
           <h3>{heading}</h3>
           <button
-            className="close reset text-[var(--color-fg-text)] text-3xl hover:!opacity-100"
+            className="close reset flex !size-11 -mr-3 items-center justify-center text-[var(--color-fg-text)] text-3xl hover:!opacity-100"
             onClick={close}
             aria-label="Close"
           >

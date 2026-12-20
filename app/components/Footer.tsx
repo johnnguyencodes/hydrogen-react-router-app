@@ -28,7 +28,7 @@ export function Footer({footer: footerPromise, header}: FooterProps) {
 function FooterMenu() {
   return (
     <>
-      <div className="xxs:block xs:flex items-center justify-end xxs:text-sm sm:text-base xxs:mx-0 xs:mx-5 2xl:mx-0">
+      <div className="xxs:block xs:flex items-center justify-center md:justify-end xxs:text-sm sm:text-base xxs:mx-0 xs:mx-5 2xl:mx-0">
         <div className="justify-end items-center text-center xxs:block md:flex my-2">
           <p className="mx-2">John Nguyen</p>
         </div>
@@ -36,10 +36,10 @@ function FooterMenu() {
         <hr className="mx-10 xs:hidden" />
         <div className="flex flex-wrap justify-center my-2">
           <a
-            href="https://www.shopfiy.com"
+            href="https://www.shopify.com"
             target="_blank"
             rel="noreferrer noopener"
-            className="flex items-center mx-2 text-[var(--color-fg-text)] hover:text-[var(--color-fg-text-hover)]"
+            className="flex items-center mx-2 py-3 text-[var(--color-fg-text)] hover:text-[var(--color-fg-text-hover)]"
           >
             <span className="inline-flex items-center border-b border-transparent hover:border-current">
               Shopify
@@ -47,10 +47,10 @@ function FooterMenu() {
             </span>
           </a>
           <a
-            href="https://hydrogen.shopfiy.com"
+            href="https://hydrogen.shopify.dev"
             target="_blank"
             rel="noreferrer noopener"
-            className="flex items-center mx-2 text-[var(--color-fg-text)] hover:text-[var(--color-fg-text-hover)]"
+            className="flex items-center mx-2 py-3 text-[var(--color-fg-text)] hover:text-[var(--color-fg-text-hover)]"
           >
             <span className="inline-flex items-center border-b border-transparent hover:border-current">
               Hydrogen
@@ -61,7 +61,7 @@ function FooterMenu() {
             href="https://github.com/johnnguyencodes/hydrogen-app"
             target="_blank"
             rel="noreferrer noopener"
-            className="flex items-center ml-2 text-[var(--color-fg-text)] hover:text-[var(--color-fg-text-hover)]"
+            className="flex items-center ml-2 py-3 text-[var(--color-fg-text)] hover:text-[var(--color-fg-text-hover)]"
           >
             <span className="inline-flex items-center border-b border-transparent hover:border-current">
               GitHub
