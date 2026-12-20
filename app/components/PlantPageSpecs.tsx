@@ -46,7 +46,7 @@ export function PlantPageSpecs({
     <div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-10">
         <div className="cols-span-1 flex flex-col justify-center">
-          <h2 className="text-balance text-5xl font-medium text-[var(--color-fg-blue)]">
+          <h2 className="text-balance text-3xl lg:text-5xl font-medium text-[var(--color-fg-blue)]">
             {productTitle}
           </h2>
           {llifleDatabaseLink && (

@@ -12,7 +12,7 @@ export function PlantFeaturedCollections({
       collection.handle !== 'favorites' && collection.handle !== 'all-plants',
   );
   return (
-    <div className="mb-10 2xl:mb-16">
+    <div className="mt-6 mb-10 2xl:mb-16">
       <h2 className="text-3xl font-medium leading-tight text-[var(--color-fg-blue)]">
         Featured Collections
       </h2>
