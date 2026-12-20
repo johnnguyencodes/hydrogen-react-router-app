@@ -14,6 +14,7 @@ import {
   preparePlantData,
   returnCarouselImages,
   returnFormattedDate,
+  formatLongDate,
   stripHtml,
 } from './plantPageUtils';
 
@@ -139,6 +140,21 @@ describe('extractMetafieldValues', () => {
     ] as unknown as PlantCriticalMetafield[];
     expect(extractMetafieldValues(metafields)).toEqual({goodKey: 'kept'});
   });
+});
+
+describe('formatLongDate', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it.each(['UTC', 'America/Los_Angeles', 'Pacific/Kiritimati'])(
+    'formats the same day when the local time zone is %s',
+    (timeZone) => {
+      vi.stubEnv('TZ', timeZone);
+      expect(formatLongDate('2024-06-15')).toBe('June 15, 2024');
+      expect(formatLongDate('2020-05-05T03:20:10-07:00')).toBe('May 5, 2020');
+    },
+  );
 });
 
 describe('returnFormattedDate', () => {
