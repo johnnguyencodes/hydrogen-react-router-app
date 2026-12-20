@@ -16,6 +16,7 @@ import {photographyJournalSeoData} from '~/lib/photographyJournalSeoData';
 import {fetchAllPhotos} from '~/lib/photographyPageUtils';
 
 import HeroCarousel from '~/components/HeroCarousel';
+import {HeroSlide} from '~/components/HeroSlide';
 import PhotographyPage from '~/components/PhotographyPage';
 import {Button} from '~/components/ui/button';
 import {ArrowRight} from 'lucide-react';
@@ -48,9 +49,9 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 };
 
 const carouselItems = [
-  <div
+  <HeroSlide
     key="1"
-    className="relative flex h-[600px] items-end-safe justify-end bg-[linear-gradient(rgba(0,0,0,0.40),rgba(0,0,0,0.40)),url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-10-04--001--full-frame--nikon-f2--nikkor-35mm-105mm-f35-f45-ais--kodak-gold--200--unknown--unknown.webp')] bg-cover bg-center text-[var(--color-bg-dim)]"
+    className="h-[600px] items-end-safe justify-end bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-10-04--001--full-frame--nikon-f2--nikkor-35mm-105mm-f35-f45-ais--kodak-gold--200--unknown--unknown.webp')] bg-center"
   >
     <div className="z-10 mb-20 px-5 md:px-20 text-end">
       <h1 className="text-4xl md:text-5xl font-bold mb-2">
@@ -61,10 +62,10 @@ const carouselItems = [
         <Button variant="banner">Read more</Button>
       </Link>
     </div>
-  </div>,
-  <div
+  </HeroSlide>,
+  <HeroSlide
     key="2"
-    className="relative flex h-[600px] items-end-safe justify-start bg-[linear-gradient(rgba(0,0,0,0.25),rgba(0,0,0,0.25)),url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-10-25--008--full-frame--nikon-d850--sigma-105mm-f28-os-hsm-macro--45mp--iso-64--f8--1-400s.webp')] bg-cover bg-[center_85%] text-[var(--color-bg-dim)]"
+    className="h-[600px] items-end-safe justify-start bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-10-25--008--full-frame--nikon-d850--sigma-105mm-f28-os-hsm-macro--45mp--iso-64--f8--1-400s.webp')] bg-[center_85%]"
   >
     <div className="z-10 mb-20 px-5 md:px-20">
       <h1 className="text-4xl md:text-5xl font-bold mb-2">
@@ -75,10 +76,10 @@ const carouselItems = [
         <Button variant="banner">Read more</Button>
       </Link>
     </div>
-  </div>,
-  <div
+  </HeroSlide>,
+  <HeroSlide
     key="3"
-    className="relative flex h-[600px] items-end-safe justify-start bg-[linear-gradient(rgba(0,0,0,0.25),rgba(0,0,0,0.25)),url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-08-22--038--half-frame--pentax-17--pentax-25mm-f35-hd-hf--fujifilm--400--unknown--unknown.webp')] bg-cover bg-[center_81%] text-[var(--color-bg-dim)]"
+    className="h-[600px] items-end-safe justify-start bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-08-22--038--half-frame--pentax-17--pentax-25mm-f35-hd-hf--fujifilm--400--unknown--unknown.webp')] bg-[center_81%]"
   >
     <div className="z-10 mb-20 px-5 md:px-20">
       <h1 className="text-4xl md:text-5xl font-bold mb-2">
@@ -89,7 +90,7 @@ const carouselItems = [
         <Button variant="banner">Read more</Button>
       </Link>
     </div>
-  </div>,
+  </HeroSlide>,
 ];
 
 // update seodata to include titleTag for titles used on the website

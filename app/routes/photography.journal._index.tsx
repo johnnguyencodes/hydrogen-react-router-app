@@ -5,6 +5,7 @@ import {photographyJournalSeoData} from '~/lib/photographyJournalSeoData';
 import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {PhotographyArticleSection} from '~/components/PhotographyArticleSection';
 import HeroCarousel from '~/components/HeroCarousel';
+import {HeroSlide} from '~/components/HeroSlide';
 import {photography as pageSeoData} from '~/lib/photographyLandingPageSeoData';
 
 export async function loader(args: LoaderFunctionArgs) {
@@ -43,33 +44,33 @@ const journalProps: PhotographyArticleSectionProps = {
 };
 
 const carouselItems = [
-  <div
+  <HeroSlide
     key="1"
-    className="flex h-96 items-center justify-center bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--001--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-1000--f8--1-250s.webp')] bg-cover bg-center text-[var(--color-fg-text)]"
+    className="h-96 items-center justify-center bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--001--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-1000--f8--1-250s.webp')] bg-center"
   >
     <div className="text-center">
       <h1 className="text-5xl font-bold mb-2">The Photography Shelf</h1>
       <p className="text-lg">Welcome to my page all about my photography</p>
     </div>
-  </div>,
-  <div
+  </HeroSlide>,
+  <HeroSlide
     key="2"
-    className="flex h-96 items-center justify-center bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--002--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-64--f56--1-3s.webp')] bg-cover bg-center text-[var(--color-fg-text)]"
+    className="h-96 items-center justify-center bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--002--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-64--f56--1-3s.webp')] bg-center"
   >
     <div className="text-center">
       <h2 className="text-5xl font-bold mb-2">Slide 2</h2>
       <p className="text-lg">Navigate with arrows or dots</p>
     </div>
-  </div>,
-  <div
+  </HeroSlide>,
+  <HeroSlide
     key="3"
-    className="flex h-96 items-center justify-center bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--013--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-200--f56--1-3s.webp')] bg-cover bg-center text-[var(--color-fg-text)]"
+    className="h-96 items-center justify-center bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--013--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-200--f56--1-3s.webp')] bg-center"
   >
     <div className="text-center">
       <h2 className="text-5xl font-bold mb-2">Slide 3</h2>
       <p className="text-lg">Smooth transitions included</p>
     </div>
-  </div>,
+  </HeroSlide>,
 ];
 
 export default function Photography() {
