@@ -22,7 +22,7 @@ export function Header({header, publicStoreDomain}: HeaderProps) {
           prefetch="intent"
           to="/"
           style={activeLinkStyle}
-          className="z-10 ml-5 2xl:ml-0 font-semibold"
+          className="z-10 ml-5 2xl:ml-0 py-2 font-semibold"
           end
         >
           John Nguyen
@@ -86,7 +86,7 @@ export function HeaderMenu({
               : item.url;
           return (
             <NavLink
-              className="header-menu-item text-[var(--color-fg-text)] mx-2"
+              className={`header-menu-item text-[var(--color-fg-text)] mx-2 ${viewport === 'mobile' ? 'py-3' : ''}`}
               end={false}
               key={item.id}
               onClick={close}
@@ -110,8 +110,9 @@ function HeaderMenuMobileToggle() {
   return (
     <nav role="navigation">
       <button
-        className="hover:cursor-pointer flex items-center justify-center"
+        className="hover:cursor-pointer flex size-11 -mr-2.5 items-center justify-center"
         onClick={() => open('mobile')}
+        aria-label="Open menu"
       >
         <AlignJustify />
       </button>
