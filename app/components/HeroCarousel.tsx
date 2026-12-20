@@ -47,19 +47,23 @@ export default function HeroCarousel({
 
       {/* Dot Navigation */}
       {items.length > 1 && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 flex">
           {items.map((_, index) => (
             <button
               key={index}
               onClick={() => goToSlide(index)}
-              className={cn(
-                'h-2 rounded-full transition-all duration-300 hover:cursor-pointer',
-                currentIndex === index
-                  ? 'w-8 bg-[var(--color-bg-dim)]'
-                  : 'w-2 bg-[var(--color-bg-dim)]/30 hover:bg-[var(--color-bg-dim)]/50',
-              )}
+              className="group flex size-11 items-center justify-center hover:cursor-pointer"
               aria-label={`Go to slide ${index + 1}`}
-            />
+            >
+              <span
+                className={cn(
+                  'block h-2 rounded-full transition-all duration-300',
+                  currentIndex === index
+                    ? 'w-8 bg-[var(--color-bg-dim)]'
+                    : 'w-2 bg-[var(--color-bg-dim)]/30 group-hover:bg-[var(--color-bg-dim)]/50',
+                )}
+              />
+            </button>
           ))}
         </div>
       )}
