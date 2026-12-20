@@ -1,5 +1,6 @@
 import type React from 'react';
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
+import {swipeDirection} from '~/lib/swipeDirection';
 import {cn} from '~/lib/utils';
 
 interface CarouselProps {
@@ -15,6 +16,31 @@ export default function HeroCarousel({
 }: CarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  const swipeStart = useRef<{id: number; x: number; y: number} | null>(null);
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse' || !e.isPrimary) {
+      swipeStart.current = null;
+      return;
+    }
+    swipeStart.current = {id: e.pointerId, x: e.clientX, y: e.clientY};
+  };
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start || start.id !== e.pointerId || items.length < 2) return;
+    const direction = swipeDirection(start.x, start.y, e.clientX, e.clientY);
+    if (direction === 'left')
+      setCurrentIndex((prev) => (prev + 1) % items.length);
+    if (direction === 'right')
+      setCurrentIndex((prev) => (prev - 1 + items.length) % items.length);
+  };
+
+  const handlePointerCancel = () => {
+    swipeStart.current = null;
+  };
+
   const goToSlide = (index: number) => {
     setCurrentIndex(index);
   };
@@ -27,7 +53,7 @@ export default function HeroCarousel({
     }, autoPlayInterval);
 
     return () => clearInterval(interval); // Cleanup on unmount
-  }, [autoPlay, autoPlayInterval, items.length]);
+  }, [autoPlay, autoPlayInterval, items.length, currentIndex]); // currentIndex resets the timer after a swipe or dot tap
 
   return (
     // The side margins undo the page wrapper's 20px gutter and, past the 1400px
@@ -35,7 +61,12 @@ export default function HeroCarousel({
     // 50cqw is half the window without the scrollbar; see the container in root.tsx.
     <div className="relative xxs:-mx-5 xxs:rounded-none xl:mx-[calc(-20px-max(0px,50cqw-700px))] overflow-hidden 2xl:mx-[calc(-1*clamp(0px,50cqw-700px,80px))] 2xl:mb-16 first:2xl:mt-10 2xl:rounded-t-lg 2xl:rounded-b-lg">
       {/* Carousel Content */}
-      <div className="overflow-hidden rounded-lg xl:rounded-none 2xl:rounded-lg">
+      <div
+        className="overflow-hidden rounded-lg xl:rounded-none 2xl:rounded-lg touch-pan-y touch-pinch-zoom"
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+      >
         <div
           className="flex transition-transform duration-500 ease-out"
           style={{transform: `translateX(-${currentIndex * 100}%)`}}
