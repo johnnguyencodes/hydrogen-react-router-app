@@ -1,4 +1,10 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {createPortal} from 'react-dom';
 import {useSearchParams} from 'react-router';
 import {ChevronDown} from 'lucide-react';
@@ -142,16 +148,15 @@ function FilterDropdown({
 }) {
   const hasSelections = selected.length > 0;
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<{top: number; left: number} | null>(
     null,
   );
 
   // The panel is portaled to document.body (see below) so it can render with
-  // a fixed position above the filter bar's overflow-x-auto container -
-  // that container clips the y-axis too (setting overflow-x forces the
-  // other axis to compute as clipped rather than visible per the CSS spec),
-  // which was hiding the dropdown entirely.
-  useEffect(() => {
+  // a fixed position that no ancestor of the filter bar can clip. A layout
+  // effect, so the panel is measured and placed before it is first painted.
+  useLayoutEffect(() => {
     if (!isOpen) {
       setPosition(null);
       return;
@@ -160,7 +165,13 @@ function FilterDropdown({
     function updatePosition() {
       const rect = buttonRef.current?.getBoundingClientRect();
       if (!rect) return;
-      setPosition({top: rect.bottom + 8, left: rect.left});
+      const panelWidth = Math.max(220, panelRef.current?.offsetWidth ?? 0);
+      // Keep the panel at least 8px inside both edges of the screen.
+      const left = Math.max(
+        8,
+        Math.min(rect.left, window.innerWidth - 8 - panelWidth),
+      );
+      setPosition({top: rect.bottom + 8, left});
     }
 
     updatePosition();
@@ -178,7 +189,7 @@ function FilterDropdown({
         ref={buttonRef}
         type="button"
         onClick={onToggleOpen}
-        className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs uppercase tracking-wide whitespace-nowrap hover:cursor-pointer ${
+        className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs uppercase tracking-wide whitespace-nowrap min-h-11 hover:cursor-pointer ${
           hasSelections
             ? 'border-[var(--color-fg-green)] text-[var(--color-fg-green)]'
             : 'border-[var(--color-fg-text)]/30 text-[var(--color-fg-text)]'
@@ -189,14 +200,18 @@ function FilterDropdown({
         <ChevronDown className="size-3.5" />
       </button>
       {isOpen &&
-        position &&
         createPortal(
           <div
+            ref={panelRef}
             data-photo-filter-panel
             style={{
               position: 'fixed',
-              top: position.top,
-              left: position.left,
+              top: position?.top ?? 0,
+              left: position?.left ?? 0,
+              // Independent of `left`, so re-measuring on scroll is stable.
+              width: 'max-content',
+              maxWidth: 'calc(100vw - 16px)',
+              visibility: position ? 'visible' : 'hidden',
               zIndex: 9999,
             }}
             className="max-h-80 min-w-[220px] overflow-y-auto rounded-md border border-[var(--color-fg-text)]/20 bg-[var(--color-bg-2)] p-2 shadow-lg"
@@ -299,7 +314,7 @@ export function PhotoFilterBar({
   }
 
   return (
-    <div ref={barRef} className="flex items-center gap-2 overflow-x-auto pb-1">
+    <div ref={barRef} className="flex flex-wrap items-center gap-2 pb-1">
       {CATEGORIES.map((category) => (
         <FilterDropdown
           key={category.key}
