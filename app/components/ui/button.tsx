@@ -5,12 +5,12 @@ import {cva, type VariantProps} from 'class-variance-authority';
 import {cn} from '~/lib/utils';
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all duration-300 ease-out disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all duration-300 ease-out disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
         default:
-          'bg-[var(--color-fg-yellow)] text-[var(--color-bg-dim)] shadow-xs hover:bg-[var(--color-fg-yellow)]/70 hover:cursor-pointer',
+          'bg-[var(--color-fg-yellow)] text-[var(--color-bg-dim)] shadow-xs hover:bg-[var(--color-fg-text)] hover:cursor-pointer',
         banner:
           'mt-3 rounded-full bg-[var(--color-bg-dim)] border-[var(--color-bg-dim)] border-2 text-[var(--color-fg-text)] hover:cursor-pointer hover:bg-[var(--color-fg-text)] hover:text-[var(--color-bg-dim)]',
         destructive:
