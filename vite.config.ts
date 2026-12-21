@@ -52,12 +52,6 @@ export default defineConfig({
         'react/jsx-dev-runtime',
         'react-dom',
         'react-dom/server',
-        // CJS dependencies of flowbite-react that workerd can't load as ESM
-        // (added by MiniOxygen during dev on Vite 8). flowbite-react's own
-        // debounce is nested under it now that the codegen packages, which
-        // hoisted debounce@1 to the root, are gone.
-        'flowbite-react > debounce',
-        'classnames',
         'react-router > set-cookie-parser',
         'react-router > cookie',
         'react-router',
