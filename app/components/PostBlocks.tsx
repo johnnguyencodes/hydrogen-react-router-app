@@ -1,5 +1,13 @@
 import MasonryGallery from '~/components/MasonryGallery';
+import {Image} from '~/lib/hydrogen-classic/Image';
 import {getMasonryPresetClass} from '~/lib/masonryPresets';
+import {buildPhotoMetaDataAttributes} from '~/lib/photoMetaDataAttributes';
+import {
+  aspectRatio,
+  buildRowsGroups,
+  rowMaxWidth,
+  type RowsBlockRow,
+} from '~/lib/postRows';
 
 // The `post` metaobject's `blocks` JSON. Mirrors `Block` in the metafield
 // editor (src/content/posts.ts). Photos are referenced by photo handle.
@@ -7,7 +15,8 @@ export type PostBlock =
   | {type: 'text'; html: string}
   | {type: 'photo'; photo: string}
   | {type: 'two_up'; photos: [string, string]}
-  | {type: 'masonry'; items: {photo: string; preset: string}[]};
+  | {type: 'masonry'; items: {photo: string; preset: string}[]}
+  | {type: 'rows'; rows: RowsBlockRow[]};
 
 /** A resolved photo from the post's `photos` list, keyed by metaobject handle. */
 export type PostPhoto = PhotographyImageWithMetadata & {handle: string};
@@ -29,6 +38,103 @@ function gallery(
     const found = photosByHandle.get(photo);
     return found ? [{...found, className}] : [];
   });
+}
+
+// Same gap as the masonry gallery (`gap-1`).
+const ROW_GAP_PX = 4;
+
+// Container widths at each breakpoint (see POST_CONTAINER_CLASS) minus the
+// `px-6`/`lg:px-8` page padding, for the `sizes` hint.
+const SIZE_STEPS: [number, number][] = [
+  [1400, 1400 - 64],
+  [1280, 1280 - 64],
+  [1024, 1024 - 64],
+  [768, 768 - 48],
+  [640, 640 - 48],
+];
+
+function rowSizes(share: number, phoneShare: number) {
+  return [
+    ...SIZE_STEPS.map(
+      ([min, width]) => `(min-width: ${min}px) ${Math.round(width * share)}px`,
+    ),
+    `calc((100vw - 48px) * ${phoneShare.toFixed(4)})`,
+  ].join(', ');
+}
+
+function share(ratio: number, ratios: number[]) {
+  return ratio / ratios.reduce((total, r) => total + r, 0);
+}
+
+/**
+ * One hand-grouped row. The DOM is the phone rows; at sm and up the phone-row
+ * wrappers become `display: contents` so all photos sit in one flex row. Each
+ * photo has `flex: <aspect ratio> 1 0` and its own aspect-ratio, so widths
+ * follow the ratios, heights match, and the row fills exactly with no JS.
+ */
+function RowsGroupView({
+  group,
+}: {
+  group: {photos: PostPhoto[]; phoneRows: PostPhoto[][]};
+}) {
+  const groupRatios = group.photos.map(aspectRatio);
+  return (
+    <div
+      className="mx-auto flex w-full flex-col gap-1 sm:max-w-[var(--row-max)] sm:flex-row"
+      style={
+        {
+          '--row-max': `${rowMaxWidth(group.photos, ROW_GAP_PX)}px`,
+        } as React.CSSProperties
+      }
+    >
+      {group.phoneRows.map((phoneRow) => {
+        const phoneRatios = phoneRow.map(aspectRatio);
+        return (
+          <div
+            key={phoneRow.map((photo) => photo.handle).join('|')}
+            className="mx-auto flex w-full max-w-[var(--phone-max)] gap-1 sm:contents"
+            style={
+              {
+                '--phone-max': `${rowMaxWidth(phoneRow, ROW_GAP_PX)}px`,
+              } as React.CSSProperties
+            }
+          >
+            {phoneRow.map((photo) => {
+              const ratio = aspectRatio(photo);
+              return (
+                <div
+                  key={photo.handle}
+                  className="relative min-w-0 overflow-hidden"
+                  // flex-grow sums below 1 leave free space unfilled, so scale it up.
+                  style={{
+                    flex: `${Math.round(ratio * 1000)} 1 0%`,
+                    aspectRatio: ratio,
+                  }}
+                >
+                  <a
+                    data-fancybox="gallery"
+                    href={photo.image.url}
+                    {...buildPhotoMetaDataAttributes(photo.meta)}
+                  >
+                    <Image
+                      data={photo.image}
+                      alt={photo.alt || 'Photography Image'}
+                      className="block h-full w-full object-cover hover:brightness-90"
+                      sizes={rowSizes(
+                        share(ratio, groupRatios),
+                        share(ratio, phoneRatios),
+                      )}
+                      loading="lazy"
+                    />
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 function BlockView({
@@ -84,6 +190,23 @@ function BlockView({
       return images.length ? (
         <div className="my-6">
           <MasonryGallery images={images} />
+        </div>
+      ) : null;
+    }
+    case 'rows': {
+      const groups = buildRowsGroups(block.rows, (handle) =>
+        photosByHandle.get(handle),
+      );
+      return groups.length ? (
+        <div className="my-6">
+          <div className={`${POST_CONTAINER_CLASS} flex flex-col gap-1`}>
+            {groups.map((group) => (
+              <RowsGroupView
+                key={group.photos.map((photo) => photo.handle).join('|')}
+                group={group}
+              />
+            ))}
+          </div>
         </div>
       ) : null;
     }

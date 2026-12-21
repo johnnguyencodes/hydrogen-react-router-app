@@ -89,3 +89,22 @@ describe('PostBlocks', () => {
     expect(html).toContain('<p>ok</p>');
   });
 });
+
+describe('PostBlocks rows', () => {
+  it('renders each group as one row with phone rows inside', () => {
+    const html = render([
+      {type: 'rows', rows: [{photos: ['a', 'b', 'c'], mobile: [1, 2]}]},
+    ]);
+    expect(html.match(/data-fancybox="gallery"/g)).toHaveLength(3);
+    expect(html.match(/sm:contents/g)).toHaveLength(2);
+    expect(html).toContain('srcSet="');
+  });
+
+  it('skips unknown handles and renders nothing when none resolve', () => {
+    expect(render([{type: 'rows', rows: [{photos: ['nope']}]}])).not.toContain(
+      'data-fancybox',
+    );
+    const html = render([{type: 'rows', rows: [{photos: ['a', 'nope']}]}]);
+    expect(html.match(/data-fancybox="gallery"/g)).toHaveLength(1);
+  });
+});
