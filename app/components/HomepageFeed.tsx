@@ -30,7 +30,7 @@ export function HomepageFeedCard({
           <h3 className="text-xl font-semibold text-[var(--color-fg-blue)]">
             {item.title}
           </h3>
-          <p className="mt-1 text-xs tracking-wide uppercase text-[color-mix(in_oklab,var(--color-fg-text)_70%,transparent)]">
+          <p className="mt-1 text-xs tracking-wide uppercase text-[var(--color-fg-text-muted)]">
             {FEED_LABELS[item.kind]} · {formatLongDate(item.date)}
           </p>
         </div>
