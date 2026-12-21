@@ -12,6 +12,11 @@ export type PostBlock =
 /** A resolved photo from the post's `photos` list, keyed by metaobject handle. */
 export type PostPhoto = PhotographyImageWithMetadata & {handle: string};
 
+// Same width steps as MasonryGallery's outer container, so text blocks, the
+// title and tags start at the photos' left edge at every width.
+export const POST_CONTAINER_CLASS =
+  'mx-auto xxs:max-w-[320px] xs:max-w-[375px] sm:max-w-[640px] md:max-w-[768px] lg:max-w-[1024px] xl:max-w-[1280px] 2xl:max-w-[1400px]';
+
 // Literal strings so Tailwind generates them.
 const PHOTO_CLASS = 'col-span-12';
 const TWO_UP_CLASS = 'col-span-6';
@@ -37,10 +42,12 @@ function BlockView({
     case 'text':
       if (typeof block.html !== 'string' || block.html === '') return null;
       return (
-        <div
-          className="mx-auto my-6 max-w-[704px] text-base/7 text-[var(--color-fg-text)] break-words [&_h2]:mt-12 [&_h2]:text-3xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-[var(--color-fg-blue)] [&_h3]:mt-8 [&_h3]:text-xl [&_h3]:font-semibold [&_img]:max-w-full [&_p]:mt-6 [&_pre]:overflow-x-auto [&_ul]:mt-6 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mt-6 [&_ol]:list-decimal [&_ol]:pl-6"
-          dangerouslySetInnerHTML={{__html: block.html}}
-        />
+        <div className={POST_CONTAINER_CLASS}>
+          <div
+            className="my-6 max-w-[704px] text-base/7 text-[var(--color-fg-text)] break-words [&_h2]:mt-12 [&_h2]:text-3xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-[var(--color-fg-blue)] [&_h3]:mt-8 [&_h3]:text-xl [&_h3]:font-semibold [&_img]:max-w-full [&_p]:mt-6 [&_pre]:overflow-x-auto [&_ul]:mt-6 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mt-6 [&_ol]:list-decimal [&_ol]:pl-6"
+            dangerouslySetInnerHTML={{__html: block.html}}
+          />
+        </div>
       );
     case 'photo': {
       const images = gallery(
