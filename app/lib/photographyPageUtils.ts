@@ -1,11 +1,5 @@
-import {withPageTitle} from './seo';
-import type {LoaderFunctionArgs} from 'react-router';
 import {Cache, gql, type StorefrontApi} from '@shopify/hydrogen';
-import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
-import {
-  storefrontClientContext,
-  type RequestStorefrontClient,
-} from '~/lib/storefront';
+import type {RequestStorefrontClient} from '~/lib/storefront';
 
 // Maps a page's metaobjectType (the URL segment's category) to the field on
 // each `photo` metaobject that should be matched against the URL's handle.
@@ -140,68 +134,6 @@ export async function fetchAllPhotos(
       shutterspeed: node.shutterspeed?.value ?? '',
     },
   }));
-}
-
-export function buildPhotoLookup(
-  photos: PhotographyImageWithMetadata[],
-): Map<string, PhotographyImageWithMetadata> {
-  return new Map(
-    photos.map((photo) => [`${photo.meta.date}-${photo.meta.index}`, photo]),
-  );
-}
-
-// Resolves a journal article's masonry layout (date/index/className only)
-// against the fetched photos, skipping any entry whose photo isn't found
-// (e.g. before a migration has run) instead of throwing.
-export function resolveMasonryImages(
-  layout: MasonryLayoutEntry[],
-  photosByKey: Map<string, PhotographyImageWithMetadata>,
-): MasonryGalleryImage[] {
-  return layout.flatMap((entry) => {
-    const photo = photosByKey.get(`${entry.date}-${entry.index}`);
-    return photo ? [{...photo, className: entry.className}] : [];
-  });
-}
-
-export async function loadPhotographyPageData(
-  args: LoaderFunctionArgs,
-  seoData: PageSeoData,
-) {
-  const {context} = args;
-
-  const allPhotos = await fetchAllPhotos(context.get(storefrontClientContext));
-
-  const metaobjectType = seoData.metaobjectType ?? 'allphotos';
-  const referenceField = REFERENCE_FIELD_BY_METAOBJECT_TYPE[metaobjectType];
-
-  const images = referenceField
-    ? allPhotos.filter(
-        (photo) =>
-          photo.meta[referenceField] === seoData.relativeUrlPath.split('/')[3],
-      )
-    : allPhotos;
-
-  return {
-    criticalData: {
-      images,
-      seo: seoData,
-    },
-  };
-}
-
-export async function loadPhotographyJournalData(seoData: PageSeoData) {
-  return {
-    criticalData: {
-      seo: seoData,
-    },
-  };
-}
-
-export function createPhotographyPageMeta(matches: any, data: any) {
-  const rootSeo = matches?.[1]?.data?.seo;
-  const pageSeo = data?.criticalData?.seo;
-
-  return getSeoMeta(rootSeo, withPageTitle(pageSeo));
 }
 
 export const ALL_PHOTOS_QUERY = gql(`
