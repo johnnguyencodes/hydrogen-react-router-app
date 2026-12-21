@@ -10,11 +10,8 @@ import {
 import type {PlantPhotoNode, JournalEntryNode} from './plantPhotos';
 
 describe('toPlantPhoto', () => {
-  it('prefers the MediaImage url over the legacy image fields', () => {
+  it('maps the MediaImage url, size and alt text', () => {
     const node: PlantPhotoNode = {
-      imageUrl: {value: 'https://cdn.example.com/legacy.jpg'},
-      imageWidth: {value: '100'},
-      imageHeight: {value: '50'},
       image: {
         reference: {
           image: {
@@ -25,6 +22,7 @@ describe('toPlantPhoto', () => {
           },
         },
       },
+      date: {value: '2025-01-02'},
     };
 
     expect(toPlantPhoto(node)).toEqual({
@@ -32,24 +30,6 @@ describe('toPlantPhoto', () => {
       width: 800,
       height: 600,
       alt: 'media alt',
-      date: '',
-    });
-  });
-
-  it('falls back to the legacy image fields when there is no MediaImage', () => {
-    const node: PlantPhotoNode = {
-      imageUrl: {value: 'https://cdn.example.com/legacy.jpg'},
-      imageWidth: {value: '640'},
-      imageHeight: {value: '480'},
-      alt: {value: 'legacy alt'},
-      date: {value: '2025-01-02'},
-    };
-
-    expect(toPlantPhoto(node)).toEqual({
-      url: 'https://cdn.example.com/legacy.jpg',
-      width: 640,
-      height: 480,
-      alt: 'legacy alt',
       date: '2025-01-02',
     });
   });
@@ -58,12 +38,14 @@ describe('toPlantPhoto', () => {
     expect(toPlantPhoto(null)).toBeNull();
     expect(toPlantPhoto(undefined)).toBeNull();
     expect(toPlantPhoto({date: {value: '2025-01-02'}})).toBeNull();
-    expect(toPlantPhoto({imageUrl: {value: null}})).toBeNull();
+    expect(toPlantPhoto({image: null})).toBeNull();
   });
 
-  it('nulls out missing or non-numeric dimensions', () => {
+  it('nulls out missing dimensions', () => {
     expect(
-      toPlantPhoto({imageUrl: {value: 'https://cdn.example.com/a.jpg'}}),
+      toPlantPhoto({
+        image: {reference: {image: {url: 'https://cdn.example.com/a.jpg'}}},
+      }),
     ).toEqual({
       url: 'https://cdn.example.com/a.jpg',
       width: null,
@@ -71,46 +53,27 @@ describe('toPlantPhoto', () => {
       alt: '',
       date: '',
     });
-    expect(
-      toPlantPhoto({
-        imageUrl: {value: 'https://cdn.example.com/a.jpg'},
-        imageWidth: {value: 'not-a-number'},
-        imageHeight: {value: ''},
-      })?.width,
-    ).toBeNull();
   });
 
   it('truncates datetime dates to the date part', () => {
     const node: PlantPhotoNode = {
-      imageUrl: {value: 'https://cdn.example.com/a.jpg'},
+      image: {reference: {image: {url: 'https://cdn.example.com/a.jpg'}}},
       date: {value: '2025-01-02T00:00:00Z'},
     };
 
     expect(toPlantPhoto(node)?.date).toBe('2025-01-02');
   });
 
-  it('falls back alt to the MediaImage altText, then to an empty string', () => {
-    expect(
-      toPlantPhoto({
-        imageUrl: {value: 'https://cdn.example.com/a.jpg'},
-        image: {
-          reference: {
-            image: {url: 'https://cdn.example.com/a.jpg', altText: 'media alt'},
-          },
-        },
-      })?.alt,
-    ).toBe('media alt');
-    expect(
-      toPlantPhoto({
-        imageUrl: {value: 'https://cdn.example.com/a.jpg'},
-        alt: {value: 'field alt'},
-        image: {
-          reference: {
-            image: {url: 'https://cdn.example.com/a.jpg', altText: 'media alt'},
-          },
-        },
-      })?.alt,
-    ).toBe('field alt');
+  it('falls back alt to the MediaImage altText when the alt field is empty', () => {
+    const image = {
+      reference: {
+        image: {url: 'https://cdn.example.com/a.jpg', altText: 'media alt'},
+      },
+    };
+    expect(toPlantPhoto({image})?.alt).toBe('media alt');
+    expect(toPlantPhoto({image, alt: {value: 'field alt'}})?.alt).toBe(
+      'field alt',
+    );
   });
 });
 
@@ -124,10 +87,14 @@ describe('toPlantPhotos', () => {
   it('drops null and url-less nodes while keeping the input order', () => {
     const nodes: PlantPhotoNode[] = [
       null,
-      {imageUrl: {value: 'https://cdn.example.com/first.jpg'}},
+      {image: {reference: {image: {url: 'https://cdn.example.com/first.jpg'}}}},
       undefined,
-      {imageUrl: {value: null}},
-      {imageUrl: {value: 'https://cdn.example.com/second.jpg'}},
+      {image: null},
+      {
+        image: {
+          reference: {image: {url: 'https://cdn.example.com/second.jpg'}},
+        },
+      },
     ];
 
     expect(toPlantPhotos(nodes).map((photo) => photo.url)).toEqual([
@@ -196,10 +163,16 @@ describe('toPlantJournalEntries', () => {
             nodes: [
               null,
               {
-                imageUrl: {value: 'https://cdn.example.com/a.jpg'},
+                image: {
+                  reference: {image: {url: 'https://cdn.example.com/a.jpg'}},
+                },
                 date: {value: '2025-03-01T00:00:00Z'},
               },
-              {imageUrl: {value: 'https://cdn.example.com/b.jpg'}},
+              {
+                image: {
+                  reference: {image: {url: 'https://cdn.example.com/b.jpg'}},
+                },
+              },
             ],
           },
         },

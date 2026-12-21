@@ -399,7 +399,6 @@ describe('adapters', () => {
     alt: `alt ${url}`,
     image: {url, width: 3, height: 2},
     meta: {
-      fileType: '',
       date,
       index,
       filmFormat: '',

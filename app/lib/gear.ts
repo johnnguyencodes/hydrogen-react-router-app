@@ -38,9 +38,6 @@ export const GEAR_BY_HANDLE_QUERY = gql(`
       mainPhoto: field(key: "main_photo") {
         reference {
           ... on Metaobject {
-            imageUrl: field(key: "image_url") { value }
-            imageWidth: field(key: "image_width") { value }
-            imageHeight: field(key: "image_height") { value }
             image: field(key: "image") {
               reference {
                 ... on MediaImage {
@@ -69,9 +66,6 @@ export const GEAR_LIST_QUERY = gql(`
         mainPhoto: field(key: "main_photo") {
           reference {
             ... on Metaobject {
-              imageUrl: field(key: "image_url") { value }
-              imageWidth: field(key: "image_width") { value }
-              imageHeight: field(key: "image_height") { value }
               image: field(key: "image") {
                 reference {
                   ... on MediaImage {

@@ -13,7 +13,6 @@ function photo(handle: string): PostPhoto {
       height: 2000,
     },
     meta: {
-      fileType: 'jpg',
       date: '2025-11-13',
       index: '001',
       filmFormat: '',

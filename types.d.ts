@@ -116,7 +116,6 @@ declare global {
 
   export type PhotographyImageWithMetadata = PhotographyImage & {
     meta: {
-      fileType: string;
       date: string;
       index: string;
       filmFormat: string;

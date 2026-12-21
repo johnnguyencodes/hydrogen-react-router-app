@@ -38,12 +38,8 @@ const POST_PHOTO_FRAGMENT = gql(`
         }
       }
     }
-    imageUrl: field(key: "image_url") { value }
-    imageWidth: field(key: "image_width") { value }
-    imageHeight: field(key: "image_height") { value }
     date: field(key: "date") { value }
     index: field(key: "index") { value }
-    fileType: field(key: "file_type") { value }
     iso: field(key: "iso") { value }
     aperture: field(key: "aperture") { value }
     shutterspeed: field(key: "shutterspeed") { value }
@@ -93,9 +89,6 @@ const POST_HERO_FRAGMENT = gql(`
         }
       }
     }
-    imageUrl: field(key: "image_url") { value }
-    imageWidth: field(key: "image_width") { value }
-    imageHeight: field(key: "image_height") { value }
   }
 `);
 
@@ -172,9 +165,6 @@ type PhotoNodeLike = {
       } | null;
     } | null;
   } | null;
-  imageUrl?: FieldValue;
-  imageWidth?: FieldValue;
-  imageHeight?: FieldValue;
 };
 
 type GearRef = {
@@ -187,7 +177,6 @@ type GearRef = {
 type FullPhotoNodeLike = PhotoNodeLike & {
   date?: FieldValue;
   index?: FieldValue;
-  fileType?: FieldValue;
   iso?: FieldValue;
   aperture?: FieldValue;
   shutterspeed?: FieldValue;
@@ -198,18 +187,16 @@ type FullPhotoNodeLike = PhotoNodeLike & {
 };
 
 function toHero(node: PhotoNodeLike): PostHeroPhoto | null {
-  // The `image` file reference wins; the old image_url/width/height fields are
-  // the fallback for photos not yet migrated to files.
   const file = node.imageFile?.reference?.image;
-  const url = file?.url ?? node.imageUrl?.value ?? '';
+  const url = file?.url ?? '';
   if (!url) return null;
   return {
     handle: node.handle,
     alt: node.alt?.value ?? file?.altText ?? '',
     image: {
       url,
-      width: Number(file?.width ?? node.imageWidth?.value ?? 0),
-      height: Number(file?.height ?? node.imageHeight?.value ?? 0),
+      width: Number(file?.width ?? 0),
+      height: Number(file?.height ?? 0),
     },
   };
 }
@@ -230,7 +217,6 @@ function toPostPhoto(node: FullPhotoNodeLike): PostPhoto | null {
     // Same alt rule as the legacy photos: empty when the field is empty.
     alt: node.alt?.value ?? '',
     meta: {
-      fileType: node.fileType?.value ?? '',
       date: node.date?.value ?? '',
       index: node.index?.value ?? '',
       filmFormat: filmFormat.handle,

@@ -37,9 +37,6 @@ const HOMEPAGE_JOURNAL_ENTRIES_QUERY = gql(`
             nodes {
               ... on Metaobject {
                 alt: field(key: "alt") { value }
-                imageUrl: field(key: "image_url") { value }
-                imageWidth: field(key: "image_width") { value }
-                imageHeight: field(key: "image_height") { value }
                 image: field(key: "image") {
                   reference {
                     ... on MediaImage {

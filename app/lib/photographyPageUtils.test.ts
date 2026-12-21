@@ -79,9 +79,6 @@ describe('resolvePhotoImage', () => {
           },
         },
       },
-      imageUrl: {value: 'https://cdn.example.com/old.jpg'},
-      imageWidth: {value: '100'},
-      imageHeight: {value: '50'},
     };
 
     expect(resolvePhotoImage(node)).toEqual({
@@ -91,43 +88,23 @@ describe('resolvePhotoImage', () => {
     });
   });
 
-  it('falls back to the legacy fields when the image reference is null', () => {
-    const node = {
-      image: {reference: null},
-      imageUrl: {value: 'https://cdn.example.com/old.jpg'},
-      imageWidth: {value: '100'},
-      imageHeight: {value: '50'},
-    };
-
-    expect(resolvePhotoImage(node)).toEqual({
-      url: 'https://cdn.example.com/old.jpg',
-      width: 100,
-      height: 50,
+  it('returns an empty image when the image reference is null', () => {
+    expect(resolvePhotoImage({image: {reference: null}})).toEqual({
+      url: '',
+      width: 0,
+      height: 0,
     });
   });
 
-  it('falls back to the legacy fields when the MediaImage url is empty', () => {
+  it('returns an empty image when the MediaImage url is empty', () => {
     const node = {
       image: {reference: {image: {url: '', width: 2048, height: 1024}}},
-      imageUrl: {value: 'https://cdn.example.com/old.jpg'},
-      imageWidth: {value: '100'},
-      imageHeight: {value: '50'},
-    };
-
-    expect(resolvePhotoImage(node)).toEqual({
-      url: 'https://cdn.example.com/old.jpg',
-      width: 100,
-      height: 50,
-    });
-  });
-
-  it('falls back when the node has no image field at all', () => {
-    const node = {
-      imageUrl: {value: ''},
-      imageWidth: {value: null},
-      imageHeight: {value: null},
     };
 
     expect(resolvePhotoImage(node)).toEqual({url: '', width: 0, height: 0});
+  });
+
+  it('returns an empty image when the node has no image field at all', () => {
+    expect(resolvePhotoImage({})).toEqual({url: '', width: 0, height: 0});
   });
 });
