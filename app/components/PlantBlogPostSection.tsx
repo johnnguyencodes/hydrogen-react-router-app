@@ -1,6 +1,5 @@
 import {Image} from '~/lib/hydrogen-classic/Image';
 import {Link} from 'react-router';
-import {plantBlogPostSeo} from '~/lib/plantBlogPostSeo';
 import {formatTimeStampToMDY} from '~/lib/plantPageUtils';
 import {Badge} from '~/components/ui/badge';
 
@@ -22,7 +21,8 @@ function BlogPostTags({tags}: {tags?: string}) {
   );
 }
 
-export function BlogPostSection() {
+export function BlogPostSection({posts}: {posts: PageSeoData[]}) {
+  if (posts.length === 0) return null;
   return (
     <div className="plant-blog-posts mb-10 2xl:mb-16">
       <div className="mb-5">
@@ -34,7 +34,7 @@ export function BlogPostSection() {
         </p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
-        {plantBlogPostSeo.map((blogPost, index) =>
+        {posts.map((blogPost, index) =>
           index === 0 ? (
             <div
               className="col-span-1 sm:sticky sm:top-20"
@@ -46,12 +46,14 @@ export function BlogPostSection() {
                   to={`${blogPost.relativeUrlPath}`}
                 >
                   <div className="p-2">
-                    <Image
-                      data={blogPost.media[0]}
-                      aspectRatio="1/1"
-                      sizes="(min-width: 45em) 20vw, 50vw"
-                      className="group-hover:brightness-90"
-                    />
+                    {blogPost.media[0] && (
+                      <Image
+                        data={blogPost.media[0]}
+                        aspectRatio="1/1"
+                        sizes="(min-width: 45em) 20vw, 50vw"
+                        className="group-hover:brightness-90"
+                      />
+                    )}
                     <div className="pt-2">
                       <BlogPostTags tags={blogPost.tags} />
                       <h4 className="text-xl font-medium text-[var(--color-fg-blue)]">
@@ -69,7 +71,7 @@ export function BlogPostSection() {
           ) : null,
         )}
         <div className="col-span-1">
-          {plantBlogPostSeo.map((blogPost, index) =>
+          {posts.map((blogPost, index) =>
             index > 0 ? (
               <div key={blogPost.relativeUrlPath}>
                 <div className="rounded-md bg-[var(--color-bg-2)] overflow-hidden flex-shrink-0 w-full mb-5 p-2">
@@ -79,13 +81,15 @@ export function BlogPostSection() {
                   >
                     <div className="flex">
                       <div className="w-28 shrink-0 p-2 sm:w-[200px]">
-                        <Image
-                          data={blogPost.media[0]}
-                          aspectRatio="1/1"
-                          width={200}
-                          height={200}
-                          className="group-hover:brightness-90"
-                        />
+                        {blogPost.media[0] && (
+                          <Image
+                            data={blogPost.media[0]}
+                            aspectRatio="1/1"
+                            width={200}
+                            height={200}
+                            className="group-hover:brightness-90"
+                          />
+                        )}
                       </div>
                       <div className="min-w-0 flex-1 p-2">
                         <BlogPostTags tags={blogPost.tags} />

@@ -396,3 +396,30 @@ export async function getPost(
     photos: [...byHandle.values()],
   };
 }
+
+/** Adapts a post summary to the card shape PhotographyArticleSection renders. */
+export function postToCard(post: PostSummary, basePath: string): PageSeoData {
+  const hero = post.heroPhoto;
+  const relativeUrlPath = `${basePath}/${post.slug}`;
+  return {
+    status: 'active',
+    title: post.title,
+    description: post.excerpt,
+    url: relativeUrlPath,
+    relativeUrlPath,
+    pageType: 'article',
+    tags: post.tags.join(','),
+    publishedAt: post.date,
+    updatedAt: post.date,
+    media: hero?.image.url
+      ? [
+          {
+            url: hero.image.url,
+            width: hero.image.width,
+            height: hero.image.height,
+            altText: hero.alt || post.title,
+          },
+        ]
+      : [],
+  };
+}

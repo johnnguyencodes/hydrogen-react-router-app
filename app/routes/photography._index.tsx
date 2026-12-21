@@ -8,7 +8,7 @@ import {
 import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {PhotographyArticleSection} from '~/components/PhotographyArticleSection';
 import {photography as pageSeoData} from '~/lib/photographyLandingPageSeoData';
-import {photographyJournalSeoData} from '~/lib/photographyJournalSeoData';
+import {listPosts, postToCard} from '~/lib/posts';
 // import {photographyLensSeoData} from '~/lib/photographyLensSeoData';
 // import {photographyFilmStockSeoData} from '~/lib/photographyFilmStockSeoData';
 // import {photographyFilmFormatSeoData} from '~/lib/photographyFilmFormatSeoData';
@@ -31,11 +31,16 @@ export async function loader(args: LoaderFunctionArgs) {
 async function loadCriticalData(args: LoaderFunctionArgs) {
   const {context} = args;
 
-  const images = await fetchAllPhotos(context.get(storefrontClientContext));
+  const storefront = context.get(storefrontClientContext);
+  const [images, posts] = await Promise.all([
+    fetchAllPhotos(storefront),
+    listPosts(storefront, 'photography'),
+  ]);
 
   return {
     criticalData: {
       images,
+      posts: posts.map((post) => postToCard(post, '/photography/journal')),
       seo: pageSeoData,
     },
   };
@@ -144,23 +149,15 @@ const carouselItems = [
 // 	Photos
 // 	Magazine
 
-const allSeoData = [
-  ...photographyJournalSeoData,
-  // ...photographyLensSeoData,
-  // ...photographyFilmStockSeoData,
-  // ...photographyFilmFormatSeoData,
-  // ...photographyCameraBodySeoData,
-];
-
-const articleProps: PhotographyArticleSectionProps = {
-  pageSeoDataArray: allSeoData,
-  sectionTitle: 'Read the journal',
-  sectionDescription:
-    'Follow my journey into photography through my articles below',
-};
-
 export default function Photography() {
   const {criticalData} = useLoaderData<typeof loader>();
+
+  const articleProps: PhotographyArticleSectionProps = {
+    pageSeoDataArray: criticalData.posts,
+    sectionTitle: 'Read the journal',
+    sectionDescription:
+      'Follow my journey into photography through my articles below',
+  };
 
   const parsedImages = [...criticalData.images];
 

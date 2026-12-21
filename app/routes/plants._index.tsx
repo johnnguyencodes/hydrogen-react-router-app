@@ -17,6 +17,7 @@ import {BlogPostSection} from '~/components/PlantBlogPostSection';
 import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {PlantsFavorites} from '~/components/PlantFavorites';
 import {CacheDefault} from '~/lib/shop';
+import {listPosts, postToCard} from '~/lib/posts';
 import {classicResult, storefrontClientContext} from '~/lib/storefront';
 
 export async function loader(args: LoaderFunctionArgs) {
@@ -34,11 +35,16 @@ export async function loader(args: LoaderFunctionArgs) {
  * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
  */
 async function loadCriticalData({context}: LoaderFunctionArgs) {
-  const [{collections}] = await Promise.all([
+  const [{collections}, posts] = await Promise.all([
     context
       .get(storefrontClientContext)
       .graphql(FEATURED_COLLECTION_QUERY, {cache: CacheDefault()})
       .then(classicResult),
+    // A failing post list must not take the plants page down.
+    listPosts(context.get(storefrontClientContext), 'plants').catch((error) => {
+      console.error(error);
+      return [];
+    }),
     // Add other queries here, so that they are loaded in parallel
   ]);
 
@@ -63,6 +69,7 @@ async function loadCriticalData({context}: LoaderFunctionArgs) {
 
   return {
     featuredCollections: collections.nodes,
+    posts: posts.map((post) => postToCard(post, '/plants/blog')),
     seo: pageSeoData,
   };
 }
@@ -150,7 +157,7 @@ export default function Plantpage() {
       <PlantFeaturedCollections collections={data.featuredCollections} />
       <PlantsFavorites collection={data.favoriteCollection} />
       <PlantLastUpdated products={data.featuredProducts} />
-      <BlogPostSection />
+      <BlogPostSection posts={data.posts} />
     </div>
   );
 }
