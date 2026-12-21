@@ -5,6 +5,8 @@ export function useContainerWidth(defaultContainerWidth: number) {
   const observerRef = useRef<ResizeObserver | undefined>(undefined);
 
   const [containerWidth, setContainerWidth] = useState(defaultContainerWidth);
+  // False on the server and during hydration; true once the real width is read.
+  const [isMeasured, setIsMeasured] = useState(false);
 
   const containerRef = useCallback((node: HTMLElement | null) => {
     observerRef.current?.disconnect();
@@ -23,6 +25,7 @@ export function useContainerWidth(defaultContainerWidth: number) {
         // Keep clientWidth as the fallback if getBoundingClientRect fails
       }
       setContainerWidth(Math.floor(width));
+      setIsMeasured(true);
     };
 
     updateWidth();
@@ -33,5 +36,5 @@ export function useContainerWidth(defaultContainerWidth: number) {
     }
   }, []);
 
-  return {containerRef, containerWidth};
+  return {containerRef, containerWidth, isMeasured};
 }

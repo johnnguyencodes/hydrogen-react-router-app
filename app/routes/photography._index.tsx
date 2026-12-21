@@ -182,7 +182,7 @@ export default function Photography() {
 
   parsedImages.sort(sortImages);
 
-  const displayedImages = parsedImages.slice(0, 10);
+  const displayedImages = parsedImages.slice(0, 24);
 
   return (
     <div className="photography xxs:mx-5 2xl:mx-0">
@@ -204,7 +204,7 @@ export default function Photography() {
             </Link>
           </Button>
         </div>
-        <PhotographyPage images={displayedImages} stretchLastRow />
+        <PhotographyPage images={displayedImages} maxRows={2} />
       </div>
       <PhotographyArticleSection
         photographyArticleSectionProps={articleProps}

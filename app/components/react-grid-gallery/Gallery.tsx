@@ -11,9 +11,9 @@ export const Gallery = <T extends ImageInterface>({
   maxItems = 9999999,
   margin = 2,
   defaultContainerWidth = 1400,
-  stretchLastRow = false,
+  maxRows,
 }: GalleryProps<T>): React.JSX.Element => {
-  const {containerRef, containerWidth} = useContainerWidth(
+  const {containerRef, containerWidth, isMeasured} = useContainerWidth(
     defaultContainerWidth,
   );
 
@@ -26,10 +26,16 @@ export const Gallery = <T extends ImageInterface>({
   const thumbnails: GalleryThumbnail<PhotographyImageWithMetadata>[] =
     buildLayoutFlat(preparedImages, {
       containerWidth,
-      maxItems,
+      // maxItems is a row limit in buildLayout.
+      maxItems: maxRows ?? maxItems,
       rowHeight,
       margin,
     });
+
+  // With maxRows, the rows that were cut off prove the kept ones are full, so
+  // they all justify. Without enough photos the last row stays unstretched.
+  const rowsAreFull =
+    maxRows !== undefined && thumbnails.length < images.length;
 
   // Identify last row indices
   const lastRowIndices: number[] = [];
@@ -47,7 +53,22 @@ export const Gallery = <T extends ImageInterface>({
   }
 
   return (
-    <div id={id} ref={containerRef}>
+    <div
+      id={id}
+      ref={containerRef}
+      // The server and hydration render guess the width. With maxRows that
+      // guess shows the wrong number of rows, so hold it back (keeping its
+      // space, clipped to maxRows rows) until the real width is measured.
+      style={
+        maxRows !== undefined && !isMeasured
+          ? {
+              visibility: 'hidden',
+              height: maxRows * (rowHeight + margin * 2),
+              overflow: 'hidden',
+            }
+          : undefined
+      }
+    >
       <div
         style={{
           ...styles.gallery,
@@ -59,7 +80,7 @@ export const Gallery = <T extends ImageInterface>({
         }}
       >
         {thumbnails.map((thumbnail, index) => {
-          const isLastRow = lastRowIndices.includes(index) && !stretchLastRow;
+          const isLastRow = !rowsAreFull && lastRowIndices.includes(index);
           const ratio = thumbnail.image.width / thumbnail.image.height;
 
           const calcWidth = isLastRow

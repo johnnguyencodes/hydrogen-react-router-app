@@ -8,10 +8,10 @@ import {Gallery} from './react-grid-gallery';
  */
 export function JustifiedPhotoGallery({
   images,
-  stretchLastRow,
+  maxRows,
 }: {
   images: PhotographyImageWithMetadata[];
-  stretchLastRow?: boolean;
+  maxRows?: number;
 }) {
   // Shorter rows on phones so two landscape photos can share a row.
   const [rowHeight, setRowHeight] = useState(180);
@@ -27,7 +27,7 @@ export function JustifiedPhotoGallery({
     <Gallery
       images={images}
       rowHeight={rowHeight}
-      stretchLastRow={stretchLastRow}
+      maxRows={maxRows}
     />
   );
 }
