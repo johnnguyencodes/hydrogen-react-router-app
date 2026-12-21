@@ -7,11 +7,13 @@ import {
   type MetaFunction,
 } from 'react-router';
 import type {Route} from './+types/plants.$handle';
+import {
+  latestDatePhotos,
+  latestPhotoDate,
+  toPlantPhotos,
+} from '../lib/plantPhotos';
 import {CarouselImages} from '~/components/CarouselImages';
 import {
-  returnCarouselImages,
-  getLatestCarouselDate,
-  getLatestCarouselImages,
   extractMetafieldValues,
   preparePlantData,
   returnFormattedDate,
@@ -65,7 +67,6 @@ async function loadCriticalData(args: LoaderFunctionArgs) {
   const variables = {
     handle,
     metafieldIdentifiers: [
-      {namespace: 'plant', key: 'images'},
       {namespace: 'plant', key: 'llifle-database-link'},
       // Metafield definition
       // Namespace and key: "plant.acquisition"
@@ -183,7 +184,21 @@ function loadDeferredData({context, params}: LoaderFunctionArgs) {
 
   const journalPromise = storefront
     .graphql(JOURNAL_QUERY, queryOptions)
-    .then(classicResult);
+    .then(classicResult)
+    .then((data) => {
+      const entries = data?.product?.journalEntries?.references;
+      const hasMoreEntries = entries?.pageInfo.hasNextPage;
+      const hasMorePhotos = entries?.nodes.some(
+        (node) =>
+          'photos' in node && node.photos?.references?.pageInfo.hasNextPage,
+      );
+      if (hasMoreEntries || hasMorePhotos) {
+        console.warn(
+          `Plant journal for ${handle} has more than 250 entries or photos; the rest are not shown.`,
+        );
+      }
+      return data;
+    });
 
   return {journalPromise};
   // to make this actual deferred data, wrap the return in `defer({journalPromise})` and then
@@ -225,21 +240,16 @@ export default function Plant() {
   );
   const {llifleDatabaseLink, wateringFrequency} = metafieldValues;
 
-  const {parsedImageData, parsedAcquisition, parsedMeasurement} =
-    preparePlantData({
-      images: metafieldValues.images,
-      acquisition: metafieldValues.acquisition,
-      measurement: metafieldValues.measurement,
-    });
+  const {parsedAcquisition, parsedMeasurement} = preparePlantData({
+    acquisition: metafieldValues.acquisition,
+    measurement: metafieldValues.measurement,
+  });
 
-  // image data manipulation
-  const carouselImages = returnCarouselImages(parsedImageData);
-  const latestCarouselDateString = getLatestCarouselDate(carouselImages) ?? '';
-  const latestCarouselImages = getLatestCarouselImages(
-    carouselImages,
-    latestCarouselDateString,
-  );
-  const hasCarouselImages = latestCarouselImages.length > 0;
+  // `plant.carousel` can hold several shoots; show only the latest, in list order
+  const allCarouselPhotos = toPlantPhotos(product.carousel?.references?.nodes);
+  const latestCarouselDateString = latestPhotoDate(allCarouselPhotos);
+  const carouselImages = latestDatePhotos(allCarouselPhotos);
+  const hasCarouselImages = carouselImages.length > 0;
 
   const additionalDescription = latestCarouselDateString
     ? `<p class="p1">(Plant photos taken on ${formatLongDate(latestCarouselDateString)})`
@@ -274,7 +284,7 @@ export default function Plant() {
           hasCarousel={hasCarouselImages}
         />
         <CarouselImages
-          images={latestCarouselImages}
+          images={carouselImages}
           productTitle={product.title}
           width={500}
           height={500}
@@ -296,12 +306,7 @@ export default function Plant() {
       />
       <PlantPageJournalComponent
         journalPromise={journalPromise}
-        parsedImageData={parsedImageData}
         productTitle={product.title}
-        latestCarouselDateString={latestCarouselDateString}
-        thumbnailImageWidth={400}
-        thumbnailImageHeight={400}
-        sizes=""
       />
       <div className="w-full xl:mt-10"></div>
     </div>
@@ -337,23 +342,98 @@ const PRODUCT_QUERY = gql(`
         value
         type
       }
+      carousel: metafield(namespace: "plant", key: "carousel") {
+        references(first: 250) {
+          pageInfo {
+            hasNextPage
+          }
+          nodes {
+            ... on Metaobject {
+              ...PlantPhotoFields
+            }
+          }
+        }
+      }
+    }
+  }
+
+  fragment PlantPhotoFields on Metaobject {
+    alt: field(key: "alt") { value }
+    date: field(key: "date") { value }
+    imageUrl: field(key: "image_url") { value }
+    imageWidth: field(key: "image_width") { value }
+    imageHeight: field(key: "image_height") { value }
+    image: field(key: "image") {
+      reference {
+        ... on MediaImage {
+          image {
+            url
+            width
+            height
+            altText
+          }
+        }
+      }
     }
   }
 `);
 
 /**
- * Deferred journal query — fetches only the journal metafield by key.
- * This is different from how the metafield query is structured in the PRODUCT_QUERY because we are only querying for one singular
- * metafield, so this can be directly defined in the graphql query.
+ * Deferred journal query: the `plant.journal_entries` list of
+ * `plant_journal_entry` metaobjects, each with its photos resolved.
+ * The Storefront API pages a reference list at 250 items, so
+ * `hasNextPage` is checked in the loader.
  */
 const JOURNAL_QUERY = gql(`
   query PlantJournal($handle: String!) {
     product(handle: $handle) {
-      journal: metafield(namespace: "plant", key: "journal") {
-        namespace
-        key
-        value
-        type
+      journalEntries: metafield(namespace: "plant", key: "journal_entries") {
+        references(first: 250) {
+          pageInfo {
+            hasNextPage
+          }
+          nodes {
+            ... on Metaobject {
+              id
+              date: field(key: "date") { value }
+              title: field(key: "title") { value }
+              bodyHtml: field(key: "body_html") { value }
+              sortKey: field(key: "sort_key") { value }
+              photos: field(key: "photos") {
+                references(first: 250) {
+                  pageInfo {
+                    hasNextPage
+                  }
+                  nodes {
+                    ... on Metaobject {
+                      ...PlantPhotoFields
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  fragment PlantPhotoFields on Metaobject {
+    alt: field(key: "alt") { value }
+    date: field(key: "date") { value }
+    imageUrl: field(key: "image_url") { value }
+    imageWidth: field(key: "image_width") { value }
+    imageHeight: field(key: "image_height") { value }
+    image: field(key: "image") {
+      reference {
+        ... on MediaImage {
+          image {
+            url
+            width
+            height
+            altText
+          }
+        }
       }
     }
   }

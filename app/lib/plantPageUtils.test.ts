@@ -5,14 +5,10 @@ import {
   extractMetafieldValues,
   formatTimeStampToMDY,
   getEntryImage,
-  getLatestCarouselDate,
-  getLatestCarouselImages,
   getLatestJournalEntry,
   isRecentlyUpdated,
-  parseJournal,
   parseJsonOr,
   preparePlantData,
-  returnCarouselImages,
   returnFormattedDate,
   formatLongDate,
   stripHtml,
@@ -46,65 +42,6 @@ function makeJournalEntry(overrides: Partial<JournalEntry> = {}): JournalEntry {
     ...overrides,
   };
 }
-
-describe('returnCarouselImages', () => {
-  it('keeps only images whose meta.category is "carousel", in order', () => {
-    const a = makeImage({category: 'carousel', date: '2024-01-01'});
-    const b = makeImage({category: 'still', date: '2024-01-02'});
-    const c = makeImage({category: 'carousel', date: '2024-01-03'});
-    expect(returnCarouselImages([a, b, c])).toEqual([a, c]);
-  });
-
-  it('returns an empty array for empty input', () => {
-    expect(returnCarouselImages([])).toEqual([]);
-  });
-
-  it('returns an empty array when nothing matches', () => {
-    const a = makeImage({category: 'still'});
-    expect(returnCarouselImages([a])).toEqual([]);
-  });
-});
-
-describe('getLatestCarouselDate', () => {
-  it('returns null for an empty array', () => {
-    expect(getLatestCarouselDate([])).toBeNull();
-  });
-
-  it('returns the max date string for unsorted input', () => {
-    const images = [
-      makeImage({date: '2024-05-01'}),
-      makeImage({date: '2024-02-01'}),
-      makeImage({date: '2024-11-01'}),
-    ];
-    expect(getLatestCarouselDate(images)).toBe('2024-11-01');
-  });
-
-  it('returns the only date for a single image', () => {
-    expect(getLatestCarouselDate([makeImage({date: '2024-07-04'})])).toBe(
-      '2024-07-04',
-    );
-  });
-});
-
-describe('getLatestCarouselImages', () => {
-  it('returns an empty array when latestCarouselDate is null', () => {
-    expect(getLatestCarouselImages([makeImage()], null)).toEqual([]);
-  });
-
-  it('returns images whose ISO date matches the given date', () => {
-    const match = makeImage({date: '2024-03-15'});
-    const other = makeImage({date: '2024-03-16'});
-    expect(getLatestCarouselImages([other, match], '2024-03-15')).toEqual([
-      match,
-    ]);
-  });
-
-  it('returns an empty array when no image matches', () => {
-    expect(
-      getLatestCarouselImages([makeImage({date: '2024-03-15'})], '2025-01-01'),
-    ).toEqual([]);
-  });
-});
 
 describe('extractMetafieldValues', () => {
   it('camelCases keys and keeps values', () => {
@@ -318,22 +255,17 @@ describe('preparePlantData', () => {
   it('returns safe defaults when every metafield is missing', () => {
     expect(
       preparePlantData({
-        images: undefined,
         acquisition: undefined,
         measurement: undefined,
       }),
     ).toEqual({
-      parsedImageData: [],
       parsedAcquisition: null,
       parsedMeasurement: [],
     });
   });
 
   it('returns safe defaults when every metafield is null', () => {
-    expect(
-      preparePlantData({images: null, acquisition: null, measurement: null}),
-    ).toEqual({
-      parsedImageData: [],
+    expect(preparePlantData({acquisition: null, measurement: null})).toEqual({
       parsedAcquisition: null,
       parsedMeasurement: [],
     });
@@ -342,31 +274,18 @@ describe('preparePlantData', () => {
   it('parses valid metafield JSON', () => {
     expect(
       preparePlantData({
-        images: '[{"image": {"url": "a.jpg"}, "meta": {"date": "2024-01-02"}}]',
         acquisition: '{"method": "cutting", "pText": "from a friend"}',
         measurement: '[{"height": "30cm"}]',
       }),
     ).toEqual({
-      parsedImageData: [{image: {url: 'a.jpg'}, meta: {date: '2024-01-02'}}],
       parsedAcquisition: {method: 'cutting', pText: 'from a friend'},
       parsedMeasurement: [{height: '30cm'}],
     });
   });
 
-  it('falls back to an empty array when images is not an array', () => {
-    expect(
-      preparePlantData({
-        images: '{"not": "an array"}',
-        acquisition: null,
-        measurement: null,
-      }).parsedImageData,
-    ).toEqual([]);
-  });
-
   it('falls back to an empty array when measurement is not an array', () => {
     expect(
       preparePlantData({
-        images: null,
         acquisition: null,
         measurement: '{"not": "an array"}',
       }).parsedMeasurement,
@@ -376,7 +295,6 @@ describe('preparePlantData', () => {
   it('falls back to null when acquisition is an array', () => {
     expect(
       preparePlantData({
-        images: null,
         acquisition: '[1, 2]',
         measurement: null,
       }).parsedAcquisition,
@@ -386,7 +304,6 @@ describe('preparePlantData', () => {
   it('falls back to null when acquisition is a scalar', () => {
     expect(
       preparePlantData({
-        images: null,
         acquisition: '"just a string"',
         measurement: null,
       }).parsedAcquisition,
@@ -396,7 +313,6 @@ describe('preparePlantData', () => {
   it('falls back when acquisition is invalid JSON', () => {
     expect(
       preparePlantData({
-        images: null,
         acquisition: 'not json',
         measurement: null,
       }).parsedAcquisition,
@@ -404,75 +320,9 @@ describe('preparePlantData', () => {
   });
 });
 describe('preparePlantData with malformed entries', () => {
-  it('drops image entries the page cannot render', () => {
-    const good = {image: {url: 'a.jpg'}, meta: {date: '2024-01-02', index: 0}};
-    const images = JSON.stringify([
-      null,
-      {},
-      {image: {url: 'b.jpg'}},
-      {image: {url: 'c.jpg'}, meta: {date: 'soon'}},
-      good,
-    ]);
-
-    expect(preparePlantData({images}).parsedImageData).toEqual([good]);
-  });
-
   it('drops measurement entries that are not objects', () => {
     expect(
       preparePlantData({measurement: '[null, 3]'}).parsedMeasurement,
     ).toEqual([]);
-  });
-});
-
-describe('parseJournal', () => {
-  it('returns an empty array for null, undefined, or an empty string', () => {
-    expect(parseJournal(null)).toEqual([]);
-    expect(parseJournal(undefined)).toEqual([]);
-    expect(parseJournal('')).toEqual([]);
-  });
-
-  it('returns an empty array for invalid JSON', () => {
-    expect(parseJournal('{not json')).toEqual([]);
-  });
-
-  it('returns an empty array when the JSON is not an array', () => {
-    expect(parseJournal('{}')).toEqual([]);
-    expect(parseJournal('"x"')).toEqual([]);
-    expect(parseJournal('42')).toEqual([]);
-  });
-
-  it('returns an empty array for an empty JSON array', () => {
-    expect(parseJournal('[]')).toEqual([]);
-  });
-
-  it('parses a valid JSON array of entries', () => {
-    const entries = [
-      {
-        date: '2024-01-01',
-        title: 'Entry',
-        content: 'Content',
-        journalType: 'note',
-      },
-      {
-        date: '2024-02-02',
-        title: 'Entry 2',
-        content: 'Content 2',
-        journalType: 'note',
-      },
-    ];
-    expect(parseJournal(JSON.stringify(entries))).toEqual(entries);
-  });
-
-  it('drops entries that are not objects or lack a string date', () => {
-    const good = {date: '2024-01-01', title: 'Entry'};
-    const raw = JSON.stringify([
-      null,
-      'string entry',
-      42,
-      {title: 'no date'},
-      {date: 123, title: 'number date'},
-      good,
-    ]);
-    expect(parseJournal(raw)).toEqual([good]);
   });
 });
