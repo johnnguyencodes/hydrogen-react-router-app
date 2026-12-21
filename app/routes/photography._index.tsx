@@ -157,6 +157,11 @@ export default function Photography() {
     sectionTitle: 'Read the journal',
     sectionDescription:
       'Follow my journey into photography through my articles below',
+    emptyState: {
+      message: 'No journal entries yet',
+      to: '/',
+      linkLabel: 'Back to home',
+    },
   };
 
   const parsedImages = [...criticalData.images];
@@ -204,7 +209,15 @@ export default function Photography() {
             </Link>
           </Button>
         </div>
-        <PhotographyPage images={displayedImages} maxRows={2} />
+        <PhotographyPage
+          images={displayedImages}
+          maxRows={2}
+          emptyState={{
+            message: 'No photos yet',
+            to: '/',
+            linkLabel: 'Back to home',
+          }}
+        />
       </div>
       <PhotographyArticleSection
         photographyArticleSectionProps={articleProps}

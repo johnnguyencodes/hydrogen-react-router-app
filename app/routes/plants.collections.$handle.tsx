@@ -9,6 +9,8 @@ import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ProductItem} from '~/components/ProductItem';
 import {CacheDefault} from '~/lib/shop';
 import {classicResult, storefrontClientContext} from '~/lib/storefront';
+import {EmptyState} from '~/components/EmptyState';
+import {notFound} from '~/lib/notFound';
 
 export type ProductItemFragment = NonNullable<
   StorefrontApi.ResultOf<typeof COLLECTION_QUERY>['collection']
@@ -61,9 +63,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   ]);
 
   if (!collection) {
-    throw new Response(`Collection ${handle} not found`, {
-      status: 404,
-    });
+    throw await notFound(context, `Collection ${handle} not found`);
   }
 
   // The API handle might be localized, so redirect to the localized handle
@@ -95,6 +95,13 @@ export default function Collection() {
         <p className="collection-description text-[var(--color-fg-text)] mt-3 max-w-prose">
           {collection.description}
         </p>
+      ) : null}
+      {collection.products.nodes.length === 0 ? (
+        <EmptyState
+          message="No plants in this collection yet"
+          to="/plants/collections/all-plants"
+          linkLabel="Back to all plants"
+        />
       ) : null}
       <PaginatedResourceSection<ProductItemFragment>
         connection={collection.products}

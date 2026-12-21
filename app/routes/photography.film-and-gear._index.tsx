@@ -74,6 +74,12 @@ const carouselItems = [
   </HeroSlide>,
 ];
 
+const gearEmpty = (message: string) => ({
+  message,
+  to: '/photography',
+  linkLabel: 'Back to photography',
+});
+
 export default function Photography() {
   const {gear} = useLoaderData<typeof loader>();
   const sections: PhotographyArticleSectionProps[] = [
@@ -81,21 +87,25 @@ export default function Photography() {
       pageSeoDataArray: gear.lens,
       sectionTitle: 'Lens',
       sectionDescription: 'Check out my cool lens checkout',
+      emptyState: gearEmpty('No lenses yet'),
     },
     {
       pageSeoDataArray: gear.filmstock,
       sectionTitle: 'Film',
       sectionDescription: 'Check out my film stocks',
+      emptyState: gearEmpty('No film stocks yet'),
     },
     {
       pageSeoDataArray: gear.filmformat,
       sectionTitle: 'Film Formats',
       sectionDescription: 'Check out my film formats',
+      emptyState: gearEmpty('No film formats yet'),
     },
     {
       pageSeoDataArray: gear.camerabody,
       sectionTitle: 'Cameras',
       sectionDescription: 'Check out my cool cameras',
+      emptyState: gearEmpty('No cameras yet'),
     },
   ];
   return (

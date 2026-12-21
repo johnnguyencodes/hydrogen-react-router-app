@@ -1,3 +1,4 @@
+import {EmptyState} from '~/components/EmptyState';
 import {pageMeta} from '~/lib/seo';
 import {gql, type StorefrontApi} from '@shopify/hydrogen';
 import {useLoaderData, Link} from 'react-router';
@@ -67,6 +68,13 @@ export default function Collections() {
   return (
     <div className="collections">
       <h1>Collections</h1>
+      {collections.nodes.length === 0 ? (
+        <EmptyState
+          message="No collections yet"
+          to="/plants"
+          linkLabel="Back to plants"
+        />
+      ) : null}
       <PaginatedResourceSection<CollectionFragment>
         connection={collections}
         resourcesClassName="collections-grid"

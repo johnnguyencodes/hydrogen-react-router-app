@@ -56,6 +56,8 @@ import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
 import '@fancyapps/ui/dist/fancybox/fancybox.css';
 import {PageLayout} from './components/PageLayout';
+import {NotFoundPage} from '~/components/NotFoundPage';
+import {parseNotFoundData} from '~/lib/notFound';
 
 export type RootLoader = typeof loader;
 
@@ -311,25 +313,38 @@ export function Layout({children}: {children?: React.ReactNode}) {
   );
 }
 
-export default function App() {
-  const data = useRouteLoaderData<RootLoader>('root');
+function Shell({
+  data,
+  children,
+}: {
+  data: NonNullable<ReturnType<typeof useRouteLoaderData<RootLoader>>>;
+  children: React.ReactNode;
+}) {
   // Only /cart reads the cart on the server, so other routes don't mark their
   // responses as personalized. Everywhere else the provider loads the cart in
   // the browser.
   const cartRoute = useRouteLoaderData<typeof cartLoader>('routes/cart');
+
+  return (
+    <CartProvider initialData={cartRoute?.cartData}>
+      <PageViewedTracker />
+      <CartAnalyticsTracker />
+      <PageLayout {...data}>{children}</PageLayout>
+    </CartProvider>
+  );
+}
+
+export default function App() {
+  const data = useRouteLoaderData<RootLoader>('root');
 
   if (!data) {
     return <Outlet />;
   }
 
   return (
-    <CartProvider initialData={cartRoute?.cartData}>
-      <PageViewedTracker />
-      <CartAnalyticsTracker />
-      <PageLayout {...data}>
-        <Outlet />
-      </PageLayout>
-    </CartProvider>
+    <Shell data={data}>
+      <Outlet />
+    </Shell>
   );
 }
 
@@ -342,6 +357,18 @@ export const meta: MetaFunction = ({error}) => {
 
 export function ErrorBoundary() {
   const error = useRouteError();
+  const data = useRouteLoaderData<RootLoader>('root');
+
+  // 404s get the normal site layout; without root data (the root loader itself
+  // failed) there is no header to draw, so they fall through to the plain page.
+  if (isRouteErrorResponse(error) && error.status === 404 && data) {
+    return (
+      <Shell data={data}>
+        <NotFoundPage photo={parseNotFoundData(error.data).photo} />
+      </Shell>
+    );
+  }
+
   let errorMessage = 'Unknown error';
   let errorStatus = 500;
 

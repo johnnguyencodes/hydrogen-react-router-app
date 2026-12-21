@@ -2,6 +2,7 @@ import type {LoaderFunctionArgs} from 'react-router';
 import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {getPost, type Post, type PostSection} from '~/lib/posts';
 import {withPageTitle} from '~/lib/seo';
+import {notFound} from '~/lib/notFound';
 import {storefrontClientContext} from '~/lib/storefront';
 
 /**
@@ -13,10 +14,10 @@ export async function loadPostForSection(
   section: PostSection,
 ) {
   const slug = params.slug;
-  if (!slug) throw new Response('Not found', {status: 404});
+  if (!slug) throw await notFound(context, 'Not found');
   const post = await getPost(context.get(storefrontClientContext), slug);
   if (!post || post.section !== section) {
-    throw new Response('Not found', {status: 404});
+    throw await notFound(context, 'Not found');
   }
   return {post};
 }

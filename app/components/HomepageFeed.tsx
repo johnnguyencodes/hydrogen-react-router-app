@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {Link, useFetcher} from 'react-router';
 import {Image} from '~/lib/hydrogen-classic/Image';
+import {EmptyState} from '~/components/EmptyState';
 import {buttonVariants} from '~/components/ui/button';
 import {cn} from '~/lib/utils';
 import {formatLongDate} from '~/lib/plantPageUtils';
@@ -79,6 +80,16 @@ export function HomepageFeed({initial}: {initial: FeedPage}) {
   const nextHref = nextCursor
     ? `/?${new URLSearchParams({after: nextCursor}).toString()}`
     : null;
+
+  if (items.length === 0 && !nextCursor) {
+    return (
+      <EmptyState
+        message="Nothing here yet"
+        to="/plants"
+        linkLabel="Browse plants"
+      />
+    );
+  }
 
   return (
     <div className="article-posts w-full min-w-0">

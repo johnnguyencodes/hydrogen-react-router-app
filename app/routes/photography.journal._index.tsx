@@ -82,6 +82,11 @@ export default function Photography() {
     pageSeoDataArray: posts,
     sectionTitle: 'My journal',
     sectionDescription: 'Notes and photos from each roll and shoot.',
+    emptyState: {
+      message: 'No journal entries yet',
+      to: '/photography',
+      linkLabel: 'Back to photography',
+    },
   };
   return (
     <div className="photography xxs:mx-5 2xl:mx-0">

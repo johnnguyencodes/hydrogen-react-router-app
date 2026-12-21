@@ -96,6 +96,8 @@ declare global {
     HeroContent?: ReactNode;
     /** Render only the first N complete rows the layout computes. */
     maxRows?: number;
+    /** Shown instead of the gallery when there are no images. */
+    emptyState?: {message: string; to: string; linkLabel: string};
   };
 
   export type PhotographyImage = {
@@ -304,6 +306,8 @@ declare global {
     pageSeoDataArray: PageSeoDataArray;
     sectionTitle: string;
     sectionDescription: string;
+    /** Shown instead of the cards when there are no posts. */
+    emptyState?: {message: string; to: string; linkLabel: string};
   };
 
   type PageSeoDataArray = PageSeoData[];

@@ -2,6 +2,7 @@ import {Image} from '~/lib/hydrogen-classic/Image';
 import {Link} from 'react-router';
 import {formatLongDate} from '~/lib/plantPageUtils';
 import {CardColumns} from '~/components/CardColumns';
+import {EmptyState} from '~/components/EmptyState';
 
 /** A post card; also used by the plants page's blog section. */
 export function PostCard({
@@ -62,9 +63,11 @@ export function PostCard({
 export function PostCardList({
   posts,
   showTags,
+  emptyState,
 }: {
   posts: PageSeoData[];
   showTags?: boolean;
+  emptyState?: PhotographyArticleSectionProps['emptyState'];
 }) {
   const items = posts
     .filter((post) => post.status === 'active')
@@ -75,6 +78,7 @@ export function PostCardList({
       image: post.media[0] ?? null,
       post,
     }));
+  if (items.length === 0 && emptyState) return <EmptyState {...emptyState} />;
   return (
     <CardColumns
       items={items}
@@ -111,6 +115,7 @@ export function PhotographyArticleSection({
       <PostCardList
         posts={photographyArticleSectionProps.pageSeoDataArray}
         showTags={showTags}
+        emptyState={photographyArticleSectionProps.emptyState}
       />
     </div>
   );

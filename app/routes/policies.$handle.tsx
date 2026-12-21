@@ -5,6 +5,7 @@ import type {Route} from './+types/policies.$handle';
 import {type Shop} from '@shopify/hydrogen/storefront-api-types';
 import {CacheDefault} from '~/lib/shop';
 import {classicResult, storefrontClientContext} from '~/lib/storefront';
+import {notFound} from '~/lib/notFound';
 
 type SelectedPolicies = keyof Pick<
   Shop,
@@ -22,7 +23,7 @@ export const meta: Route.MetaFunction = ({data}) => {
 
 export async function loader({params, context}: Route.LoaderArgs) {
   if (!params.handle) {
-    throw new Response('No handle was passed in', {status: 404});
+    throw await notFound(context, 'No handle was passed in');
   }
 
   const policyName = params.handle.replace(
@@ -47,7 +48,7 @@ export async function loader({params, context}: Route.LoaderArgs) {
   const policy = data.shop?.[policyName];
 
   if (!policy) {
-    throw new Response('Could not find the policy', {status: 404});
+    throw await notFound(context, 'Could not find the policy');
   }
 
   return {policy};
