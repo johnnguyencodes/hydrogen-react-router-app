@@ -1,12 +1,14 @@
 import {Cache, gql} from '@shopify/hydrogen';
 import {GEAR_TYPES, fetchAllGearOfType} from '~/lib/gear';
 import {listPosts} from '~/lib/posts';
+import {fetchAllPhotos} from '~/lib/photographyPageUtils';
 import type {RequestStorefrontClient} from '~/lib/storefront';
 import {
   compact,
   gearToFeedItem,
   journalEntryToFeedItem,
   mergeFeed,
+  newestPhotoByGear,
   postToFeedItem,
   type FeedItem,
   type JournalEntryFeedNode,
@@ -88,13 +90,26 @@ async function loadPostItems(
   return compact([...photography, ...plants].map(postToFeedItem));
 }
 
+/**
+ * Gear cards. Entries without a main_photo use the newest photo taken with
+ * them, from the same cached photo list the gear and photos pages load.
+ */
 async function loadGearItems(
   storefront: RequestStorefrontClient,
 ): Promise<FeedItem[]> {
-  const lists = await Promise.all(
-    GEAR_TYPES.map((type) => fetchAllGearOfType(storefront, type)),
-  );
-  return lists.flat().map(gearToFeedItem);
+  const [lists, photos] = await Promise.all([
+    Promise.all(GEAR_TYPES.map((type) => fetchAllGearOfType(storefront, type))),
+    fetchAllPhotos(storefront).catch((error: unknown) => {
+      console.error(error);
+      return [];
+    }),
+  ]);
+  const newest = newestPhotoByGear(photos);
+  return lists
+    .flat()
+    .map((entry) =>
+      gearToFeedItem(entry, newest.get(`${entry.type}:${entry.handle}`)),
+    );
 }
 
 /**

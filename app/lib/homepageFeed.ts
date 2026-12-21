@@ -192,7 +192,63 @@ export function postToFeedItem(post: PostSummary): FeedItem | null {
   };
 }
 
-export function gearToFeedItem(entry: GearEntry): FeedItem {
+/** The photo fields that tie a photo to each gear type. */
+const GEAR_PHOTO_FIELD = {
+  camerabody: 'cameraBody',
+  lens: 'lens',
+  filmstock: 'filmStockBrand',
+  filmformat: 'filmFormat',
+} as const satisfies Record<
+  GearType,
+  keyof PhotographyImageWithMetadata['meta']
+>;
+
+/**
+ * The newest photo taken with each piece of gear, keyed `<type>:<handle>`.
+ * Newest is the latest `date`, then the highest `index`; `photos` comes from
+ * fetchAllPhotos (sort_key descending), so on a full tie the earlier one wins.
+ */
+export function newestPhotoByGear(
+  photos: PhotographyImageWithMetadata[],
+): Map<string, PhotographyImageWithMetadata> {
+  const newest = new Map<string, PhotographyImageWithMetadata>();
+  const isNewer = (
+    a: PhotographyImageWithMetadata,
+    b: PhotographyImageWithMetadata,
+  ) =>
+    a.meta.date !== b.meta.date
+      ? a.meta.date > b.meta.date
+      : Number(a.meta.index || 0) > Number(b.meta.index || 0);
+  for (const photo of photos) {
+    if (!photo.image.url) continue;
+    for (const [type, field] of Object.entries(GEAR_PHOTO_FIELD)) {
+      const handle = photo.meta[field];
+      if (!handle) continue;
+      const key = `${type}:${handle}`;
+      const kept = newest.get(key);
+      if (!kept || isNewer(photo, kept)) newest.set(key, photo);
+    }
+  }
+  return newest;
+}
+
+/**
+ * A gear card. Without a main_photo it falls back to `fallback`, the newest
+ * photo taken with that gear (see newestPhotoByGear); with neither, no image.
+ */
+export function gearToFeedItem(
+  entry: GearEntry,
+  fallback?: PhotographyImageWithMetadata | null,
+): FeedItem {
+  let image: FeedImage | null = null;
+  if (entry.mainPhoto) {
+    image = {...entry.mainPhoto, altText: entry.displayName};
+  } else if (fallback?.image.url) {
+    image = {
+      ...fallback.image,
+      altText: fallback.alt || `Photo taken with ${entry.displayName}`,
+    };
+  }
   return {
     key: `${entry.type}:${entry.handle}`,
     kind: entry.type,
@@ -201,9 +257,7 @@ export function gearToFeedItem(entry: GearEntry): FeedItem {
     sortKey: '',
     excerpt: truncateExcerpt(entry.summary),
     href: `/photography/film-and-gear/${entry.handle}`,
-    image: entry.mainPhoto
-      ? {...entry.mainPhoto, altText: entry.displayName}
-      : null,
+    image,
   };
 }
 

@@ -7,6 +7,7 @@ import {
   gearToFeedItem,
   journalEntryToFeedItem,
   mergeFeed,
+  newestPhotoByGear,
   pageFeed,
   postToFeedItem,
   truncateExcerpt,
@@ -337,5 +338,69 @@ describe('adapters', () => {
       href: '/photography/film-and-gear/nikkor',
       image: null,
     });
+  });
+
+  const photo = (
+    url: string,
+    date: string,
+    index: string,
+    meta: Partial<PhotographyImageWithMetadata['meta']>,
+  ): PhotographyImageWithMetadata => ({
+    alt: `alt ${url}`,
+    image: {url, width: 3, height: 2},
+    meta: {
+      fileType: '',
+      date,
+      index,
+      filmFormat: '',
+      cameraBody: '',
+      lens: '',
+      filmStockBrand: '',
+      isoNumber: '',
+      aperture: '',
+      shutterspeed: '',
+      ...meta,
+    } as PhotographyImageWithMetadata['meta'],
+  });
+
+  const gear = (type: 'camerabody' | 'lens', handle: string, main = false) => ({
+    type,
+    handle,
+    displayName: handle,
+    summary: '',
+    bodyHtml: '',
+    sortOrder: null,
+    date: '2025-11-26',
+    mainPhoto: main ? {url: 'https://x/main.jpg', width: 1, height: 1} : null,
+  });
+
+  it('finds the newest photo per gear by date, then index', () => {
+    const newest = newestPhotoByGear([
+      photo('a', '2025-10-04', '001', {cameraBody: 'f2', lens: 'nikkor'}),
+      photo('b', '2025-11-13', '001', {cameraBody: 'd850', lens: 'nikkor'}),
+      photo('c', '2025-11-13', '003', {cameraBody: 'd850'}),
+      photo('d', '2025-11-13', '002', {cameraBody: 'd850'}),
+      photo('', '2026-01-01', '001', {cameraBody: 'd850'}),
+    ]);
+    expect(newest.get('camerabody:d850')?.image.url).toBe('c');
+    expect(newest.get('camerabody:f2')?.image.url).toBe('a');
+    expect(newest.get('lens:nikkor')?.image.url).toBe('b');
+    expect(newest.has('lens:d850')).toBe(false);
+  });
+
+  it('uses the fallback photo only when there is no main_photo', () => {
+    const fallback = photo('https://x/fallback.jpg', '2025-11-13', '001', {
+      lens: 'l',
+    });
+    expect(gearToFeedItem(gear('lens', 'l'), fallback).image).toEqual({
+      url: 'https://x/fallback.jpg',
+      width: 3,
+      height: 2,
+      altText: 'alt https://x/fallback.jpg',
+    });
+    expect(gearToFeedItem(gear('lens', 'l', true), fallback).image?.url).toBe(
+      'https://x/main.jpg',
+    );
+    expect(gearToFeedItem(gear('camerabody', 'f6')).image).toBeNull();
   });
 });
