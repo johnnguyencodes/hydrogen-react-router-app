@@ -6,7 +6,7 @@
 // written out in full here, never built from parts.
 //
 // Short codes (column span / breakpoint span / start offset) in comments are
-// the legacy codes from the old imageData20250822.ts layout.
+// the legacy codes from the old per-post layout files.
 
 export const MASONRY_PRESETS = {
   // 12
