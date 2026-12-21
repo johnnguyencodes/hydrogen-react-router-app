@@ -34,6 +34,8 @@ export type FeedItem = {
   /** YYYY-MM-DD. */
   date: string;
   sortKey: string;
+  /** Place among same-kind items of the same date; set by mergeFeed. */
+  rank: number;
   excerpt: string;
   href: string;
   image: FeedImage | null;
@@ -70,17 +72,26 @@ function cmp(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-type FeedOrderKey = Pick<FeedItem, 'date' | 'sortKey' | 'kind' | 'key'>;
+type FeedOrderKey = Pick<FeedItem, 'date' | 'rank' | 'kind' | 'key'>;
 
 /**
- * Feed order: newest date first, then sort_key descending, then kind and key
- * ascending. Every item has a unique key, so this is a total order and the
- * same list always comes out in the same order.
+ * Which of two items with the same key is newer: later date, then the higher
+ * sort_key. Used to keep each plant's latest journal entry.
+ */
+function isNewer(a: FeedItem, b: FeedItem): boolean {
+  return (cmp(b.date, a.date) || cmp(b.sortKey, a.sortKey)) < 0;
+}
+
+/**
+ * Feed order: newest date first. Within a date the kinds are interleaved
+ * (rank 0 of every kind, then rank 1 of every kind, ...), so cards of one kind
+ * don't clump; ties go to kind, then key. Every item has a unique key, so this
+ * is a total order.
  */
 export function compareFeedItems(a: FeedOrderKey, b: FeedOrderKey): number {
   return (
     cmp(b.date, a.date) ||
-    cmp(b.sortKey, a.sortKey) ||
+    a.rank - b.rank ||
     cmp(a.kind, b.kind) ||
     cmp(a.key, b.key)
   );
@@ -88,23 +99,37 @@ export function compareFeedItems(a: FeedOrderKey, b: FeedOrderKey): number {
 
 /**
  * Merges the per-type lists into one newest-first list. Items without a date
- * are dropped; when several items share a key, the newest one is kept (this is
- * how each plant gets one card, at its latest journal entry).
+ * or a photo are dropped (before paging, so every page is full); when several
+ * items share a key, the newest one is kept (this is how each plant gets one
+ * card, at its latest journal entry). Then each item gets its rank: its place
+ * among the items of the same kind and date (sort_key descending, then key).
  */
 export function mergeFeed(...lists: FeedItem[][]): FeedItem[] {
   const byKey = new Map<string, FeedItem>();
   for (const list of lists) {
     for (const item of list) {
-      if (!item.date) continue;
+      if (!item.date || !item.image?.url) continue;
       const kept = byKey.get(item.key);
-      if (!kept || compareFeedItems(item, kept) < 0) byKey.set(item.key, item);
+      if (!kept || isNewer(item, kept)) byKey.set(item.key, item);
     }
   }
-  return [...byKey.values()].sort(compareFeedItems);
+  const groups = new Map<string, FeedItem[]>();
+  for (const item of byKey.values()) {
+    const group = `${item.date}|${item.kind}`;
+    const list = groups.get(group);
+    if (list) list.push(item);
+    else groups.set(group, [item]);
+  }
+  const ranked: FeedItem[] = [];
+  for (const list of groups.values()) {
+    list.sort((a, b) => cmp(b.sortKey, a.sortKey) || cmp(a.key, b.key));
+    list.forEach((item, rank) => ranked.push({...item, rank}));
+  }
+  return ranked.sort(compareFeedItems);
 }
 
 export function encodeFeedCursor(item: FeedOrderKey): string {
-  return JSON.stringify([item.date, item.sortKey, item.kind, item.key]);
+  return JSON.stringify([item.date, item.rank, item.kind, item.key]);
 }
 
 export function decodeFeedCursor(
@@ -113,13 +138,17 @@ export function decodeFeedCursor(
   if (!cursor) return null;
   try {
     const parsed: unknown = JSON.parse(cursor);
-    if (
-      Array.isArray(parsed) &&
-      parsed.length === 4 &&
-      parsed.every((part) => typeof part === 'string')
-    ) {
-      const [date, sortKey, kind, key] = parsed as string[];
-      return {date, sortKey, kind: kind as FeedKind, key};
+    if (Array.isArray(parsed) && parsed.length === 4) {
+      const [date, rank, kind, key] = parsed as unknown[];
+      if (
+        typeof date === 'string' &&
+        typeof rank === 'number' &&
+        Number.isInteger(rank) &&
+        typeof kind === 'string' &&
+        typeof key === 'string'
+      ) {
+        return {date, rank, kind: kind as FeedKind, key};
+      }
     }
   } catch {
     // fall through
@@ -130,8 +159,10 @@ export function decodeFeedCursor(
 /**
  * The page of `size` items that come strictly after `cursor` in feed order
  * (the first page when there is no cursor). The cursor is the order key of the
- * last item already shown, not an offset, so publishing or deleting content
- * between loads causes neither duplicates nor gaps.
+ * last item already shown, not an offset, so deleting content or publishing
+ * it on a new date between loads causes neither duplicates nor gaps. (A card
+ * published on an already-shown date can shift ranks on that date; the client
+ * still drops duplicate keys.)
  */
 export function pageFeed(
   sorted: FeedItem[],
@@ -176,6 +207,7 @@ export function postToFeedItem(post: PostSummary): FeedItem | null {
     title: post.title,
     date: toDay(post.date),
     sortKey: post.sortKey,
+    rank: 0,
     excerpt: truncateExcerpt(post.excerpt),
     href: photography
       ? `/photography/journal/${post.slug}`
@@ -255,6 +287,7 @@ export function gearToFeedItem(
     title: entry.displayName,
     date: toDay(entry.date),
     sortKey: '',
+    rank: 0,
     excerpt: truncateExcerpt(entry.summary),
     href: `/photography/film-and-gear/${entry.handle}`,
     image,
@@ -342,6 +375,7 @@ export function journalEntryToFeedItem(
     title: plantTitle,
     date,
     sortKey: node.sortKey?.value ?? '',
+    rank: 0,
     excerpt: truncateExcerpt(body || (node.title?.value ?? '')),
     href: `/plants/${plant.handle}`,
     image,
@@ -350,4 +384,58 @@ export function journalEntryToFeedItem(
 
 export function compact<T>(items: Array<T | null | undefined>): T[] {
   return items.filter((item): item is T => item != null);
+}
+
+// ---------------------------------------------------------------------------
+// Column placement
+// ---------------------------------------------------------------------------
+
+/** Column widths (px) the estimate assumes for the 2- and 3-column layouts. */
+export const FEED_COLUMN_WIDTH = {2: 380, 3: 400} as const;
+
+/**
+ * A rough card height in px for a column `width` wide, from data alone: the
+ * title lines, the label line, the image at its aspect ratio and the excerpt
+ * lines (padding and the 12 px gap included). It only has to be close enough
+ * to pick the shortest column; it is the same on server and client, so the
+ * placement never changes after hydration.
+ */
+export function estimateCardHeight(item: FeedItem, width: number): number {
+  const textWidth = Math.max(width - 32, 80);
+  const lines = (text: string, charWidth: number) =>
+    Math.max(1, Math.ceil((text.length * charWidth) / textWidth));
+  const header = 16 + lines(item.title, 11) * 28 + 20;
+  const image =
+    item.image && item.image.width > 0 && item.image.height > 0
+      ? (width * item.image.height) / item.image.width
+      : item.image
+        ? width
+        : 0;
+  const excerpt = item.excerpt ? 20 + lines(item.excerpt, 8.5) * 24 : 0;
+  return header + image + excerpt + 12;
+}
+
+/**
+ * Places cards newest first into `columns` stacks, each card going to the
+ * column that is currently shortest (the leftmost on a tie), so the feed reads
+ * across first: card 1 left, 2 middle, 3 right, then wherever there is room.
+ * A card's column depends only on the cards before it, so appending a page
+ * never moves cards already shown.
+ */
+export function placeInColumns<T extends FeedItem>(
+  items: T[],
+  columns: number,
+  width: number,
+): T[][] {
+  const stacks: T[][] = Array.from({length: columns}, () => []);
+  const heights: number[] = new Array<number>(columns).fill(0);
+  for (const item of items) {
+    let shortest = 0;
+    for (let c = 1; c < columns; c++) {
+      if (heights[c] < heights[shortest]) shortest = c;
+    }
+    stacks[shortest].push(item);
+    heights[shortest] += estimateCardHeight(item, width);
+  }
+  return stacks;
 }

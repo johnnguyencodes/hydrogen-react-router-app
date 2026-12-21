@@ -6,9 +6,11 @@ import {
   encodeFeedCursor,
   gearToFeedItem,
   journalEntryToFeedItem,
+  estimateCardHeight,
   mergeFeed,
   newestPhotoByGear,
   pageFeed,
+  placeInColumns,
   postToFeedItem,
   truncateExcerpt,
   type FeedItem,
@@ -27,9 +29,10 @@ function item(
     title: key,
     date,
     sortKey,
+    rank: 0,
     excerpt: '',
     href: `/${key}`,
-    image: null,
+    image: {url: `https://x/${key}.jpg`, width: 4, height: 3, altText: key},
   };
 }
 
@@ -51,16 +54,50 @@ function sampleFeed(): FeedItem[] {
 }
 
 describe('compareFeedItems / mergeFeed', () => {
-  it('sorts newest date first, then sort_key descending, then kind and key', () => {
+  it('sorts newest date first and interleaves kinds within a date', () => {
     const merged = mergeFeed(
       [item('a', '2025-01-01'), item('b', '2025-03-01')],
       [
-        item('c', '2025-02-01', 'lens'),
-        item('d', '2025-02-01', 'camerabody'),
-        item('e', '2025-02-01', 'lens', 'z'),
+        item('lens-1', '2025-02-01', 'lens', 'y'),
+        item('lens-2', '2025-02-01', 'lens', 'z'),
+        item('lens-3', '2025-02-01', 'lens', 'x'),
+        item('stock-1', '2025-02-01', 'filmstock', 'b'),
+        item('stock-2', '2025-02-01', 'filmstock', 'a'),
+        item('camera', '2025-02-01', 'camerabody'),
       ],
     );
-    expect(merged.map((i) => i.key)).toEqual(['b', 'e', 'd', 'c', 'a']);
+    expect(merged.map((i) => i.key)).toEqual([
+      'b',
+      // rank 0 of each kind, then rank 1, then rank 2 (sort_key descending)
+      'camera',
+      'stock-1',
+      'lens-2',
+      'stock-2',
+      'lens-1',
+      'lens-3',
+      'a',
+    ]);
+    expect(merged.map((i) => i.rank)).toEqual([0, 0, 0, 0, 1, 1, 2, 0]);
+  });
+
+  it('hides cards without a photo before paging, so pages stay full', () => {
+    const noPhoto = (key: string, date: string) => ({
+      ...item(key, date, 'camerabody'),
+      image: null,
+    });
+    const merged = mergeFeed([
+      noPhoto('f6', '2025-12-01'),
+      item('a', '2025-11-01'),
+      noPhoto('x', '2025-10-01'),
+      item('b', '2025-09-01'),
+      item('c', '2025-08-01'),
+    ]);
+    expect(merged.map((i) => i.key)).toEqual(['a', 'b', 'c']);
+    const first = pageFeed(merged, null, 2);
+    expect(first.items.map((i) => i.key)).toEqual(['a', 'b']);
+    expect(
+      pageFeed(merged, first.nextCursor, 2).items.map((i) => i.key),
+    ).toEqual(['c']);
   });
 
   it('keeps the newest item per key and drops items without a date', () => {
@@ -80,7 +117,13 @@ describe('compareFeedItems / mergeFeed', () => {
         handle: `${handle}-${date}`,
         date: {value: date},
         bodyHtml: {value: body},
-        plant: {reference: {handle, title: handle}},
+        plant: {
+          reference: {
+            handle,
+            title: handle,
+            featuredImage: {url: 'https://x/p.jpg', width: 1, height: 1},
+          },
+        },
       });
     const merged = mergeFeed(
       [
@@ -104,10 +147,10 @@ describe('compareFeedItems / mergeFeed', () => {
 
 describe('cursor', () => {
   it('round-trips', () => {
-    const a = item('plant-journal:x', '2025-01-01', 'plant-journal', 'k');
+    const a = {...item('plant-journal:x', '2025-01-01'), rank: 2};
     expect(decodeFeedCursor(encodeFeedCursor(a))).toEqual({
       date: a.date,
-      sortKey: a.sortKey,
+      rank: 2,
       kind: a.kind,
       key: a.key,
     });
@@ -116,6 +159,7 @@ describe('cursor', () => {
   it('rejects garbage', () => {
     expect(decodeFeedCursor('nope')).toBeNull();
     expect(decodeFeedCursor('[1,2,3,4]')).toBeNull();
+    expect(decodeFeedCursor('["2025-01-01","0","lens","k"]')).toBeNull();
     expect(decodeFeedCursor(null)).toBeNull();
   });
 });
@@ -135,7 +179,11 @@ describe('pageFeed', () => {
     expect(loads).toBe(3);
     expect(seen).toEqual(sorted.map((i) => i.key));
     expect(new Set(seen).size).toBe(60);
-    expect(seen[0]).toBe('lens:20');
+    expect(seen.slice(0, 3)).toEqual([
+      'lens:20',
+      'photography-post:20',
+      'plant-journal:20',
+    ]);
     expect(seen[seen.length - 1]).toBe('plant-journal:1');
   });
 
@@ -249,6 +297,7 @@ describe('adapters', () => {
       title: 'Adenium socotranum',
       date: '2025-01-24',
       sortKey: '2025-01-24-a',
+      rank: 0,
       excerpt: 'Some body',
       href: '/plants/adenium-socotranum',
       image: {
@@ -334,6 +383,7 @@ describe('adapters', () => {
       title: 'Nikkor',
       date: '2025-11-26',
       sortKey: '',
+      rank: 0,
       excerpt: 'S',
       href: '/photography/film-and-gear/nikkor',
       image: null,
@@ -402,5 +452,57 @@ describe('adapters', () => {
       'https://x/main.jpg',
     );
     expect(gearToFeedItem(gear('camerabody', 'f6')).image).toBeNull();
+  });
+});
+
+describe('placeInColumns', () => {
+  const sized = (key: string, height: number) => ({
+    ...item(key, '2025-01-01'),
+    image: {url: 'u', width: 100, height, altText: ''},
+  });
+
+  it('reads across first, then fills the shortest column', () => {
+    const cards = [
+      sized('1', 100),
+      sized('2', 50),
+      sized('3', 100),
+      sized('4', 100),
+      sized('5', 100),
+    ];
+    const stacks = placeInColumns(cards, 3, 100);
+    expect(stacks.map((s) => s.map((i) => i.key))).toEqual([
+      ['1', '5'],
+      ['2', '4'],
+      ['3'],
+    ]);
+  });
+
+  it('is one column in order for N = 1', () => {
+    const cards = [sized('1', 10), sized('2', 99), sized('3', 1)];
+    expect(placeInColumns(cards, 1, 300)).toEqual([cards]);
+  });
+
+  it('never moves earlier cards when a page is appended', () => {
+    const cards = Array.from({length: 60}, (_, i) =>
+      sized(String(i), 40 + ((i * 53) % 170)),
+    );
+    for (const n of [2, 3]) {
+      const before = placeInColumns(cards.slice(0, 24), n, 400);
+      const after = placeInColumns(cards, n, 400);
+      before.forEach((stack, c) =>
+        expect(after[c].slice(0, stack.length)).toEqual(stack),
+      );
+      expect(after.flat()).toHaveLength(60);
+    }
+  });
+
+  it('estimates taller cards for taller images and longer text', () => {
+    const base = sized('a', 100);
+    expect(estimateCardHeight(sized('b', 200), 300)).toBeGreaterThan(
+      estimateCardHeight(base, 300),
+    );
+    expect(
+      estimateCardHeight({...base, excerpt: 'word '.repeat(40)}, 300),
+    ).toBeGreaterThan(estimateCardHeight(base, 300));
   });
 });
