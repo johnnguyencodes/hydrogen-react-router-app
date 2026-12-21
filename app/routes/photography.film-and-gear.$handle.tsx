@@ -73,8 +73,8 @@ export default function Route() {
         />
       )}
       {images.length === 0 && (
-        <p className="my-4 text-[var(--color-fg-text)]">
-          No photos taken with this yet.
+        <p className="my-4 max-w-[65ch] rounded-md bg-[var(--color-bg-2)] px-4 py-3 text-[var(--color-fg-text)]">
+          No photos of this yet. Check back soon.
         </p>
       )}
     </div>
