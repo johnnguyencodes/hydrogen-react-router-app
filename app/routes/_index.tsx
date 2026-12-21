@@ -1,31 +1,28 @@
 import {pageMeta} from '~/lib/seo';
-import {gql} from '@shopify/hydrogen';
 import {
-  Await,
   Link,
   useLoaderData,
   type LoaderFunctionArgs,
   type MetaFunction,
 } from 'react-router';
-import {Suspense} from 'react';
 import HeroCarousel from '../components/HeroCarousel';
-import type {Route} from './+types/_index';
 import {Button} from '../components/ui/button';
 import {ImageIcon} from 'lucide-react';
-import {PhotographyHomepageArticleSection} from '~/components/PhotographyHomepageArticleSection';
-import {photographyJournalSeoData} from '~/lib/photographyJournalSeoData';
-import {buildPlantJournalItems} from '~/lib/homepagePlantItems';
-import {CacheDefault} from '~/lib/shop';
-import {classicResult, storefrontClientContext} from '~/lib/storefront';
+import {HomepageFeed} from '~/components/HomepageFeed';
+import {pageFeed} from '~/lib/homepageFeed';
+import {loadHomepageFeed} from '~/lib/homepageFeedLoader';
+import {storefrontClientContext} from '~/lib/storefront';
 
-export async function loader(args: LoaderFunctionArgs) {
-  // Await the critical data required to render initial state of the page
-  const criticalData = await loadCriticalData(args);
-
-  return {
-    data: criticalData,
-  };
+/**
+ * The first page of the homepage feed, or with `?after=<cursor>` the page
+ * after that cursor. The "Load more" fetcher calls this loader with `?index`.
+ */
+export async function loader({context, request}: LoaderFunctionArgs) {
+  const after = new URL(request.url).searchParams.get('after');
+  const all = await loadHomepageFeed(context.get(storefrontClientContext));
+  return {feed: pageFeed(all, after), after};
 }
+
 export const meta: MetaFunction = () => {
   return pageMeta({
     description: 'John Nguyen’s photography and plant journal.',
@@ -37,14 +34,6 @@ const carouselItems = [
     key="1"
     className="h-[600px] bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-10-04--001--full-frame--nikon-f2--nikkor-35mm-105mm-f35-f45-ais--kodak-gold--200--unknown--unknown.webp')] bg-cover bg-center"
   ></div>,
-];
-
-const allSeoData = [
-  ...photographyJournalSeoData,
-  // ...photographyLensSeoData,
-  // ...photographyFilmStockSeoData,
-  // ...photographyFilmFormatSeoData,
-  // ...photographyCameraBodySeoData,
 ];
 
 const sectionCards = [
@@ -62,37 +51,8 @@ const sectionCards = [
   },
 ];
 
-/**
- * Load data necessary for rendering content above the fold. This is the critical data
- * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
- */
-
-/**
- * Load data for rendering content below the fold. This data is deferred and will be
- * fetched after the initial page load. If it's unavailable, the page should still 200.
- * Make sure to not throw any errors here, as it will cause the page to 500.
- */
-async function loadCriticalData({context}: LoaderFunctionArgs) {
-  const allPlantsCollection = context
-    .get(storefrontClientContext)
-    .graphql(PRODUCTS_BY_COLLECTION_QUERY, {
-      variables: {handle: 'all-plants'},
-      cache: CacheDefault(),
-    })
-    .then(classicResult)
-    .then(buildPlantJournalItems)
-    .catch((error) => {
-      console.error(error);
-      return [];
-    });
-
-  return {
-    allPlantsCollection,
-  };
-}
-
 export default function Homepage() {
-  const data = useLoaderData<typeof loader>();
+  const {feed, after} = useLoaderData<typeof loader>();
   return (
     <div className="home-page xxs:mx-5 2xl:mx-0 mt-4">
       <HeroCarousel items={carouselItems} />
@@ -159,28 +119,7 @@ export default function Homepage() {
           </div>
           <div className="photography-homepage-journal-container flex-shrink-0 lg:inline lg:max-w-[350px] xl:max-w-[650px]">
             <div className="flex gap-3 overflow-x-auto scrollbar-hide">
-              <Suspense fallback={<div>Loading...</div>}>
-                <Await resolve={data.data.allPlantsCollection}>
-                  {(plantItems) => {
-                    const mergedItems = [...allSeoData, ...plantItems].sort(
-                      (a, b) =>
-                        new Date(b.publishedAt).getTime() -
-                        new Date(a.publishedAt).getTime(),
-                    );
-                    const articleProps: PhotographyArticleSectionProps = {
-                      pageSeoDataArray: mergedItems,
-                      sectionTitle: 'Latest',
-                      sectionDescription:
-                        'Recent photography and plant journal updates',
-                    };
-                    return (
-                      <PhotographyHomepageArticleSection
-                        photographyArticleSectionProps={articleProps}
-                      />
-                    );
-                  }}
-                </Await>
-              </Suspense>
+              <HomepageFeed key={after ?? ''} initial={feed} />
             </div>
           </div>
         </section>
@@ -207,47 +146,3 @@ export default function Homepage() {
     </div>
   );
 }
-
-const PRODUCTS_BY_COLLECTION_QUERY = gql(`
-  fragment homepagePlantWithJournal on Product {
-    id
-    title
-    handle
-    updatedAt
-    images(first: 1) {
-      nodes {
-        id
-        url
-        altText
-        width
-        height
-      }
-    }
-    metafields(
-      identifiers: [
-        {namespace: "plant", key: "journal"}
-        {namespace: "plant", key: "images"}
-      ]
-    ) {
-      key
-      value
-    }
-  }
-
-  query HomepagePlantsWithJournal(
-    $handle: String!
-    $country: CountryCode
-    $language: LanguageCode
-  ) @inContext(country: $country, language: $language) {
-    collection(handle: $handle) {
-      id
-      title
-      handle
-      products(first: 50) {
-        nodes {
-          ...homepagePlantWithJournal
-        }
-      }
-    }
-  }
-`);
