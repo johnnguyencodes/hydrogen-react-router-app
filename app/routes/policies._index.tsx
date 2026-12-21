@@ -4,6 +4,7 @@ import {useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/policies._index';
 import {CacheDefault} from '~/lib/shop';
 import {classicResult, storefrontClientContext} from '~/lib/storefront';
+import {notFound} from '~/lib/notFound';
 
 type PoliciesQuery = StorefrontApi.ResultOf<typeof POLICIES_QUERY>;
 type PolicyItemFragment = NonNullable<
@@ -33,7 +34,7 @@ export async function loader({context}: Route.LoaderArgs) {
   ].filter((policy): policy is PolicyItemFragment => policy != null);
 
   if (!policies.length) {
-    throw new Response('No policies found', {status: 404});
+    throw await notFound(context, 'No policies found');
   }
 
   return {policies};

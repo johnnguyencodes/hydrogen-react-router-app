@@ -8,6 +8,7 @@ import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {CacheDefault} from '~/lib/shop';
 import {classicResult, storefrontClientContext} from '~/lib/storefront';
+import {notFound} from '~/lib/notFound';
 
 type ArticleItemFragment = NonNullable<
   StorefrontApi.ResultOf<typeof BLOGS_QUERY>['blog']
@@ -42,7 +43,7 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   });
 
   if (!params.blogHandle) {
-    throw new Response(`blog not found`, {status: 404});
+    throw await notFound(context, `blog not found`);
   }
 
   const [{blog}] = await Promise.all([
@@ -60,7 +61,7 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   ]);
 
   if (!blog?.articles) {
-    throw new Response('Not found', {status: 404});
+    throw await notFound(context, 'Not found');
   }
 
   redirectIfHandleIsLocalized(request, {handle: params.blogHandle, data: blog});

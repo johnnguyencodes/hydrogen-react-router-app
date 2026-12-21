@@ -1,6 +1,7 @@
 import {Image} from '~/lib/hydrogen-classic/Image';
 import {Link} from 'react-router';
 import {formatTimeStampToMDY} from '~/lib/plantPageUtils';
+import {EmptyState} from '~/components/EmptyState';
 import {Badge} from '~/components/ui/badge';
 
 /** How many posts follow the featured one. */
@@ -26,11 +27,21 @@ function BlogPostTags({tags}: {tags?: string}) {
 
 /**
  * The plants page's blog section: the newest post (posts arrive newest first)
- * is the featured card, the next four are the small cards. Hidden with no posts.
+ * is the featured card, the next four are the small cards. With no posts the
+ * section shows an empty-state line.
  */
 export function BlogPostSection({posts}: {posts: PageSeoData[]}) {
   const published = posts.filter((post) => post.status === 'active');
-  if (published.length === 0) return null;
+  if (published.length === 0) {
+    return (
+      <div className="plant-blog-posts mb-10 2xl:mb-16">
+        <h2 className="text-3xl font-medium leading-tight text-[var(--color-fg-blue)]">
+          Plant Knowledge Center
+        </h2>
+        <EmptyState message="No posts yet" to="/" linkLabel="Back to home" />
+      </div>
+    );
+  }
   const [featured, ...rest] = published;
   const smallPosts = rest.slice(0, PLANT_BLOG_SMALL_CARD_COUNT);
   const featuredImage = featured.media[0];

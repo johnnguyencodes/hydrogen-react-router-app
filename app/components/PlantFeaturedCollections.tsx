@@ -1,6 +1,7 @@
 import {Image} from '~/lib/hydrogen-classic/Image';
 import {Link} from 'react-router';
 import {ArrowRight} from 'lucide-react';
+import {EmptyState} from '~/components/EmptyState';
 
 export function PlantFeaturedCollections({
   collections,
@@ -16,6 +17,13 @@ export function PlantFeaturedCollections({
       <h2 className="text-3xl font-medium leading-tight text-[var(--color-fg-blue)]">
         Featured Collections
       </h2>
+      {featuredCollections.length === 0 ? (
+        <EmptyState
+          message="No collections yet"
+          to="/"
+          linkLabel="Back to home"
+        />
+      ) : null}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mt-5">
         {featuredCollections.map((collection) => (
           <Link

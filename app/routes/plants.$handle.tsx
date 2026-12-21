@@ -29,6 +29,7 @@ import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {CacheDefault} from '~/lib/shop';
 import {classicResult, storefrontClientContext} from '~/lib/storefront';
 import {fancyboxOptions} from '~/lib/fancyboxOptions';
+import {notFound} from '~/lib/notFound';
 
 // =========================
 //
@@ -127,7 +128,7 @@ async function loadCriticalData(args: LoaderFunctionArgs) {
   );
 
   if (!product?.id) {
-    throw new Response(null, {status: 404});
+    throw await notFound(context, `${params.handle ?? ''} not found`);
   }
 
   const metafieldValues = extractMetafieldValues(

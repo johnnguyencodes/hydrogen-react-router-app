@@ -3,6 +3,7 @@ import type {FeaturedProductsQuery} from '~/routes/plants._index';
 import {Await, Link} from 'react-router';
 import {ArrowRight} from 'lucide-react';
 import {PlantCard} from './PlantCard';
+import {EmptyState} from '~/components/EmptyState';
 import {Button} from '~/components/ui/button';
 
 export function PlantLastUpdated({
@@ -25,17 +26,27 @@ export function PlantLastUpdated({
       </div>
       <Suspense fallback={<div>Loading...</div>}>
         <Await resolve={products}>
-          {(response) => (
-            <div className="featured-products-container flex-shrink-0 lg:inline lg:max-w-[350px] xl:max-w-[650px]">
-              <div className="flex gap-3 overflow-x-auto scrollbar-hide">
-                {response
-                  ? response.products.nodes.map((product) => (
-                      <PlantCard {...product} key={product.id} />
-                    ))
-                  : null}
+          {(response) => {
+            const products = response?.products.nodes ?? [];
+            if (products.length === 0) {
+              return (
+                <EmptyState
+                  message="No plants yet"
+                  to="/"
+                  linkLabel="Back to home"
+                />
+              );
+            }
+            return (
+              <div className="featured-products-container flex-shrink-0 lg:inline lg:max-w-[350px] xl:max-w-[650px]">
+                <div className="flex gap-3 overflow-x-auto scrollbar-hide">
+                  {products.map((product) => (
+                    <PlantCard {...product} key={product.id} />
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          }}
         </Await>
       </Suspense>
     </div>

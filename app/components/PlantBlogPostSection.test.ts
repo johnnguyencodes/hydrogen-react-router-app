@@ -38,8 +38,11 @@ const links = (html: string) =>
   html.match(/href="\/plants\/blog\/[^"]+"/g) ?? [];
 
 describe('BlogPostSection', () => {
-  it('renders nothing with 0 posts', () => {
-    expect(render(0)).toBe('');
+  it('shows the empty state with 0 posts', () => {
+    const html = render(0);
+    expect(html).toContain('No posts yet');
+    expect(html).toContain('Back to home');
+    expect(html).not.toContain('<img');
   });
   it('shows only the featured card for 1 post', () => {
     const html = render(1);

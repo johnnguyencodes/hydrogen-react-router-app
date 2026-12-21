@@ -6,6 +6,7 @@ import {Image} from '~/lib/hydrogen-classic/Image';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {CacheDefault} from '~/lib/shop';
 import {classicResult, storefrontClientContext} from '~/lib/storefront';
+import {notFound} from '~/lib/notFound';
 
 export const meta: Route.MetaFunction = ({data}) => {
   if (!data) return [];
@@ -37,7 +38,7 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   const {blogHandle, articleHandle} = params;
 
   if (!articleHandle || !blogHandle) {
-    throw new Response('Not found', {status: 404});
+    throw await notFound(context, 'Not found');
   }
 
   const [{blog}] = await Promise.all([
@@ -52,7 +53,7 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   ]);
 
   if (!blog?.articleByHandle) {
-    throw new Response(null, {status: 404});
+    throw await notFound(context);
   }
 
   redirectIfHandleIsLocalized(

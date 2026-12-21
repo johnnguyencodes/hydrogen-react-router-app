@@ -8,6 +8,7 @@ import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {fetchGearByHandle, photosForGear} from '~/lib/gear';
 import {isBlankGear} from '~/lib/gearVisibility';
 import {fetchAllPhotos} from '~/lib/photographyPageUtils';
+import {notFound} from '~/lib/notFound';
 import {withPageTitle} from '~/lib/seo';
 import {storefrontClientContext} from '~/lib/storefront';
 
@@ -21,12 +22,12 @@ export async function loader({params, context}: LoaderFunctionArgs) {
   ]);
 
   if (!gear) {
-    throw new Response(`${handle} not found`, {status: 404});
+    throw await notFound(context, `${handle} not found`);
   }
 
   // Blank gear (no main_photo, no photo using it) 404s like a draft post.
   if (isBlankGear(gear, allPhotos)) {
-    throw new Response(`${handle} not found`, {status: 404});
+    throw await notFound(context, `${handle} not found`);
   }
 
   const images = photosForGear(allPhotos, gear.type, gear.handle);
@@ -78,17 +79,20 @@ export default function Route() {
           dangerouslySetInnerHTML={{__html: gear.bodyHtml}}
         />
       )}
-      {images.length === 0 && (
-        <p className="my-4 max-w-[65ch] rounded-md bg-[var(--color-bg-2)] px-4 py-3 text-[var(--color-fg-text)]">
-          No photos of this yet. Check back soon.
-        </p>
-      )}
     </div>
   );
 
   return (
     <div className="xxs:mx-5 2xl:mx-0">
-      <PhotographyPage images={images} HeroContent={Hero} />
+      <PhotographyPage
+        images={images}
+        HeroContent={Hero}
+        emptyState={{
+          message: 'No photos of this yet',
+          to: '/photography/film-and-gear',
+          linkLabel: 'Back to all gear',
+        }}
+      />
     </div>
   );
 }

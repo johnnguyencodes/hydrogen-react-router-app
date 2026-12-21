@@ -1,5 +1,6 @@
 import {Suspense} from 'react';
 import {Await} from 'react-router';
+import {EmptyState} from '~/components/EmptyState';
 import {JournalEntry} from './JournalEntry';
 import {toPlantJournalEntries} from '~/lib/plantPhotos';
 
@@ -15,8 +16,20 @@ export function PlantPageJournalComponent({
             data?.product?.journalEntries?.references?.nodes,
           );
 
-          // Plant pages hide sections with no data
-          return entries.length > 0 ? (
+          if (entries.length === 0) {
+            // No product means the query failed; say nothing rather than "none".
+            return data?.product ? (
+              <div className="mt-10">
+                <EmptyState
+                  message="No journal entries yet"
+                  to="/plants/collections/all-plants"
+                  linkLabel="Back to all plants"
+                />
+              </div>
+            ) : null;
+          }
+
+          return (
             <div className="mt-10">
               <div className="journal-entries">
                 {entries.map((entry, index) => (
@@ -29,7 +42,7 @@ export function PlantPageJournalComponent({
                 ))}
               </div>
             </div>
-          ) : null;
+          );
         }}
       </Await>
     </Suspense>

@@ -116,6 +116,19 @@ export default function Photography() {
       <PhotographyPage
         images={filteredImages}
         HeroContent={PhotographyHeroRef.current}
+        emptyState={
+          parsedImages.length === 0
+            ? {
+                message: 'No photos yet',
+                to: '/photography',
+                linkLabel: 'Back to photography',
+              }
+            : {
+                message: 'No photos match these filters',
+                to: '/photography/photos',
+                linkLabel: 'Clear filters',
+              }
+        }
       />
     </div>
   );

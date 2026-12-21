@@ -15,6 +15,7 @@ import {ProductForm} from '~/components/ProductForm';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {CacheDefault} from '~/lib/shop';
 import {classicResult, storefrontClientContext} from '~/lib/storefront';
+import {notFound} from '~/lib/notFound';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [
@@ -62,7 +63,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   ]);
 
   if (!product?.id) {
-    throw new Response(null, {status: 404});
+    throw await notFound(context);
   }
 
   // The API handle might be localized, so redirect to the localized handle
