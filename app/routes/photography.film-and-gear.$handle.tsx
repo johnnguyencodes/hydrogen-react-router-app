@@ -6,6 +6,7 @@ import {
 import PhotographyPage from '~/components/PhotographyPage';
 import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {fetchGearByHandle, photosForGear} from '~/lib/gear';
+import {isBlankGear} from '~/lib/gearVisibility';
 import {fetchAllPhotos} from '~/lib/photographyPageUtils';
 import {withPageTitle} from '~/lib/seo';
 import {storefrontClientContext} from '~/lib/storefront';
@@ -20,6 +21,11 @@ export async function loader({params, context}: LoaderFunctionArgs) {
   ]);
 
   if (!gear) {
+    throw new Response(`${handle} not found`, {status: 404});
+  }
+
+  // Blank gear (no main_photo, no photo using it) 404s like a draft post.
+  if (isBlankGear(gear, allPhotos)) {
     throw new Response(`${handle} not found`, {status: 404});
   }
 
