@@ -205,12 +205,13 @@ function escapeHtml(value: string): string {
 // "nikon-d850" -> "Nikon D850". Good enough for camera/lens/film handles
 // (which are just kebab-cased model names/numbers) without attempting
 // anything fancier like aperture/shutter-speed fraction parsing below.
-// "1-250s" -> "1/250s" (a fraction-of-a-second exposure); "1s"/"30s" (no
-// hyphen, a whole number of seconds) are left as-is. Unlike aperture below,
+// Old encoding "1-250s" and new encoding "1/250" both -> "1/250s" (a
+// fraction-of-a-second exposure); "1s"/"30s" (whole seconds) are left as-is.
+// Unlike aperture below,
 // this encoding is unambiguous — the hyphen always separates numerator from
 // denominator, never a decimal — so it's safe to reformat with confidence.
 function formatShutterSpeed(raw: string): string {
-  const match = raw.match(/^(\d+)-(\d+)s$/);
+  const match = raw.match(/^(\d+)[-/](\d+)s?$/);
   return match ? `${match[1]}/${match[2]}s` : raw;
 }
 
@@ -266,7 +267,7 @@ function formatAperture(raw: string): string {
   return formatted ? `f/${formatted}` : raw;
 }
 
-function formatPhotoMetaRows(
+export function formatPhotoMetaRows(
   dataset: DOMStringMap,
 ): {label: string; value: string}[] {
   const rows: {label: string; value: string}[] = [];
