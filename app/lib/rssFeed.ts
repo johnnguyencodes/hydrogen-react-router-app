@@ -128,7 +128,11 @@ const FEED_JOURNAL_ENTRIES_QUERY = gql(`
         sortKey: field(key: "sort_key") { value }
         plant: field(key: "plant") {
           reference {
-            ... on Product { handle title }
+            ... on Product {
+              handle
+              title
+              featuredImage { url width height altText }
+            }
           }
         }
         photos: field(key: "photos") {
@@ -159,7 +163,18 @@ type JournalNode = {
   title?: FieldValue;
   bodyHtml?: FieldValue;
   sortKey?: FieldValue;
-  plant?: {reference?: {handle?: string; title?: string} | null} | null;
+  plant?: {
+    reference?: {
+      handle?: string;
+      title?: string;
+      featuredImage?: {
+        url: string;
+        width?: number | null;
+        height?: number | null;
+        altText?: string | null;
+      } | null;
+    } | null;
+  } | null;
   photos?: {
     references?: {
       nodes?: Array<{
@@ -188,7 +203,7 @@ export function journalNodeToEntry(node: JournalNode): FeedEntry | null {
 
   const photo = node.photos?.references?.nodes?.find(Boolean);
   const file = photo?.image?.reference?.image;
-  const image: FeedImage | null = file?.url
+  let image: FeedImage | null = file?.url
     ? {
         url: file.url,
         width: Number(file.width ?? 0),
@@ -196,6 +211,16 @@ export function journalNodeToEntry(node: JournalNode): FeedEntry | null {
         alt: photo?.alt?.value || file.altText || `${plantTitle} journal image`,
       }
     : null;
+  // No entry photo: use the plant's own image, like the homepage cards.
+  const featured = plant.featuredImage;
+  if (!image && featured?.url) {
+    image = {
+      url: featured.url,
+      width: Number(featured.width ?? 0),
+      height: Number(featured.height ?? 0),
+      alt: featured.altText || plantTitle,
+    };
+  }
 
   return {
     title: entryTitle

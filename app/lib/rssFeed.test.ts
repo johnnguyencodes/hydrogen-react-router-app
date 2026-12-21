@@ -133,3 +133,29 @@ describe('journalNodeToEntry', () => {
     });
   });
 });
+
+describe('journalNodeToEntry image fallback', () => {
+  it('uses the plant image when the entry has no photo', () => {
+    const e = journalNodeToEntry({
+      handle: 'e1',
+      date: {value: '2025-01-01'},
+      plant: {
+        reference: {
+          handle: 'adenium',
+          title: 'Adenium',
+          featuredImage: {
+            url: 'https://cdn.shopify.com/p.jpg',
+            width: 10,
+            height: 5,
+          },
+        },
+      },
+    });
+    expect(e?.image).toEqual({
+      url: 'https://cdn.shopify.com/p.jpg',
+      width: 10,
+      height: 5,
+      alt: 'Adenium',
+    });
+  });
+});
