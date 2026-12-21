@@ -119,3 +119,12 @@ export function latestPhotoDate(photos: PlantPhoto[]): string {
   }
   return latest;
 }
+
+/**
+ * The photos taken on the most recent date. `plant.carousel` can hold several
+ * shoots; the page shows only the latest one, as it did before the metaobjects.
+ */
+export function latestDatePhotos(photos: PlantPhoto[]): PlantPhoto[] {
+  const latest = latestPhotoDate(photos);
+  return latest ? photos.filter((photo) => photo.date === latest) : [];
+}

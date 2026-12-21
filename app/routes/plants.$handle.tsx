@@ -7,7 +7,11 @@ import {
   type MetaFunction,
 } from 'react-router';
 import type {Route} from './+types/plants.$handle';
-import {toPlantPhotos, latestPhotoDate} from '../lib/plantPhotos';
+import {
+  latestDatePhotos,
+  latestPhotoDate,
+  toPlantPhotos,
+} from '../lib/plantPhotos';
 import {CarouselImages} from '~/components/CarouselImages';
 import {
   extractMetafieldValues,
@@ -241,9 +245,10 @@ export default function Plant() {
     measurement: metafieldValues.measurement,
   });
 
-  // `plant.carousel` is the list of current photos, in display order
-  const carouselImages = toPlantPhotos(product.carousel?.references?.nodes);
-  const latestCarouselDateString = latestPhotoDate(carouselImages);
+  // `plant.carousel` can hold several shoots; show only the latest, in list order
+  const allCarouselPhotos = toPlantPhotos(product.carousel?.references?.nodes);
+  const latestCarouselDateString = latestPhotoDate(allCarouselPhotos);
+  const carouselImages = latestDatePhotos(allCarouselPhotos);
   const hasCarouselImages = carouselImages.length > 0;
 
   const additionalDescription = latestCarouselDateString

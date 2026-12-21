@@ -4,6 +4,7 @@ import {
   toPlantPhoto,
   toPlantPhotos,
   toPlantJournalEntries,
+  latestDatePhotos,
   latestPhotoDate,
 } from './plantPhotos';
 import type {PlantPhotoNode, JournalEntryNode} from './plantPhotos';
@@ -238,5 +239,30 @@ describe('latestPhotoDate', () => {
 
     expect(latestPhotoDate(photos)).toBe('');
     expect(latestPhotoDate([])).toBe('');
+  });
+});
+
+describe('latestDatePhotos', () => {
+  const photo = (url: string, date: string) => ({
+    url,
+    width: null,
+    height: null,
+    alt: '',
+    date,
+  });
+
+  it('keeps only the photos from the latest date, in order', () => {
+    const photos = [
+      photo('a', '2025-01-12'),
+      photo('b', '2025-05-25'),
+      photo('c', '2025-01-12'),
+      photo('d', '2025-05-25'),
+    ];
+    expect(latestDatePhotos(photos).map((p) => p.url)).toEqual(['b', 'd']);
+  });
+
+  it('returns an empty array when no photo has a date', () => {
+    expect(latestDatePhotos([photo('a', '')])).toEqual([]);
+    expect(latestDatePhotos([])).toEqual([]);
   });
 });
