@@ -61,11 +61,19 @@ function FooterMenu() {
             href="https://github.com/johnnguyencodes/hydrogen-react-router-app"
             target="_blank"
             rel="noreferrer noopener"
-            className="flex items-center mx-2 md:mr-0 py-3 text-[var(--color-fg-text)] hover:text-[var(--color-fg-text-hover)]"
+            className="flex items-center mx-2 py-3 text-[var(--color-fg-text)] hover:text-[var(--color-fg-text-hover)]"
           >
             <span className="inline-flex items-center border-b border-transparent hover:border-current">
               GitHub
               <ExternalLink size="16" className="ml-1" />
+            </span>
+          </a>
+          <a
+            href="/rss.xml"
+            className="flex items-center mx-2 md:mr-0 py-3 text-[var(--color-fg-text)] hover:text-[var(--color-fg-text-hover)]"
+          >
+            <span className="inline-flex items-center border-b border-transparent hover:border-current">
+              RSS
             </span>
           </a>
         </div>
