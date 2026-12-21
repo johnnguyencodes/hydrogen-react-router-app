@@ -6,6 +6,8 @@ import {
   type MetaFunction,
 } from 'react-router';
 import HeroCarousel from '../components/HeroCarousel';
+import {HeroSlide} from '~/components/HeroSlide';
+import {heroPreloadLink} from '~/lib/heroImage';
 import {Button} from '../components/ui/button';
 import {ImageIcon} from 'lucide-react';
 import {HomepageFeed} from '~/components/HomepageFeed';
@@ -29,12 +31,18 @@ export const meta: MetaFunction = () => {
   });
 };
 
+const HERO_PHOTO =
+  'https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-10-04--001--full-frame--nikon-f2--nikkor-35mm-105mm-f35-f45-ais--kodak-gold--200--unknown--unknown.webp';
+
 const carouselItems = [
-  <div
-    key="1"
-    className="h-[600px] bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-10-04--001--full-frame--nikon-f2--nikkor-35mm-105mm-f35-f45-ais--kodak-gold--200--unknown--unknown.webp')] bg-cover bg-center"
-  ></div>,
+  <HeroSlide key="1" className="h-[600px]" photo={HERO_PHOTO} priority shade={false}>
+    {null}
+  </HeroSlide>,
 ];
+
+export function links() {
+  return [heroPreloadLink(HERO_PHOTO)];
+}
 
 const sectionCards = [
   {

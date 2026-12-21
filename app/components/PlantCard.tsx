@@ -15,7 +15,7 @@ export function PlantCard(props: PlantCardProps) {
             <Image
               data={props.images.nodes[0]}
               aspectRatio="1/1"
-              sizes="(min-width: 45em) 20vw, 50vw"
+              sizes="256px"
               className="group-hover:brightness-90"
             />
           </div>

@@ -3,8 +3,11 @@ import {clsx} from 'clsx';
 
 export default function MasonryGallery({
   images,
+  priorityFirst = false,
 }: {
   images: MasonryGalleryImage[];
+  /** Load the first photo eagerly with high fetch priority. */
+  priorityFirst?: boolean;
 }) {
   const getColSpan = (className: string, breakpoint: string) => {
     const order = ['2xl', 'xl', 'lg', 'md', 'sm', 'base'];
@@ -22,7 +25,7 @@ export default function MasonryGallery({
   return (
     <div className="mx-auto xxs:max-w-[320px] xs:max-w-[375px] sm:max-w-[640px] md:max-w-[768px] lg:max-w-[1024px] xl:max-w-[1280px] 2xl:max-w-[1400px]">
       <div className="grid grid-cols-12 gap-1">
-        {images.map((item) => {
+        {images.map((item, index) => {
           const ratio = item.image.width / item.image.height;
 
           // Row height is 50px
@@ -54,6 +57,7 @@ export default function MasonryGallery({
                 image={item}
                 className="hover:brightness-90 block w-full h-full object-cover"
                 dataFancyboxName="gallery"
+                priority={priorityFirst && index === 0}
               />
             </div>
           );

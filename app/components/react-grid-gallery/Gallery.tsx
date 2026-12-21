@@ -12,6 +12,7 @@ export const Gallery = <T extends ImageInterface>({
   margin = 2,
   defaultContainerWidth = 1400,
   maxRows,
+  priorityFirst = false,
 }: GalleryProps<T>): React.JSX.Element => {
   const {containerRef, containerWidth, isMeasured} = useContainerWidth(
     defaultContainerWidth,
@@ -92,6 +93,8 @@ export const Gallery = <T extends ImageInterface>({
               const justifiedHeight =
                 (rowWidth - margin * 2 * row.length) / ratioSum;
 
+              const isFirstRow = row === rowLayout[0];
+
               return (
                 <div key={row[0].image.url} style={{display: 'flex'}}>
                   {row.map((thumbnail, index) => (
@@ -112,6 +115,7 @@ export const Gallery = <T extends ImageInterface>({
                         alt=""
                         className="hover:brightness-90 block w-full h-full object-cover"
                         data-fancybox="gallery"
+                        priority={priorityFirst && isFirstRow && index === 0}
                         width={Math.round(
                           isFull
                             ? justifiedHeight * ratios[index]
@@ -177,6 +181,7 @@ export const Gallery = <T extends ImageInterface>({
                 alt=""
                 className="hover:brightness-90 block w-full h-full object-cover"
                 data-fancybox="gallery"
+                priority={priorityFirst && index === 0}
                 width={Math.round(calcWidth)}
                 height={Math.round(calcHeight)}
               />

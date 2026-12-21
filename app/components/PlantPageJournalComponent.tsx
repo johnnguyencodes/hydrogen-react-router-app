@@ -25,6 +25,7 @@ export function PlantPageJournalComponent({
                     key={entry.id}
                     productTitle={productTitle}
                     backgroundColor={index % 2 === 0 ? 4 : 0}
+                    priority={index === 0}
                   />
                 ))}
               </div>

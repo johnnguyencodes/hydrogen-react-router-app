@@ -103,7 +103,7 @@ function CollectionItem({
           aspectRatio="1/1"
           data={collection.image}
           loading={index < 3 ? 'eager' : undefined}
-          sizes="(min-width: 45em) 400px, 100vw"
+          sizes="(min-width: 1536px) 450px, (min-width: 1153px) calc((100vw - 88px) / 3), (min-width: 774px) calc((100vw - 64px) / 2), calc(100vw - 40px)"
         />
       )}
       <h5>{collection.title}</h5>

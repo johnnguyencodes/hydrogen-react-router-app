@@ -185,6 +185,8 @@ declare global {
     width: number;
     height: number;
     sizes?: string;
+    /** The likely LCP image: eager and high fetch priority. */
+    priority?: boolean;
     loaderOptions?: ImageProps['loaderOptions'];
   };
 
@@ -264,6 +266,8 @@ declare global {
     entry: import('~/lib/plantPhotos').PlantJournalEntry;
     productTitle: string;
     backgroundColor: number;
+    /** The first entry on the page: its first photo loads eagerly. */
+    priority?: boolean;
     width?: number;
     height?: number;
   };

@@ -8,6 +8,7 @@ export function PhotographyGridImage({
   className,
   height,
   width,
+  priority = false,
 }: PhotographyImageProps) {
   if (!image) {
     return <div className="product-image"></div>;
@@ -28,7 +29,8 @@ export function PhotographyGridImage({
           data={image.image}
           className={(clsx('w-full h-full object-cover'), className)}
           sizes={`${width}px`}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
         ></Image>
       </a>
     </div>

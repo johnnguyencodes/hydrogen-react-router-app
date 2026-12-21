@@ -7,9 +7,13 @@ import PhotographyPage from '~/components/PhotographyPage';
 import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {fetchGearByHandle, photosForGear} from '~/lib/gear';
 import {isBlankGear} from '~/lib/gearVisibility';
+import {heroSrcSet, shopifyWidthUrl} from '~/lib/heroImage';
 import {fetchAllPhotos} from '~/lib/photographyPageUtils';
 import {withPageTitle} from '~/lib/seo';
 import {storefrontClientContext} from '~/lib/storefront';
+
+// The photo shows at most 768px wide (max-w-3xl).
+const GEAR_PHOTO_WIDTHS = [400, 600, 800, 1200, 1600];
 
 export async function loader({params, context}: LoaderFunctionArgs) {
   const handle = params.handle ?? '';
@@ -60,7 +64,12 @@ export default function Route() {
       </h1>
       {gear.mainPhoto && (
         <img
-          src={gear.mainPhoto.url}
+          src={shopifyWidthUrl(gear.mainPhoto.url, 800)}
+          srcSet={heroSrcSet(gear.mainPhoto.url, GEAR_PHOTO_WIDTHS)}
+          sizes="(min-width: 808px) 768px, calc(100vw - 40px)"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
           width={gear.mainPhoto.width || undefined}
           height={gear.mainPhoto.height || undefined}
           alt={gear.displayName}
