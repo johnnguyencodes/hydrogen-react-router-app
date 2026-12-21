@@ -1,5 +1,6 @@
 import {Image} from '~/lib/hydrogen-classic/Image';
 import {clsx} from 'clsx';
+import {photoAlt} from '~/lib/photoAlt';
 import {buildPhotoMetaDataAttributes} from '~/lib/photoMetaDataAttributes';
 
 export function PhotographyGridImage({
@@ -24,7 +25,7 @@ export function PhotographyGridImage({
       >
         <Image
           id={id}
-          alt={image.image.alt || 'Photography Image'}
+          alt={photoAlt(image.alt, image.meta)}
           aspectRatio={`${width} / ${height}`}
           data={image.image}
           className={(clsx('w-full h-full object-cover'), className)}

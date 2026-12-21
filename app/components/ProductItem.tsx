@@ -40,9 +40,9 @@ export function ProductItem({
         </Badge>
       )}
       <div className="pt-2">
-        <h4 className="text-sm sm:text-xl break-words font-medium text-[var(--color-fg-blue)]">
+        <h2 className="text-sm sm:text-xl break-words font-medium text-[var(--color-fg-blue)]">
           {product.title}
-        </h4>
+        </h2>
         {updatedAt ? (
           <div className="pt-1">
             <p className="text-[var(--color-fg-text)]">

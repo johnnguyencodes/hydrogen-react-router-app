@@ -1,3 +1,4 @@
+import {photoAlt} from '~/lib/photoAlt';
 import {Image} from '~/lib/hydrogen-classic/Image';
 import {clsx} from 'clsx';
 import {buildPhotoMetaDataAttributes} from '~/lib/photoMetaDataAttributes';
@@ -64,7 +65,7 @@ export function MasonryGalleryImage({
       >
         <Image
           data={image.image}
-          alt={image.alt || 'Photography Image'}
+          alt={photoAlt(image.alt, image.meta)}
           className={className}
           sizes={sizesString}
           loading={priority ? 'eager' : 'lazy'}

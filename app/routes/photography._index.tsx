@@ -83,9 +83,9 @@ const carouselItems = [
     photo="https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-10-25--008--full-frame--nikon-d850--sigma-105mm-f28-os-hsm-macro--45mp--iso-64--f8--1-400s.webp" photoClassName="object-[center_85%]"
   >
     <div className="z-10 mb-20 px-5 md:px-20">
-      <h1 className="text-4xl md:text-5xl font-bold mb-2">
+      <h2 className="text-4xl md:text-5xl font-bold mb-2">
         The Photography Shelf
-      </h1>
+      </h2>
       <p className="text-lg">Welcome to my page all about my photography</p>
       <Link to="/photography/20251025">
         <Button variant="banner">Read more</Button>
@@ -98,9 +98,9 @@ const carouselItems = [
     photo="https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-08-22--038--half-frame--pentax-17--pentax-25mm-f35-hd-hf--fujifilm--400--unknown--unknown.webp" photoClassName="object-[center_81%]"
   >
     <div className="z-10 mb-20 px-5 md:px-20">
-      <h1 className="text-4xl md:text-5xl font-bold mb-2">
+      <h2 className="text-4xl md:text-5xl font-bold mb-2">
         The Photography Shelf
-      </h1>
+      </h2>
       <p className="text-lg">Welcome to my page all about my photography</p>
       <Link to="/photography/20250822">
         <Button variant="banner">Read more</Button>

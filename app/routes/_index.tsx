@@ -97,9 +97,9 @@ export default function Homepage() {
             <Link to={card.href} key={card.href} className="block">
               <article className="flex flex-col rounded-md overflow-hidden">
                 <div className="px-4 py-2 bg-[var(--color-bg-2)]">
-                  <h3 className="text-xl font-semibold text-[var(--color-fg-blue)]">
+                  <h2 className="text-xl font-semibold text-[var(--color-fg-blue)]">
                     {card.title}
-                  </h3>
+                  </h2>
                 </div>
                 <div
                   className="w-full aspect-[2/1] flex items-center justify-center border-2 border-dashed border-[var(--color-fg-gray-1)] bg-[var(--color-bg-2)] text-[var(--color-fg-gray-1)]"

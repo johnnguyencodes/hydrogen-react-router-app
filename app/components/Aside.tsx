@@ -130,9 +130,9 @@ export function Aside({
               {heading}
             </h2>
           ) : (
-            <h2 id={headingId} className="sr-only">
+            <span id={headingId} className="sr-only">
               {label}
-            </h2>
+            </span>
           )}
           <button
             ref={closeRef}

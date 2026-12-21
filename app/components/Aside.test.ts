@@ -20,7 +20,7 @@ describe('Aside', () => {
     expect(html).toContain(`id="${asideId('mobile')}"`);
     expect(html).toContain('aria-labelledby="aside-mobile-heading"');
     expect(html).toContain(
-      '<h2 id="aside-mobile-heading" class="sr-only">Menu</h2>',
+      '<span id="aside-mobile-heading" class="sr-only">Menu</span>',
     );
   });
 

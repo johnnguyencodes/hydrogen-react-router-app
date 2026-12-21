@@ -74,9 +74,9 @@ export function BlogPostSection({posts}: {posts: PageSeoData[]}) {
                 ) : null}
                 <div className="pt-2">
                   <BlogPostTags tags={featured.tags} />
-                  <h4 className="text-xl font-medium text-[var(--color-fg-blue)]">
+                  <h3 className="text-xl font-medium text-[var(--color-fg-blue)]">
                     {featured.title}
-                  </h4>
+                  </h3>
                   <div className="text-[var(--color-fg-text)] text-lg">
                     <p>{featured.description}</p>
                     <p>{formatTimeStampToMDY(featured.publishedAt)}</p>
@@ -111,9 +111,9 @@ export function BlogPostSection({posts}: {posts: PageSeoData[]}) {
                         ) : null}
                         <div className="min-w-0 flex-1 p-2">
                           <BlogPostTags tags={blogPost.tags} />
-                          <h4 className="text-xl font-medium text-[var(--color-fg-blue)]">
+                          <h3 className="text-xl font-medium text-[var(--color-fg-blue)]">
                             {blogPost.title}
-                          </h4>
+                          </h3>
                           <div className="text-[var(--color-fg-text)] text-lg">
                             <p>{formatTimeStampToMDY(blogPost.publishedAt)}</p>
                           </div>
