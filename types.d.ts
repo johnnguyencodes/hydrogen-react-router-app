@@ -254,39 +254,31 @@ declare global {
   };
 
   type CarouselImagesProps = {
-    images: AdminImageWithMetadata[];
+    images: import('~/lib/plantPhotos').PlantPhoto[];
     productTitle: string;
     width: number;
     height: number;
   };
 
   type PlantPageJournalComponentProps = {
-    journalPromise: Promise<PlantJournalQuery & StoreFrontError>;
-    parsedImageData: AdminImageWithMetadata[];
+    journalPromise: Promise<{
+      product?: {
+        journalEntries?: {
+          references?: {
+            nodes?: import('~/lib/plantPhotos').JournalEntryNode[] | null;
+          } | null;
+        } | null;
+      } | null;
+    }>;
     productTitle: string;
-    latestCarouselDateString: string;
-    thumbnailImageWidth: number;
-    thumbnailImageHeight: number;
-    sizes: string;
   };
 
   type JournalEntryComponentProps = {
-    entry: JournalEntry;
-    key: string;
-    parsedImageData: AdminImageWithMetadata[];
+    entry: import('~/lib/plantPhotos').PlantJournalEntry;
     productTitle: string;
-    latestCarouselDateString: string;
-    setImageGalleryArray?: React.Dispatch<
-      React.SetStateAction<imageGalleryArray>
-    >;
-    setIsImageGalleryVisible?: React.Dispatch<React.SetStateAction<boolean>>;
-    isImageGalleryVisible?: boolean;
+    backgroundColor: number;
     width?: number;
     height?: number;
-    setImageGalleryStartIndex?: React.Dispatch<React.SetStateAction<number>>;
-    imageGalleryStartIndex?: number;
-    sizes?: string;
-    backgroundColor: number;
   };
 
   type PlantCriticalMetafield = {

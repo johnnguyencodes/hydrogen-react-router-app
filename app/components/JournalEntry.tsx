@@ -4,7 +4,6 @@ import useFancybox from '~/lib/useFancybox';
 
 export function JournalEntry({
   entry,
-  parsedImageData,
   productTitle,
   width,
   height,
@@ -13,9 +12,7 @@ export function JournalEntry({
   const bgColor = `bg-[var(--color-bg-${backgroundColor})]`;
 
   const formattedEntryDate = returnFormattedDate(entry.date);
-  const isSinglePhoto =
-    parsedImageData.filter((image) => image.meta.date === entry.date).length ===
-    1;
+  const isSinglePhoto = entry.photos.length === 1;
 
   // use these npm packages
   // lightbox: https://yet-another-react-lightbox.com/plugins/thumbnails
@@ -42,53 +39,49 @@ export function JournalEntry({
               </span>
               <div
                 className="prose prose-p:text-[var(--color-fg-text)] prose-p:text-sm text-base prose-strong:text-[var(--color-fg-blue)] max-w-[440px] mx-auto lg:mx-0"
-                dangerouslySetInnerHTML={{__html: entry.content}}
+                dangerouslySetInnerHTML={{__html: entry.bodyHtml}}
               ></div>
             </div>
           </div>
         </div>
         <div className="journal-image-desktop-container">
           <div className="grid grid-cols-12 gap-1">
-            {parsedImageData.map((image, idx) => {
-              if (image.meta.date === entry.date) {
-                return (
-                  <div
-                    className={
-                      isSinglePhoto
-                        ? 'gap-1 col-span-12 lg:col-span-4'
-                        : image.meta.index <= 2
-                          ? 'gap-1 col-span-6 lg:col-span-4'
-                          : 'gap-1 col-span-4 lg:col-span-2'
+            {entry.photos.map((photo, idx) => {
+              const isLarge = idx <= 2;
+              return (
+                <div
+                  className={
+                    isSinglePhoto
+                      ? 'gap-1 col-span-12 lg:col-span-4'
+                      : isLarge
+                        ? 'gap-1 col-span-6 lg:col-span-4'
+                        : 'gap-1 col-span-4 lg:col-span-2'
+                  }
+                  key={photo.url}
+                >
+                  <ProductImage
+                    image={{
+                      __typename: 'Image',
+                      url: photo.url,
+                    }}
+                    alt={
+                      photo.alt || `${productTitle} journal image ${idx + 1}`
                     }
-                    key={image.image?.url ?? idx}
-                  >
-                    <ProductImage
-                      image={{
-                        __typename: 'Image',
-                        url: image.image.url,
-                      }}
-                      alt={
-                        image.alt ||
-                        `${productTitle} journal image ${image.meta.index}`
-                      }
-                      key={image.image.url ?? idx}
-                      id={image.image.url ?? idx}
-                      className="object-cover w-full h-full hover:brightness-90"
-                      width={width}
-                      height={height}
-                      sizes={
-                        isSinglePhoto
-                          ? '(min-width: 64em) 400px, 100vw'
-                          : image.meta.index <= 2
-                            ? '(max-width: 350px) 100px, (max-width: 650px) 200px, (max-width: 950px) 300px, (max-width: 1246px) 400px, 500px'
-                            : '(max-width: 660px) 100px, (max-width: 1260px) 200px, 300px'
-                      }
-                      data-fancybox="gallery"
-                    />
-                  </div>
-                );
-              }
-              return null;
+                    id={photo.url}
+                    className="object-cover w-full h-full hover:brightness-90"
+                    width={width}
+                    height={height}
+                    sizes={
+                      isSinglePhoto
+                        ? '(min-width: 64em) 400px, 100vw'
+                        : isLarge
+                          ? '(max-width: 350px) 100px, (max-width: 650px) 200px, (max-width: 950px) 300px, (max-width: 1246px) 400px, 500px'
+                          : '(max-width: 660px) 100px, (max-width: 1260px) 200px, 300px'
+                    }
+                    data-fancybox="gallery"
+                  />
+                </div>
+              );
             })}
           </div>
         </div>

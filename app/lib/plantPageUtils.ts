@@ -1,35 +1,3 @@
-// This function maps through all the plant images and uses regex to find a file match
-// If there is a match, enter metadata based on the regex match
-// If there isn't a match, use general defaults as fallback for metadata
-
-export function returnCarouselImages(images: AdminImageWithMetadata[]) {
-  return images.filter((image) => image.meta.category === 'carousel');
-}
-
-export function getLatestCarouselDate(
-  carouselImages: AdminImageWithMetadata[],
-): string | null {
-  if (carouselImages.length === 0) return null;
-
-  return carouselImages.reduce((latest, img) => {
-    return img.meta.date > latest ? img.meta.date : latest;
-  }, carouselImages[0].meta.date);
-}
-
-export function getLatestCarouselImages(
-  carouselImages: AdminImageWithMetadata[],
-  latestCarouselDate: string | null,
-) {
-  if (!latestCarouselDate) return [];
-  return carouselImages.filter(
-    (img) => getISODate(img.meta.date) === latestCarouselDate,
-  );
-}
-
-function getISODate(date: Date | string) {
-  return new Date(date).toISOString().split('T')[0];
-}
-
 export function parseJsonOr<T>(raw: string | null | undefined, fallback: T): T {
   if (raw === null || raw === undefined) return fallback;
   try {
@@ -41,13 +9,11 @@ export function parseJsonOr<T>(raw: string | null | undefined, fallback: T): T {
 }
 
 export type PlantMetafieldRawValues = {
-  images?: string | null;
   acquisition?: string | null;
   measurement?: string | null;
 };
 
 export type PreparedPlantData = {
-  parsedImageData: AdminImageWithMetadata[];
   parsedAcquisition: AcquisitionData | null;
   parsedMeasurement: MeasurementDataArray;
 };
@@ -56,27 +22,13 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-// The page reads `image.url`, `meta.index` and `meta.date` from every entry, and
-// an unparseable date makes `toISOString` throw.
-function isPlantImage(value: unknown): value is AdminImageWithMetadata {
-  if (!isObject(value) || !isObject(value.image) || !isObject(value.meta)) {
-    return false;
-  }
-  const {date} = value.meta;
-  return typeof date === 'string' && !Number.isNaN(Date.parse(date));
-}
-
 export function preparePlantData(
   raw: PlantMetafieldRawValues,
 ): PreparedPlantData {
-  const parsedImages = parseJsonOr<unknown>(raw.images, []);
   const parsedMeasurementValue = parseJsonOr<unknown>(raw.measurement, []);
   const parsedAcquisitionValue = parseJsonOr<unknown>(raw.acquisition, null);
 
   return {
-    parsedImageData: Array.isArray(parsedImages)
-      ? parsedImages.filter(isPlantImage)
-      : [],
     parsedAcquisition: isObject(parsedAcquisitionValue)
       ? (parsedAcquisitionValue as AcquisitionData)
       : null,
@@ -84,15 +36,6 @@ export function preparePlantData(
       ? (parsedMeasurementValue.filter(isObject) as MeasurementDataArray)
       : [],
   };
-}
-
-export function parseJournal(raw: string | null | undefined): JournalEntry[] {
-  const parsed = parseJsonOr<unknown>(raw, []);
-  if (!Array.isArray(parsed)) return [];
-  return parsed.filter(
-    (entry): entry is JournalEntry =>
-      isObject(entry) && typeof entry.date === 'string',
-  );
 }
 
 export function extractMetafieldValues(
