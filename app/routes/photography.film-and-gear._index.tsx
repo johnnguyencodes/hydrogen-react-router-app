@@ -1,21 +1,32 @@
 import {withPageTitle} from '~/lib/seo';
-import {Link, type LoaderFunctionArgs, type MetaFunction} from 'react-router';
-import type {Route} from './+types/photography._index';
-import {photographyJournalSeoData} from '~/lib/photographyJournalSeoData';
-import {formatTimeStampToMDY} from '~/lib/plantPageUtils';
+import {
+  useLoaderData,
+  type LoaderFunctionArgs,
+  type MetaFunction,
+} from 'react-router';
 import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {PhotographyArticleSection} from '~/components/PhotographyArticleSection';
 import HeroCarousel from '~/components/HeroCarousel';
 import {HeroSlide} from '~/components/HeroSlide';
-import {photographyLensSeoData} from '~/lib/photographyLensSeoData';
-import {photographyFilmStockSeoData} from '~/lib/photographyFilmStockSeoData';
-import {photographyFilmFormatSeoData} from '~/lib/photographyFilmFormatSeoData';
-import {photographyCameraBodySeoData} from '~/lib/photographyCameraBodySeoData';
+import {fetchAllGearOfType, gearToCard} from '~/lib/gear';
+import {storefrontClientContext} from '~/lib/storefront';
 import {photographyFilmAndGear as pageSeoData} from '~/lib/photographyLandingPageSeoData';
 
-export function loader() {
+export async function loader({context}: LoaderFunctionArgs) {
+  const storefront = context.get(storefrontClientContext);
+  const [camerabody, lens, filmstock, filmformat] = await Promise.all(
+    (['camerabody', 'lens', 'filmstock', 'filmformat'] as const).map((type) =>
+      fetchAllGearOfType(storefront, type),
+    ),
+  );
   return {
     seo: pageSeoData,
+    gear: {
+      lens: lens.map(gearToCard),
+      filmstock: filmstock.map(gearToCard),
+      filmformat: filmformat.map(gearToCard),
+      camerabody: camerabody.map(gearToCard),
+    },
   };
 }
 
@@ -56,31 +67,30 @@ const carouselItems = [
   </HeroSlide>,
 ];
 
-const lensArticleProps: PhotographyArticleSectionProps = {
-  pageSeoDataArray: photographyLensSeoData,
-  sectionTitle: 'Lens',
-  sectionDescription: 'Check out my cool lens checkout',
-};
-
-const filmStockArticleProps: PhotographyArticleSectionProps = {
-  pageSeoDataArray: photographyFilmStockSeoData,
-  sectionTitle: 'Film',
-  sectionDescription: 'Check out my film stocks',
-};
-
-const filmFormatArticleProps: PhotographyArticleSectionProps = {
-  pageSeoDataArray: photographyFilmFormatSeoData,
-  sectionTitle: 'Film Formats',
-  sectionDescription: 'Check out my film formats',
-};
-
-const cameraArticleProps: PhotographyArticleSectionProps = {
-  pageSeoDataArray: photographyCameraBodySeoData,
-  sectionTitle: 'Cameras',
-  sectionDescription: 'Check out my cool cameras',
-};
-
 export default function Photography() {
+  const {gear} = useLoaderData<typeof loader>();
+  const sections: PhotographyArticleSectionProps[] = [
+    {
+      pageSeoDataArray: gear.lens,
+      sectionTitle: 'Lens',
+      sectionDescription: 'Check out my cool lens checkout',
+    },
+    {
+      pageSeoDataArray: gear.filmstock,
+      sectionTitle: 'Film',
+      sectionDescription: 'Check out my film stocks',
+    },
+    {
+      pageSeoDataArray: gear.filmformat,
+      sectionTitle: 'Film Formats',
+      sectionDescription: 'Check out my film formats',
+    },
+    {
+      pageSeoDataArray: gear.camerabody,
+      sectionTitle: 'Cameras',
+      sectionDescription: 'Check out my cool cameras',
+    },
+  ];
   return (
     <div className="photography xxs:mx-5 2xl:mx-0">
       <HeroCarousel
@@ -88,18 +98,12 @@ export default function Photography() {
         autoPlay={true}
         autoPlayInterval={15000}
       />
-      <PhotographyArticleSection
-        photographyArticleSectionProps={lensArticleProps}
-      />
-      <PhotographyArticleSection
-        photographyArticleSectionProps={filmStockArticleProps}
-      />
-      <PhotographyArticleSection
-        photographyArticleSectionProps={filmFormatArticleProps}
-      />
-      <PhotographyArticleSection
-        photographyArticleSectionProps={cameraArticleProps}
-      />
+      {sections.map((props) => (
+        <PhotographyArticleSection
+          key={props.sectionTitle}
+          photographyArticleSectionProps={props}
+        />
+      ))}
     </div>
   );
 }

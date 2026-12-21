@@ -10,7 +10,7 @@ import {
 // Maps a page's metaobjectType (the URL segment's category) to the field on
 // each `photo` metaobject that should be matched against the URL's handle.
 // 'allphotos' has no entry, since that page shows every photo unfiltered.
-const REFERENCE_FIELD_BY_METAOBJECT_TYPE: Record<
+export const REFERENCE_FIELD_BY_METAOBJECT_TYPE: Record<
   string,
   keyof PhotographyImageWithMetadata['meta']
 > = {
