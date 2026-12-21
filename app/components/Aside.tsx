@@ -136,7 +136,7 @@ export function Aside({
           )}
           <button
             ref={closeRef}
-            className="close reset flex !size-11 -mr-3 items-center justify-center text-[var(--color-fg-text)] text-3xl hover:!opacity-100"
+            className="close reset ml-auto flex !size-11 -mr-3 items-center justify-center text-[var(--color-fg-text)] text-3xl hover:!opacity-100"
             onClick={close}
             aria-label="Close"
           >
