@@ -1,3 +1,4 @@
+import {useEffect, useState} from 'react';
 import {Gallery} from './react-grid-gallery';
 import {fancyboxOptions} from '~/lib/fancyboxOptions';
 import useFancybox from '~/lib/useFancybox';
@@ -8,6 +9,15 @@ export default function PhotographyPage({
   stretchLastRow,
 }: PhotographyPageProps) {
   const [fancyboxRef] = useFancybox(fancyboxOptions);
+  // Shorter rows on phones so two landscape photos can share a row.
+  const [rowHeight, setRowHeight] = useState(180);
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 639px)');
+    const update = () => setRowHeight(query.matches ? 120 : 180);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
 
   return (
     <div ref={fancyboxRef}>
@@ -15,7 +25,7 @@ export default function PhotographyPage({
         {HeroContent && <HeroContent />}
         <Gallery
           images={images}
-          rowHeight={180}
+          rowHeight={rowHeight}
           stretchLastRow={stretchLastRow}
         />
       </div>
