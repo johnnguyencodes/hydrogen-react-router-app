@@ -189,6 +189,12 @@ export function links() {
       href: 'https://shop.app',
     },
     {rel: 'icon', type: 'image/svg+xml', href: favicon},
+    {
+      rel: 'alternate',
+      type: 'application/rss+xml',
+      title: 'John Nguyen Codes',
+      href: '/rss.xml',
+    },
   ];
 }
 
