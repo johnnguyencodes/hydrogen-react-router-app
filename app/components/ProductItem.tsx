@@ -29,7 +29,7 @@ export function ProductItem({
             aspectRatio="1/1"
             data={image}
             loading={loading}
-            sizes="(min-width: 45em) 400px, 100vw"
+            sizes="(min-width: 1536px) 335px, (min-width: 1280px) calc((100vw - 100px) / 4), (min-width: 1024px) calc((100vw - 80px) / 3), (min-width: 640px) calc((100vw - 60px) / 2), calc((100vw - 52px) / 2)"
             className="group-hover:brightness-90"
           />
         </div>

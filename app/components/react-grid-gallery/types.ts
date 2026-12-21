@@ -98,6 +98,8 @@ export interface GalleryProps<T extends Image = Image> {
   defaultContainerWidth?: number;
   /** Render only the first N complete rows for the measured width. */
   maxRows?: number;
+  /** Load the first photo eagerly with high fetch priority (it may be the LCP image). */
+  priorityFirst?: boolean;
   onClick?: EventHandler<T>;
   tileViewportStyle?: StyleProp<T>;
   thumbnailStyle?: StyleProp<T>;

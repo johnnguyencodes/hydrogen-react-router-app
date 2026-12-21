@@ -6,10 +6,13 @@ export function MasonryGalleryImage({
   image,
   className,
   dataFancyboxName,
+  priority = false,
 }: {
   image: MasonryGalleryImage;
   className: string;
   dataFancyboxName: string;
+  /** The likely LCP image: eager and high fetch priority. */
+  priority?: boolean;
 }) {
   if (!image) return null;
 
@@ -64,7 +67,8 @@ export function MasonryGalleryImage({
           alt={image.alt || 'Photography Image'}
           className={className}
           sizes={sizesString}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
         />
       </a>
     </div>

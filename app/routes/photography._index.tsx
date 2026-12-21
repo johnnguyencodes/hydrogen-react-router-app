@@ -17,6 +17,7 @@ import {fetchAllPhotos} from '~/lib/photographyPageUtils';
 
 import HeroCarousel from '~/components/HeroCarousel';
 import {HeroSlide} from '~/components/HeroSlide';
+import {heroPreloadLink} from '~/lib/heroImage';
 import PhotographyPage from '~/components/PhotographyPage';
 import {Button} from '~/components/ui/button';
 import {ArrowRight} from 'lucide-react';
@@ -53,10 +54,18 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
   return getSeoMeta(rootSeo, withPageTitle(pageSeo));
 };
 
+const HERO_PHOTO =
+  'https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-10-04--001--full-frame--nikon-f2--nikkor-35mm-105mm-f35-f45-ais--kodak-gold--200--unknown--unknown.webp';
+
+export function links() {
+  return [heroPreloadLink(HERO_PHOTO)];
+}
+
 const carouselItems = [
   <HeroSlide
     key="1"
-    className="h-[600px] items-end-safe justify-end bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-10-04--001--full-frame--nikon-f2--nikkor-35mm-105mm-f35-f45-ais--kodak-gold--200--unknown--unknown.webp')] bg-center"
+    className="h-[600px] items-end-safe justify-end"
+    photo={HERO_PHOTO} priority
   >
     <div className="z-10 mb-20 px-5 md:px-20 text-end">
       <h1 className="text-4xl md:text-5xl font-bold mb-2">
@@ -70,7 +79,8 @@ const carouselItems = [
   </HeroSlide>,
   <HeroSlide
     key="2"
-    className="h-[600px] items-end-safe justify-start bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-10-25--008--full-frame--nikon-d850--sigma-105mm-f28-os-hsm-macro--45mp--iso-64--f8--1-400s.webp')] bg-[center_85%]"
+    className="h-[600px] items-end-safe justify-start"
+    photo="https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-10-25--008--full-frame--nikon-d850--sigma-105mm-f28-os-hsm-macro--45mp--iso-64--f8--1-400s.webp" photoClassName="object-[center_85%]"
   >
     <div className="z-10 mb-20 px-5 md:px-20">
       <h1 className="text-4xl md:text-5xl font-bold mb-2">
@@ -84,7 +94,8 @@ const carouselItems = [
   </HeroSlide>,
   <HeroSlide
     key="3"
-    className="h-[600px] items-end-safe justify-start bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-08-22--038--half-frame--pentax-17--pentax-25mm-f35-hd-hf--fujifilm--400--unknown--unknown.webp')] bg-[center_81%]"
+    className="h-[600px] items-end-safe justify-start"
+    photo="https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-08-22--038--half-frame--pentax-17--pentax-25mm-f35-hd-hf--fujifilm--400--unknown--unknown.webp" photoClassName="object-[center_81%]"
   >
     <div className="z-10 mb-20 px-5 md:px-20">
       <h1 className="text-4xl md:text-5xl font-bold mb-2">

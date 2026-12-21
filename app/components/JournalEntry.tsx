@@ -37,6 +37,7 @@ export function JournalEntry({
   entry,
   productTitle,
   backgroundColor,
+  priority = false,
 }: JournalEntryComponentProps) {
   const bgColor = `bg-[var(--color-bg-${backgroundColor})]`;
 
@@ -85,7 +86,10 @@ export function JournalEntry({
           </div>
         </div>
         <div className="journal-image-desktop-container">
-          <JustifiedPhotoGallery images={galleryImages} />
+          <JustifiedPhotoGallery
+            images={galleryImages}
+            priorityFirst={priority}
+          />
         </div>
       </div>
     </div>

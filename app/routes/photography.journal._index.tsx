@@ -10,6 +10,7 @@ import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {PhotographyArticleSection} from '~/components/PhotographyArticleSection';
 import HeroCarousel from '~/components/HeroCarousel';
 import {HeroSlide} from '~/components/HeroSlide';
+import {heroPreloadLink} from '~/lib/heroImage';
 import {photography as pageSeoData} from '~/lib/photographyLandingPageSeoData';
 
 export async function loader(args: LoaderFunctionArgs) {
@@ -46,10 +47,18 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
   );
 };
 
+const HERO_PHOTO =
+  'https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--001--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-1000--f8--1-250s.webp';
+
+export function links() {
+  return [heroPreloadLink(HERO_PHOTO)];
+}
+
 const carouselItems = [
   <HeroSlide
     key="1"
-    className="h-96 items-center justify-center bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--001--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-1000--f8--1-250s.webp')] bg-center"
+    className="h-96 items-center justify-center"
+    photo={HERO_PHOTO} priority
   >
     <div className="text-center">
       <h1 className="text-5xl font-bold mb-2">The Photography Shelf</h1>
@@ -58,7 +67,8 @@ const carouselItems = [
   </HeroSlide>,
   <HeroSlide
     key="2"
-    className="h-96 items-center justify-center bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--002--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-64--f56--1-3s.webp')] bg-center"
+    className="h-96 items-center justify-center"
+    photo="https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--002--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-64--f56--1-3s.webp"
   >
     <div className="text-center">
       <h2 className="text-5xl font-bold mb-2">Slide 2</h2>
@@ -67,7 +77,8 @@ const carouselItems = [
   </HeroSlide>,
   <HeroSlide
     key="3"
-    className="h-96 items-center justify-center bg-[url('https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--013--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-200--f56--1-3s.webp')] bg-center"
+    className="h-96 items-center justify-center"
+    photo="https://cdn.shopify.com/s/files/1/0934/9293/6987/files/photography--2025-11-13--013--full-frame--nikon-d850--nikkor-35mm-105mm-f35-f45-ais--45mp--iso-200--f56--1-3s.webp"
   >
     <div className="text-center">
       <h2 className="text-5xl font-bold mb-2">Slide 3</h2>

@@ -74,8 +74,11 @@ function share(ratio: number, ratios: number[]) {
  */
 function RowsGroupView({
   group,
+  priority = false,
 }: {
   group: {photos: PostPhoto[]; phoneRows: PostPhoto[][]};
+  /** The first photo of the post: eager and high fetch priority. */
+  priority?: boolean;
 }) {
   const groupRatios = group.photos.map(aspectRatio);
   return (
@@ -87,7 +90,7 @@ function RowsGroupView({
         } as React.CSSProperties
       }
     >
-      {group.phoneRows.map((phoneRow) => {
+      {group.phoneRows.map((phoneRow, rowIndex) => {
         const phoneRatios = phoneRow.map(aspectRatio);
         return (
           <div
@@ -99,7 +102,7 @@ function RowsGroupView({
               } as React.CSSProperties
             }
           >
-            {phoneRow.map((photo) => {
+            {phoneRow.map((photo, photoIndex) => {
               const ratio = aspectRatio(photo);
               return (
                 <div
@@ -124,7 +127,16 @@ function RowsGroupView({
                         share(ratio, groupRatios),
                         share(ratio, phoneRatios),
                       )}
-                      loading="lazy"
+                      loading={
+                        priority && rowIndex === 0 && photoIndex === 0
+                          ? 'eager'
+                          : 'lazy'
+                      }
+                      fetchPriority={
+                        priority && rowIndex === 0 && photoIndex === 0
+                          ? 'high'
+                          : undefined
+                      }
                     />
                   </a>
                 </div>
@@ -140,9 +152,12 @@ function RowsGroupView({
 function BlockView({
   block,
   photosByHandle,
+  priority,
 }: {
   block: PostBlock;
   photosByHandle: Map<string, PostPhoto>;
+  /** This is the first block with photos: its first photo is the likely LCP image. */
+  priority: boolean;
 }) {
   switch (block.type) {
     case 'text':
@@ -162,7 +177,7 @@ function BlockView({
       );
       return images.length ? (
         <div className="my-6">
-          <MasonryGallery images={images} />
+          <MasonryGallery images={images} priorityFirst={priority} />
         </div>
       ) : null;
     }
@@ -174,7 +189,7 @@ function BlockView({
       );
       return images.length ? (
         <div className="my-6">
-          <MasonryGallery images={images} />
+          <MasonryGallery images={images} priorityFirst={priority} />
         </div>
       ) : null;
     }
@@ -189,7 +204,7 @@ function BlockView({
       );
       return images.length ? (
         <div className="my-6">
-          <MasonryGallery images={images} />
+          <MasonryGallery images={images} priorityFirst={priority} />
         </div>
       ) : null;
     }
@@ -200,10 +215,11 @@ function BlockView({
       return groups.length ? (
         <div className="my-6">
           <div className={`${POST_CONTAINER_CLASS} flex flex-col gap-1`}>
-            {groups.map((group) => (
+            {groups.map((group, groupIndex) => (
               <RowsGroupView
                 key={group.photos.map((photo) => photo.handle).join('|')}
                 group={group}
+                priority={priority && groupIndex === 0}
               />
             ))}
           </div>
@@ -223,15 +239,21 @@ export function PostBlocks({
   photos: PostPhoto[];
 }) {
   const photosByHandle = new Map(photos.map((photo) => [photo.handle, photo]));
+  const blockList = Array.isArray(blocks) ? blocks : [];
+  // Only the first block with photos gets the eager, high priority photo.
+  const firstPhotoBlock = blockList.findIndex((block) =>
+    ['photo', 'two_up', 'masonry', 'rows'].includes(block?.type),
+  );
   return (
     <div className="px-6 lg:px-8">
-      {(Array.isArray(blocks) ? blocks : []).map((block, index) => (
+      {blockList.map((block, index) => (
         <BlockView
           // Blocks have no id; the list is static per render, so index is stable.
           // eslint-disable-next-line react/no-array-index-key
           key={index}
           block={block}
           photosByHandle={photosByHandle}
+          priority={index === firstPhotoBlock}
         />
       ))}
     </div>
