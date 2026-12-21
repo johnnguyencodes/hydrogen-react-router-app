@@ -1,3 +1,4 @@
+import {photoAlt} from '~/lib/photoAlt';
 import MasonryGallery from '~/components/MasonryGallery';
 import {Image} from '~/lib/hydrogen-classic/Image';
 import {getMasonryPresetClass} from '~/lib/masonryPresets';
@@ -121,7 +122,7 @@ function RowsGroupView({
                   >
                     <Image
                       data={photo.image}
-                      alt={photo.alt || 'Photography Image'}
+                      alt={photoAlt(photo.alt, photo.meta)}
                       className="block h-full w-full object-cover hover:brightness-90"
                       sizes={rowSizes(
                         share(ratio, groupRatios),

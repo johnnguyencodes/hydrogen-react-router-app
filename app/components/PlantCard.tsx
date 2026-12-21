@@ -25,9 +25,9 @@ export function PlantCard(props: PlantCardProps) {
             </Badge>
           )}
           <div className="pt-1">
-            <h4 className="text-xl font-medium text-[var(--color-fg-blue)]">
+            <h3 className="text-xl font-medium text-[var(--color-fg-blue)]">
               {props.title}
-            </h4>
+            </h3>
             <div>
               {props.updatedAt ? (
                 <p className="text-[var(--color-fg-text)] text-lg">

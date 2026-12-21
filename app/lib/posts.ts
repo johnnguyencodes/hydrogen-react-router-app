@@ -192,7 +192,7 @@ function toHero(node: PhotoNodeLike): PostHeroPhoto | null {
   if (!url) return null;
   return {
     handle: node.handle,
-    alt: node.alt?.value ?? file?.altText ?? '',
+    alt: node.alt?.value || file?.altText || '',
     image: {
       url,
       width: Number(file?.width ?? 0),
@@ -214,8 +214,8 @@ function toPostPhoto(node: FullPhotoNodeLike): PostPhoto | null {
   const filmStock = name(node.filmStock);
   return {
     ...hero,
-    // Same alt rule as the legacy photos: empty when the field is empty.
-    alt: node.alt?.value ?? '',
+    // Same alt rule as the legacy photos: the alt field, then the file's alt.
+    alt: hero.alt,
     meta: {
       date: node.date?.value ?? '',
       index: node.index?.value ?? '',

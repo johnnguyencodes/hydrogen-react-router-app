@@ -24,7 +24,6 @@ import {PlantPageSpecs} from '~/components/PlantPageSpecs';
 import {PlantPageJournalComponent} from '~/components/PlantPageJournalComponent';
 import {PlantPageTitle} from '~/components/PlantPageTitle';
 import useFancybox from '~/lib/useFancybox';
-import {Fancybox} from '@fancyapps/ui';
 import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {CacheDefault} from '~/lib/shop';
 import {classicResult, storefrontClientContext} from '~/lib/storefront';

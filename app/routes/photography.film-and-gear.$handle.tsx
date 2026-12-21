@@ -12,6 +12,7 @@ import {fetchAllPhotos} from '~/lib/photographyPageUtils';
 import {notFound} from '~/lib/notFound';
 import {withPageTitle} from '~/lib/seo';
 import {storefrontClientContext} from '~/lib/storefront';
+import {photoAlt} from '~/lib/photoAlt';
 
 // The photo shows at most 768px wide (max-w-3xl).
 const GEAR_PHOTO_WIDTHS = [400, 600, 800, 1200, 1600];
@@ -56,7 +57,12 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 };
 
 export default function Route() {
-  const {gear, images} = useLoaderData<typeof loader>();
+  const {gear, images: loadedImages} = useLoaderData<typeof loader>();
+  // A photo with no alt text of its own is described by the gear it shows.
+  const images = loadedImages.map((image) => ({
+    ...image,
+    alt: photoAlt(image.alt, image.meta, gear.displayName),
+  }));
 
   const Hero = () => (
     <div>

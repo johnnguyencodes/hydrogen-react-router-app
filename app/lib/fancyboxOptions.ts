@@ -630,6 +630,17 @@ export const fancyboxOptions: Partial<FancyboxOptions> = {
     },
   },
   placeFocusBack: false,
+  // Fancybox's own template is a native <dialog> (opened with showModal) whose
+  // inner container div carries the label "You can close this modal content
+  // with the ESC key". A label on a plain div isn't exposed as a name, so the
+  // dialog itself gets the explicit role, aria-modal and a real name. The slide
+  // <img> already carries the photo's alt, copied from the thumbnail.
+  mainTpl: `<dialog class="fancybox__dialog" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <div class="fancybox__container" tabindex="0">
+      <div class="fancybox__backdrop"></div>
+      <div class="fancybox__carousel"></div>
+    </div>
+  </dialog>`,
   Carousel: {
     on: {
       // Fires whenever slides are (re)rendered/positioned. Only used for

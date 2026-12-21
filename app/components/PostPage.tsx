@@ -4,6 +4,7 @@ import {fancyboxOptions} from '~/lib/fancyboxOptions';
 import {formatLongDate} from '~/lib/plantPageUtils';
 import type {Post} from '~/lib/posts';
 import useFancybox from '~/lib/useFancybox';
+import {photoAlt} from '~/lib/photoAlt';
 
 /**
  * A post's page body, shared by the photography journal and plants blog
@@ -12,7 +13,12 @@ import useFancybox from '~/lib/useFancybox';
  */
 export function PostPage({post}: {post: Post}) {
   const [fancyboxRef] = useFancybox(fancyboxOptions);
-  const hero = post.photos.find((p) => p.handle === post.heroPhoto?.handle);
+  // A photo with no alt text of its own is described by the post's title.
+  const photos = post.photos.map((p) => ({
+    ...p,
+    alt: photoAlt(p.alt, p.meta, post.title),
+  }));
+  const hero = photos.find((p) => p.handle === post.heroPhoto?.handle);
 
   return (
     <article ref={fancyboxRef} className="mt-4 text-[var(--color-fg-text)]">
@@ -36,7 +42,7 @@ export function PostPage({post}: {post: Post}) {
           <MasonryGallery images={[{...hero, className: 'col-span-12'}]} />
         </div>
       ) : null}
-      <PostBlocks blocks={post.blocks} photos={post.photos} />
+      <PostBlocks blocks={post.blocks} photos={photos} />
       {post.tags.length > 0 ? (
         <div className="px-6 lg:px-8">
           <ul
