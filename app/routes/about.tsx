@@ -1,7 +1,6 @@
 import {pageMeta} from '~/lib/seo';
 import {AnimatePresence, motion} from 'motion/react';
 import {useState, useEffect} from 'react';
-import {Button, ButtonGroup} from 'flowbite-react';
 import MasonryGallery from '~/components/MasonryGallery';
 import '@fancyapps/ui/dist/fancybox/fancybox.css';
 import type {Route} from './+types/about';
@@ -49,7 +48,6 @@ export default function About() {
         I am the Web Operations & eCommerce platform manager at a Biotech
         Research Company
       </p>
-      <Button> Hello </Button>
       <p>
         Donec cursus ipsum quis felis imperdiet pretium. Maecenas ut mauris
         pellentesque, blandit nunc ut, facilisis enim. Fusce cursus rhoncus
