@@ -21,7 +21,9 @@ export function PhotographyArticleSection({
       <div className="w-full columns-1 md:columns-2 lg:columns-3 gap-3 space-y-3">
         {photographyArticleSectionProps.pageSeoDataArray.map(
           (post: PageSeoData) => {
-            const formattedDate = formatLongDate(post.publishedAt);
+            const formattedDate = post.publishedAt
+              ? formatLongDate(post.publishedAt)
+              : '';
             const tags =
               location.pathname === '/photography/journal' && post.tags
                 ? post.tags
@@ -49,14 +51,16 @@ export function PhotographyArticleSection({
                         : null}
                     </p>
                   </div>
-                  <div className="w-full">
-                    <Image
-                      data={post.media[0]}
-                      aspectRatio={`${post.media[0].width.toString()}/${post.media[0].height.toString()}`}
-                      sizes="(min-width: 45em) 20vw, 50vw"
-                      className="block w-full h-auto object-contain"
-                    />
-                  </div>
+                  {post.media[0] && (
+                    <div className="w-full">
+                      <Image
+                        data={post.media[0]}
+                        aspectRatio={`${post.media[0].width.toString()}/${post.media[0].height.toString()}`}
+                        sizes="(min-width: 45em) 20vw, 50vw"
+                        className="block w-full h-auto object-contain"
+                      />
+                    </div>
+                  )}
                   <div className="px-4 pt-2 pb-3 flex flex-col flex-1">
                     <p className="text-[var(--color-fg-text)]">
                       {post.description}

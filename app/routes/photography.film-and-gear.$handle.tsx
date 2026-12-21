@@ -1,0 +1,88 @@
+import {
+  useLoaderData,
+  type LoaderFunctionArgs,
+  type MetaFunction,
+} from 'react-router';
+import PhotographyPage from '~/components/PhotographyPage';
+import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
+import {fetchGearByHandle, photosForGear} from '~/lib/gear';
+import {fetchAllPhotos} from '~/lib/photographyPageUtils';
+import {withPageTitle} from '~/lib/seo';
+import {storefrontClientContext} from '~/lib/storefront';
+
+export async function loader({params, context}: LoaderFunctionArgs) {
+  const handle = params.handle ?? '';
+  const storefront = context.get(storefrontClientContext);
+
+  const [gear, allPhotos] = await Promise.all([
+    fetchGearByHandle(storefront, handle),
+    fetchAllPhotos(storefront),
+  ]);
+
+  if (!gear) {
+    throw new Response(`${handle} not found`, {status: 404});
+  }
+
+  const images = photosForGear(allPhotos, gear.type, gear.handle);
+
+  return {
+    gear,
+    images,
+    seo: {
+      title: gear.displayName,
+      metaTitle: gear.displayName,
+      description: gear.summary,
+      media: gear.mainPhoto
+        ? [{...gear.mainPhoto, altText: gear.displayName}]
+        : [],
+    },
+  };
+}
+
+export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
+  const rootSeo = (matches as any)[1].data?.seo;
+  return getSeoMeta(rootSeo, withPageTitle(data?.seo));
+};
+
+export default function Route() {
+  const {gear, images} = useLoaderData<typeof loader>();
+
+  const Hero = () => (
+    <div>
+      <h1 className="text-3xl mt-4 font-medium leading-tight max-w-[30ch] text-balance text-[var(--color-fg-blue)]">
+        {gear.displayName}
+      </h1>
+      {gear.mainPhoto && (
+        <img
+          src={gear.mainPhoto.url}
+          width={gear.mainPhoto.width || undefined}
+          height={gear.mainPhoto.height || undefined}
+          alt={gear.displayName}
+          className="my-4 block h-auto w-full max-w-3xl rounded-md"
+        />
+      )}
+      {gear.summary && (
+        <p className="my-3 max-w-[65ch] text-[var(--color-fg-text)]">
+          {gear.summary}
+        </p>
+      )}
+      {gear.bodyHtml && (
+        <div
+          className="my-3 max-w-[65ch] space-y-3 text-[var(--color-fg-text)] [&_a]:underline"
+          dangerouslySetInnerHTML={{__html: gear.bodyHtml}}
+        />
+      )}
+      {images.length === 0 && (
+        <p className="my-4 max-w-[65ch] rounded-md bg-[var(--color-bg-2)] px-4 py-3 text-[var(--color-fg-text)]">
+          No photos of this yet. Check back soon.
+        </p>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="xxs:mx-5 2xl:mx-0">
+      <PhotographyPage images={images} HeroContent={Hero} />
+    </div>
+  );
+}
