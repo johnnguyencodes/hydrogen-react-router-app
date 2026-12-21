@@ -21,7 +21,7 @@ describe('light theme tokens meet WCAG AA', () => {
     ['fg-text', [...surfaces, 'bg-3', 'bg-5', 'bg-green']],
     ['fg-text-hover', [...surfaces, 'bg-3', 'bg-5']],
     ['fg-text-muted', surfaces],
-    ['fg-blue', [...surfaces, 'bg-3']],
+    ['fg-blue', [...surfaces, 'bg-3', 'bg-4']],
     ['fg-yellow', ['bg-dim', 'bg-0']],
     ['fg-green', ['bg-dim', 'bg-0']],
     ['fg-statusline-2', ['bg-5']],
@@ -55,7 +55,7 @@ describe('light theme tokens meet WCAG AA', () => {
   });
 
   it('the focus ring (fg-blue) is at least 3:1 on every surface', () => {
-    for (const bg of [...surfaces, 'bg-3', 'bg-5']) {
+    for (const bg of [...surfaces, 'bg-3', 'bg-4', 'bg-5']) {
       expect(contrastRatio(token('fg-blue'), token(bg))).toBeGreaterThanOrEqual(
         AA_UI,
       );
