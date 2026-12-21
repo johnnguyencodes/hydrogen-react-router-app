@@ -68,66 +68,66 @@ export const Gallery = <T extends ImageInterface>({
       <div
         id={id}
         ref={containerRef}
-        // The server and hydration render guess the width, which shows the
-        // wrong number of photos. Hold it back (keeping roughly its space,
-        // clipped to maxRows rows) until the real width is measured.
+        // The server and hydration render only guess the width, which would
+        // show the wrong number of photos. Render no photos until the real
+        // width is measured; keep roughly maxRows rows of space meanwhile.
         style={
           !isMeasured
-            ? {
-                visibility: 'hidden',
-                height: maxRows! * (rowHeight + margin * 2),
-                overflow: 'hidden',
-              }
+            ? {height: maxRows! * (rowHeight + margin * 2)}
             : undefined
         }
       >
-        <div style={{margin: -margin}}>
-          {rowLayout.map((row) => {
-            const ratios = row.map((item) => item.width / item.height);
-            const ratioSum = ratios.reduce((sum, r) => sum + r, 0);
-            const usedWidth = row.reduce(
-              (sum, item) => sum + item.scaledWidth + margin * 2,
-              0,
-            );
-            // A row that cannot fill the width (not enough photos) keeps the
-            // normal row height instead of stretching.
-            const isFull = usedWidth >= containerWidth;
-            const justifiedHeight =
-              (rowWidth - margin * 2 * row.length) / ratioSum;
+        {isMeasured && (
+          <div style={{margin: -margin}}>
+            {rowLayout.map((row) => {
+              const ratios = row.map((item) => item.width / item.height);
+              const ratioSum = ratios.reduce((sum, r) => sum + r, 0);
+              const usedWidth = row.reduce(
+                (sum, item) => sum + item.scaledWidth + margin * 2,
+                0,
+              );
+              // A row that cannot fill the width (not enough photos) keeps the
+              // normal row height instead of stretching.
+              const isFull = usedWidth >= containerWidth;
+              const justifiedHeight =
+                (rowWidth - margin * 2 * row.length) / ratioSum;
 
-            return (
-              <div key={row[0].image.url} style={{display: 'flex'}}>
-                {row.map((thumbnail, index) => (
-                  <div
-                    key={thumbnail.image.url}
-                    style={{
-                      margin,
-                      position: 'relative',
-                      overflow: 'hidden',
-                      minWidth: 0,
-                      flex: isFull ? `${ratios[index]} 1 0px` : '0 0 auto',
-                      height: isFull ? justifiedHeight : rowHeight,
-                      width: isFull ? undefined : rowHeight * ratios[index],
-                    }}
-                  >
-                    <PhotographyGridImage
-                      image={thumbnail}
-                      alt=""
-                      className="hover:brightness-90 block w-full h-full object-cover"
-                      data-fancybox="gallery"
-                      width={Math.round(
-                        isFull
-                          ? justifiedHeight * ratios[index]
-                          : rowHeight * ratios[index],
-                      )}
-                      height={Math.round(isFull ? justifiedHeight : rowHeight)}
-                    />
-                  </div>
-                ))}
-              </div>
-            );
-          })}
-        </div>
+              return (
+                <div key={row[0].image.url} style={{display: 'flex'}}>
+                  {row.map((thumbnail, index) => (
+                    <div
+                      key={thumbnail.image.url}
+                      style={{
+                        margin,
+                        position: 'relative',
+                        overflow: 'hidden',
+                        minWidth: 0,
+                        flex: isFull ? `${ratios[index]} 1 0px` : '0 0 auto',
+                        height: isFull ? justifiedHeight : rowHeight,
+                        width: isFull ? undefined : rowHeight * ratios[index],
+                      }}
+                    >
+                      <PhotographyGridImage
+                        image={thumbnail}
+                        alt=""
+                        className="hover:brightness-90 block w-full h-full object-cover"
+                        data-fancybox="gallery"
+                        width={Math.round(
+                          isFull
+                            ? justifiedHeight * ratios[index]
+                            : rowHeight * ratios[index],
+                        )}
+                        height={Math.round(
+                          isFull ? justifiedHeight : rowHeight,
+                        )}
+                      />
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     );
   }
