@@ -13,6 +13,12 @@ export function JournalEntry({
 
   const formattedEntryDate = returnFormattedDate(entry.date);
   const isSinglePhoto = entry.photos.length === 1;
+  // Photos with no journal text get an entry titled with its date; show the
+  // date once and leave no gap for the empty body.
+  const title = entry.title.trim();
+  const hasTitle =
+    title !== '' && title !== entry.date && title !== formattedEntryDate;
+  const hasBody = entry.bodyHtml.trim() !== '';
 
   // use these npm packages
   // lightbox: https://yet-another-react-lightbox.com/plugins/thumbnails
@@ -31,16 +37,22 @@ export function JournalEntry({
         <div className="flex-1">
           <div className="mb-3 flex justify-between items-center">
             <div className="flex flex-col">
-              <span className="text-xl font-medium text-[var(--color-fg-blue)]">
-                {entry.title}
-              </span>
-              <span className="text-lg font-medium text-[var(--color-fg-blue)] mb-2">
+              {hasTitle ? (
+                <span className="text-xl font-medium text-[var(--color-fg-blue)]">
+                  {title}
+                </span>
+              ) : null}
+              <span
+                className={`font-medium text-[var(--color-fg-blue)] ${hasTitle ? 'text-lg' : 'text-xl'} ${hasBody ? 'mb-2' : ''}`}
+              >
                 {formattedEntryDate}
               </span>
-              <div
-                className="prose prose-p:text-[var(--color-fg-text)] prose-p:text-sm text-base prose-strong:text-[var(--color-fg-blue)] max-w-[440px] mx-auto lg:mx-0"
-                dangerouslySetInnerHTML={{__html: entry.bodyHtml}}
-              ></div>
+              {hasBody ? (
+                <div
+                  className="prose prose-p:text-[var(--color-fg-text)] prose-p:text-sm text-base prose-strong:text-[var(--color-fg-blue)] max-w-[440px] mx-auto lg:mx-0"
+                  dangerouslySetInnerHTML={{__html: entry.bodyHtml}}
+                ></div>
+              ) : null}
             </div>
           </div>
         </div>
