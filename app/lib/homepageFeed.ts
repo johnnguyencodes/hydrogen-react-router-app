@@ -321,9 +321,6 @@ export type JournalEntryFeedNode = {
     references?: {
       nodes?: Array<{
         alt?: FieldValue;
-        imageUrl?: FieldValue;
-        imageWidth?: FieldValue;
-        imageHeight?: FieldValue;
         image?: {reference?: {image?: ImageLike | null} | null} | null;
       } | null> | null;
     } | null;
@@ -348,12 +345,12 @@ export function journalEntryToFeedItem(
   const photo = node.photos?.references?.nodes?.find(Boolean);
   if (photo) {
     const file = photo.image?.reference?.image;
-    const url = file?.url ?? photo.imageUrl?.value ?? '';
+    const url = file?.url ?? '';
     if (url) {
       image = {
         url,
-        width: Number(file?.width ?? photo.imageWidth?.value ?? 0),
-        height: Number(file?.height ?? photo.imageHeight?.value ?? 0),
+        width: Number(file?.width ?? 0),
+        height: Number(file?.height ?? 0),
         altText:
           photo.alt?.value || file?.altText || `${plantTitle} journal image`,
       };

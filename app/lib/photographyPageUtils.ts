@@ -42,9 +42,7 @@ export function sortNodesBySortKeyDesc<
   });
 }
 
-function mediaImageOf(node: {
-  image?: {reference?: unknown} | null;
-}):
+function mediaImageOf(node: {image?: {reference?: unknown} | null}):
   | {
       url?: string | null;
       width?: number | null;
@@ -68,9 +66,6 @@ function mediaImageOf(node: {
 
 export function resolvePhotoImage(node: {
   image?: {reference?: unknown} | null;
-  imageUrl?: {value?: string | null} | null;
-  imageWidth?: {value?: string | null} | null;
-  imageHeight?: {value?: string | null} | null;
 }): {url: string; width: number; height: number} {
   const mediaImage = mediaImageOf(node);
   if (mediaImage?.url) {
@@ -80,11 +75,7 @@ export function resolvePhotoImage(node: {
       height: mediaImage.height ?? 0,
     };
   }
-  return {
-    url: node.imageUrl?.value ?? '',
-    width: Number(node.imageWidth?.value ?? 0),
-    height: Number(node.imageHeight?.value ?? 0),
-  };
+  return {url: '', width: 0, height: 0};
 }
 
 export async function fetchAllPhotos(
@@ -111,7 +102,6 @@ export async function fetchAllPhotos(
     alt: node.alt?.value || mediaImageOf(node)?.altText || '',
     image: resolvePhotoImage(node),
     meta: {
-      fileType: node.fileType?.value ?? '',
       date: node.date?.value ?? '',
       index: node.index?.value ?? '',
       filmFormat: asMetaobject(node.filmFormat?.reference)?.handle ?? '',
@@ -141,9 +131,6 @@ export const ALL_PHOTOS_QUERY = gql(`
     metaobjects(type: "photo", first: $first, after: $after) {
       nodes {
         alt: field(key: "alt") { value }
-        imageUrl: field(key: "image_url") { value }
-        imageWidth: field(key: "image_width") { value }
-        imageHeight: field(key: "image_height") { value }
         kind: field(key: "kind") { value }
         sortKey: field(key: "sort_key") { value }
         image: field(key: "image") {
@@ -160,7 +147,6 @@ export const ALL_PHOTOS_QUERY = gql(`
         }
         date: field(key: "date") { value }
         index: field(key: "index") { value }
-        fileType: field(key: "file_type") { value }
         iso: field(key: "iso") { value }
         aperture: field(key: "aperture") { value }
         shutterspeed: field(key: "shutterspeed") { value }

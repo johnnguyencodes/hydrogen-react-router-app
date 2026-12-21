@@ -5,9 +5,6 @@ export type PlantPhotoNode =
       __typename?: string;
       alt?: FieldValue;
       date?: FieldValue;
-      imageUrl?: FieldValue;
-      imageWidth?: FieldValue;
-      imageHeight?: FieldValue;
       image?: {
         reference?: {
           __typename?: string;
@@ -53,28 +50,17 @@ export type PlantJournalEntry = {
   photos: PlantPhoto[];
 };
 
-function parseDimension(field: FieldValue): number | null {
-  const value = field?.value;
-  if (value == null || value === '') return null;
-  const parsed = Number(value);
-  return Number.isNaN(parsed) ? null : parsed;
-}
-
 export function toPlantPhoto(node: PlantPhotoNode): PlantPhoto | null {
   const mediaImage = node?.image?.reference?.image;
   const mediaUrl = mediaImage?.url;
-  const url = mediaUrl ?? node?.imageUrl?.value;
+  const url = mediaUrl;
   if (!url) return null;
 
   const rawDate = node?.date?.value ?? '';
   const date = rawDate.length > 10 ? rawDate.slice(0, 10) : rawDate;
 
-  const width = mediaUrl
-    ? (mediaImage?.width ?? null)
-    : parseDimension(node?.imageWidth);
-  const height = mediaUrl
-    ? (mediaImage?.height ?? null)
-    : parseDimension(node?.imageHeight);
+  const width = mediaImage?.width ?? null;
+  const height = mediaImage?.height ?? null;
 
   const alt = node?.alt?.value || mediaImage?.altText || '';
 

@@ -104,12 +104,3 @@ export interface GalleryProps<T extends Image = Image> {
   tagStyle?: StyleProp<T>;
   thumbnailImageComponent?: ComponentType<ThumbnailImageProps>;
 }
-
-export interface CheckButtonProps {
-  isSelected: boolean;
-  isVisible: boolean;
-  onClick: (event: MouseEvent<HTMLElement>) => void;
-  color?: string;
-  selectedColor?: string;
-  hoverColor?: string;
-}

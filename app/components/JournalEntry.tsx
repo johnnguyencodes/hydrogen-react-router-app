@@ -20,7 +20,6 @@ function toGalleryImage(
       height: hasSize ? (photo.height as number) : FALLBACK_HEIGHT,
     },
     meta: {
-      fileType: '',
       date: photo.date,
       index: '',
       filmFormat: '',

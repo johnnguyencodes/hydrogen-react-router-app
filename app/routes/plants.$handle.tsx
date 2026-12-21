@@ -201,13 +201,6 @@ function loadDeferredData({context, params}: LoaderFunctionArgs) {
     });
 
   return {journalPromise};
-  // to make this actual deferred data, wrap the return in `defer({journalPromise})` and then
-  // use <Suspense> and <Await> to stream in data after critical data is retrieved
-  // <Suspense fallback={<JournalSkeleton />}>
-  // <Await resolve={journalPromise}>
-  //   {(journalPromise) => <JournalComponent data={journalPromise} />}
-  // </Await>
-  // </Suspense>
 }
 
 export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
@@ -360,9 +353,6 @@ const PRODUCT_QUERY = gql(`
   fragment PlantPhotoFields on Metaobject {
     alt: field(key: "alt") { value }
     date: field(key: "date") { value }
-    imageUrl: field(key: "image_url") { value }
-    imageWidth: field(key: "image_width") { value }
-    imageHeight: field(key: "image_height") { value }
     image: field(key: "image") {
       reference {
         ... on MediaImage {
@@ -421,9 +411,6 @@ const JOURNAL_QUERY = gql(`
   fragment PlantPhotoFields on Metaobject {
     alt: field(key: "alt") { value }
     date: field(key: "date") { value }
-    imageUrl: field(key: "image_url") { value }
-    imageWidth: field(key: "image_width") { value }
-    imageHeight: field(key: "image_height") { value }
     image: field(key: "image") {
       reference {
         ... on MediaImage {
