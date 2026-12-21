@@ -30,6 +30,7 @@ import {CartProvider} from '~/lib/cart';
 import {cartHandlers} from '~/lib/cart-handlers';
 import {getCommerceRedirect} from '~/lib/commerce-redirects';
 import {useNonce} from '~/lib/csp';
+import {getLegacyRedirect} from '~/lib/legacyRedirects';
 import {
   createRequestCustomerAccount,
   customerAccountContext,
@@ -75,6 +76,11 @@ export const middleware: Route.MiddlewareFunction[] = [
 
     const commerceRedirect = getCommerceRedirect(request);
     if (commerceRedirect) return commerceRedirect;
+
+    // Before routing: the old photography/<date> route files still match first,
+    // so the `$` catch-all would never see these URLs.
+    const legacyRedirect = getLegacyRedirect(request);
+    if (legacyRedirect) return legacyRedirect;
 
     const hiddenSectionRedirect = getHiddenSectionRedirect(request);
     if (hiddenSectionRedirect) return hiddenSectionRedirect;

@@ -101,7 +101,8 @@ declare global {
   type PhotographyPageProps = {
     images: PhotographyImageWithMetadata[];
     HeroContent?: ReactNode;
-    stretchLastRow?: boolean;
+    /** Render only the first N complete rows the layout computes. */
+    maxRows?: number;
   };
 
   export type PhotographyImage = {

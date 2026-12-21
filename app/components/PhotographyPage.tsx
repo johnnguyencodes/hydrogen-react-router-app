@@ -5,7 +5,7 @@ import useFancybox from '~/lib/useFancybox';
 export default function PhotographyPage({
   images,
   HeroContent,
-  stretchLastRow,
+  maxRows,
 }: PhotographyPageProps) {
   const [fancyboxRef] = useFancybox(fancyboxOptions);
 
@@ -13,10 +13,7 @@ export default function PhotographyPage({
     <div ref={fancyboxRef}>
       <div className="photography mx-auto">
         {HeroContent && <HeroContent />}
-        <JustifiedPhotoGallery
-          images={images}
-          stretchLastRow={stretchLastRow}
-        />
+        <JustifiedPhotoGallery images={images} maxRows={maxRows} />
       </div>
     </div>
   );

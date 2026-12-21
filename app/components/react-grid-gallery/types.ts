@@ -96,7 +96,8 @@ export interface GalleryProps<T extends Image = Image> {
   maxItems?: number;
   margin?: number;
   defaultContainerWidth?: number;
-  stretchLastRow?: boolean;
+  /** Render only the first N complete rows for the measured width. */
+  maxRows?: number;
   onClick?: EventHandler<T>;
   tileViewportStyle?: StyleProp<T>;
   thumbnailStyle?: StyleProp<T>;

@@ -1,15 +1,14 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Link, useFetcher} from 'react-router';
 import {Image} from '~/lib/hydrogen-classic/Image';
 import {buttonVariants} from '~/components/ui/button';
 import {cn} from '~/lib/utils';
 import {formatLongDate} from '~/lib/plantPageUtils';
+import {CardColumns} from '~/components/CardColumns';
 import {useLoadMoreOnScroll} from '~/lib/useLoadMoreOnScroll';
 import {
-  FEED_COLUMN_WIDTH,
   FEED_LABELS,
   appendFeedPage,
-  placeInColumns,
   type FeedItem,
   type FeedPage,
 } from '~/lib/homepageFeed';
@@ -75,17 +74,6 @@ export function HomepageFeed({initial}: {initial: FeedPage}) {
     setNextCursor(page.nextCursor);
   }, [fetcher.data]);
 
-  // Shortest-column placement from estimated heights: deterministic, so the
-  // server and client agree, and appended pages never move earlier cards.
-  const {twoColumns, threeColumns, position} = useMemo(
-    () => ({
-      twoColumns: placeInColumns(items, 2, FEED_COLUMN_WIDTH[2]),
-      threeColumns: placeInColumns(items, 3, FEED_COLUMN_WIDTH[3]),
-      position: new Map(items.map((item, index) => [item.key, index])),
-    }),
-    [items],
-  );
-
   const loading = fetcher.state !== 'idle';
   const loadMoreRef = useLoadMoreOnScroll(!loading, nextCursor);
   const nextHref = nextCursor
@@ -94,36 +82,12 @@ export function HomepageFeed({initial}: {initial: FeedPage}) {
 
   return (
     <div className="article-posts w-full min-w-0">
-      {/* Below md: one column in reading order (the stacks are display:
-          contents, cards sorted by `order`). md: the two stacks. */}
-      <div className="flex flex-col md:flex-row md:items-start gap-x-3 lg:hidden">
-        {twoColumns.map((stack, column) => (
-          <div
-            // eslint-disable-next-line react/no-array-index-key
-            key={column}
-            className="contents md:flex md:flex-col md:flex-1 md:min-w-0"
-          >
-            {stack.map((item) => (
-              <HomepageFeedCard
-                key={item.key}
-                item={item}
-                order={position.get(item.key)}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
-      {/* lg and up: the three stacks. */}
-      <div className="hidden lg:flex lg:items-start gap-x-3">
-        {threeColumns.map((stack, column) => (
-          // eslint-disable-next-line react/no-array-index-key
-          <div key={column} className="flex flex-col flex-1 min-w-0">
-            {stack.map((item) => (
-              <HomepageFeedCard key={item.key} item={item} />
-            ))}
-          </div>
-        ))}
-      </div>
+      <CardColumns
+        items={items}
+        renderCard={(item, order) => (
+          <HomepageFeedCard key={item.key} item={item} order={order} />
+        )}
+      />
       {nextHref && nextCursor ? (
         <div ref={loadMoreRef} className="flex justify-center mt-5 mb-4">
           <Link

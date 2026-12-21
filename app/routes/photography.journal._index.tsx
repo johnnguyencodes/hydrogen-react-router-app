@@ -1,7 +1,11 @@
 import {withPageTitle} from '~/lib/seo';
-import {Link, type LoaderFunctionArgs, type MetaFunction} from 'react-router';
-import type {Route} from './+types/photography._index';
-import {photographyJournalSeoData} from '~/lib/photographyJournalSeoData';
+import {
+  useLoaderData,
+  type LoaderFunctionArgs,
+  type MetaFunction,
+} from 'react-router';
+import {listPosts, postToCard} from '~/lib/posts';
+import {storefrontClientContext} from '~/lib/storefront';
 import {getSeoMeta} from '~/lib/hydrogen-classic/getSeoMeta';
 import {PhotographyArticleSection} from '~/components/PhotographyArticleSection';
 import HeroCarousel from '~/components/HeroCarousel';
@@ -15,7 +19,12 @@ export async function loader(args: LoaderFunctionArgs) {
 }
 
 async function loadCriticalData({context}: LoaderFunctionArgs) {
+  const posts = await listPosts(
+    context.get(storefrontClientContext),
+    'photography',
+  );
   return {
+    posts: posts.map((post) => postToCard(post, '/photography/journal')),
     seo: pageSeoData,
   };
 }
@@ -35,12 +44,6 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
       },
     ),
   );
-};
-
-const journalProps: PhotographyArticleSectionProps = {
-  pageSeoDataArray: photographyJournalSeoData,
-  sectionTitle: 'My journal',
-  sectionDescription: 'Notes and photos from each roll and shoot.',
 };
 
 const carouselItems = [
@@ -74,6 +77,12 @@ const carouselItems = [
 ];
 
 export default function Photography() {
+  const {posts} = useLoaderData<typeof loader>();
+  const journalProps: PhotographyArticleSectionProps = {
+    pageSeoDataArray: posts,
+    sectionTitle: 'My journal',
+    sectionDescription: 'Notes and photos from each roll and shoot.',
+  };
   return (
     <div className="photography xxs:mx-5 2xl:mx-0">
       <HeroCarousel
@@ -83,6 +92,7 @@ export default function Photography() {
       />
       <PhotographyArticleSection
         photographyArticleSectionProps={journalProps}
+        showTags
       />
     </div>
   );

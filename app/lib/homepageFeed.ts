@@ -390,6 +390,9 @@ export function compact<T>(items: Array<T | null | undefined>): T[] {
 // Column placement
 // ---------------------------------------------------------------------------
 
+/** What the height estimate reads; any card list can use the placement. */
+export type CardSize = Pick<FeedItem, 'title' | 'excerpt' | 'image'>;
+
 /** Column widths (px) the estimate assumes for the 2- and 3-column layouts. */
 export const FEED_COLUMN_WIDTH = {2: 380, 3: 400} as const;
 
@@ -400,7 +403,7 @@ export const FEED_COLUMN_WIDTH = {2: 380, 3: 400} as const;
  * to pick the shortest column; it is the same on server and client, so the
  * placement never changes after hydration.
  */
-export function estimateCardHeight(item: FeedItem, width: number): number {
+export function estimateCardHeight(item: CardSize, width: number): number {
   const textWidth = Math.max(width - 32, 80);
   const lines = (text: string, charWidth: number) =>
     Math.max(1, Math.ceil((text.length * charWidth) / textWidth));
@@ -422,7 +425,7 @@ export function estimateCardHeight(item: FeedItem, width: number): number {
  * A card's column depends only on the cards before it, so appending a page
  * never moves cards already shown.
  */
-export function placeInColumns<T extends FeedItem>(
+export function placeInColumns<T extends CardSize>(
   items: T[],
   columns: number,
   width: number,
