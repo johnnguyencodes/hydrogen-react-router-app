@@ -40,7 +40,7 @@ The dev server is Vite with Shopify's MiniOxygen plugin, so the app runs in the 
 
 ### Environment variables
 
-MiniOxygen reads `.env` in the repo root. It is gitignored. Get the real values with the Shopify CLI (`npx shopify hydrogen link` once, then `npx shopify hydrogen env pull`) instead of typing them in. The variable names, from `app/lib/env.ts`:
+MiniOxygen reads `.env` in the repo root. It is gitignored. `.env.example` lists every variable with a comment and no values; copy it to `.env` (`cp .env.example .env`) as a starting point. Get the real values with the Shopify CLI (`npx shopify hydrogen link` once, then `npx shopify hydrogen env pull`) instead of typing them in. The variable names, from `app/lib/env.ts`:
 
 | Variable | Used for |
 | --- | --- |
