@@ -1,5 +1,5 @@
 import MasonryGallery from '~/components/MasonryGallery';
-import {PostBlocks} from '~/components/PostBlocks';
+import {PostBlocks, POST_CONTAINER_CLASS} from '~/components/PostBlocks';
 import {fancyboxOptions} from '~/lib/fancyboxOptions';
 import {formatLongDate} from '~/lib/plantPageUtils';
 import type {Post} from '~/lib/posts';
@@ -16,18 +16,20 @@ export function PostPage({post}: {post: Post}) {
 
   return (
     <article ref={fancyboxRef} className="mt-4 text-[var(--color-fg-text)]">
-      <header className="mx-auto max-w-[704px] px-6 lg:px-8">
-        <h1 className="text-3xl font-medium leading-tight text-balance text-[var(--color-fg-blue)]">
-          {post.title}
-        </h1>
-        {post.date ? (
-          <time
-            dateTime={post.date}
-            className="mt-2 block text-sm text-[var(--color-fg-text)]"
-          >
-            {formatLongDate(post.date)}
-          </time>
-        ) : null}
+      <header className="px-6 lg:px-8">
+        <div className={POST_CONTAINER_CLASS}>
+          <h1 className="text-3xl font-medium leading-tight text-balance text-[var(--color-fg-blue)]">
+            {post.title}
+          </h1>
+          {post.date ? (
+            <time
+              dateTime={post.date}
+              className="mt-2 block text-sm text-[var(--color-fg-text)]"
+            >
+              {formatLongDate(post.date)}
+            </time>
+          ) : null}
+        </div>
       </header>
       {hero ? (
         <div className="my-6 px-6 lg:px-8">
@@ -36,16 +38,18 @@ export function PostPage({post}: {post: Post}) {
       ) : null}
       <PostBlocks blocks={post.blocks} photos={post.photos} />
       {post.tags.length > 0 ? (
-        <ul
-          aria-label="Tags"
-          className="mx-auto my-8 flex max-w-[704px] flex-wrap gap-2 px-6 lg:px-8"
-        >
-          {post.tags.map((tag) => (
-            <li key={tag} className="text-sm text-[var(--color-fg-yellow)]">
-              #{tag.toUpperCase()}
-            </li>
-          ))}
-        </ul>
+        <div className="px-6 lg:px-8">
+          <ul
+            aria-label="Tags"
+            className={`${POST_CONTAINER_CLASS} my-8 flex flex-wrap gap-2`}
+          >
+            {post.tags.map((tag) => (
+              <li key={tag} className="text-sm text-[var(--color-fg-yellow)]">
+                #{tag.toUpperCase()}
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </article>
   );
