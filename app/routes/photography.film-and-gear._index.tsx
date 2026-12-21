@@ -9,15 +9,22 @@ import {PhotographyArticleSection} from '~/components/PhotographyArticleSection'
 import HeroCarousel from '~/components/HeroCarousel';
 import {HeroSlide} from '~/components/HeroSlide';
 import {fetchAllGearOfType, gearToCard} from '~/lib/gear';
+import {filterVisibleGear} from '~/lib/gearVisibility';
+import {fetchAllPhotos} from '~/lib/photographyPageUtils';
 import {storefrontClientContext} from '~/lib/storefront';
 import {photographyFilmAndGear as pageSeoData} from '~/lib/photographyLandingPageSeoData';
 
 export async function loader({context}: LoaderFunctionArgs) {
   const storefront = context.get(storefrontClientContext);
-  const [camerabody, lens, filmstock, filmformat] = await Promise.all(
-    (['camerabody', 'lens', 'filmstock', 'filmformat'] as const).map((type) =>
-      fetchAllGearOfType(storefront, type),
+  const [photos, ...lists] = await Promise.all([
+    fetchAllPhotos(storefront),
+    ...(['camerabody', 'lens', 'filmstock', 'filmformat'] as const).map(
+      (type) => fetchAllGearOfType(storefront, type),
     ),
+  ]);
+  // Gear with no main_photo and no photo using it has no page; leave it out.
+  const [camerabody, lens, filmstock, filmformat] = lists.map((list) =>
+    filterVisibleGear(list, photos),
   );
   return {
     seo: pageSeoData,

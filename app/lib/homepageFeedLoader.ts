@@ -1,5 +1,6 @@
 import {Cache, gql} from '@shopify/hydrogen';
 import {GEAR_TYPES, fetchAllGearOfType} from '~/lib/gear';
+import {filterVisibleGear} from '~/lib/gearVisibility';
 import {listPosts} from '~/lib/posts';
 import {fetchAllPhotos} from '~/lib/photographyPageUtils';
 import type {RequestStorefrontClient} from '~/lib/storefront';
@@ -88,7 +89,8 @@ async function loadPostItems(
 }
 
 /**
- * Gear cards. Entries without a main_photo use the newest photo taken with
+ * Gear cards. Blank gear (no main_photo and no photo using it) is left out.
+ * Entries without a main_photo use the newest photo taken with
  * them, from the same cached photo list the gear and photos pages load.
  */
 async function loadGearItems(
@@ -104,6 +106,7 @@ async function loadGearItems(
   const newest = newestPhotoByGear(photos);
   return lists
     .flat()
+    .filter((entry) => filterVisibleGear([entry], photos).length > 0)
     .map((entry) =>
       gearToFeedItem(entry, newest.get(`${entry.type}:${entry.handle}`)),
     );

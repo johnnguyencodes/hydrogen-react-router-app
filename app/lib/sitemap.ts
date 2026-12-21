@@ -136,6 +136,11 @@ interface GetSiteMapOptions {
   }) => string;
   /** If the sitemap has no links, fallback to rendering a link to the homepage. This prevents errors in Google's search console. Defaults to `/`.  */
   noItemsFallback?: string;
+  /** Drops items (for example gear with no photos) before the XML is built. */
+  filterItems?: <T extends {handle: string; type?: string}>(
+    type: string,
+    items: T[],
+  ) => Promise<T[]>;
 }
 
 /**
@@ -153,6 +158,7 @@ export async function getSitemap(
     locales = [],
     getChangeFreq,
     noItemsFallback = '/',
+    filterItems,
   } = options;
 
   if (!params)
@@ -198,7 +204,10 @@ export async function getSitemap(
   const baseUrl = new URL(request.url).origin;
   let body: string = '';
 
-  if (!data?.sitemap?.resources?.items?.length) {
+  const allItems = data?.sitemap?.resources?.items ?? [];
+  const items = filterItems ? await filterItems(type, allItems) : allItems;
+
+  if (!items.length) {
     body =
       SITEMAP_PREFIX +
       `\n  <url><loc>${baseUrl + noItemsFallback}</loc></url>\n` +
@@ -206,7 +215,7 @@ export async function getSitemap(
   } else {
     body =
       SITEMAP_PREFIX +
-      data.sitemap.resources.items
+      items
         .map((item: {handle: string; updatedAt: string; type?: string}) => {
           return renderUrlTag({
             getChangeFreq,
