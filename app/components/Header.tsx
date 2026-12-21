@@ -3,7 +3,7 @@ import type {HeaderQuery} from '~/lib/fragments';
 import {useCart} from '~/lib/cart';
 import {COMMERCE_ENABLED} from '~/lib/features';
 import {isHiddenSection} from '~/lib/hidden-sections';
-import {useAside} from '~/components/Aside';
+import {asideId, useAside} from '~/components/Aside';
 import {AlignJustify} from 'lucide-react';
 
 interface HeaderProps {
@@ -106,10 +106,13 @@ export function HeaderMenu({
 }
 
 function HeaderMenuMobileToggle() {
-  const {open} = useAside();
+  const {open, type} = useAside();
   return (
     <nav role="navigation">
       <button
+        type="button"
+        aria-expanded={type === 'mobile'}
+        aria-controls={asideId('mobile')}
         className="hover:cursor-pointer flex size-11 -mr-2.5 items-center justify-center"
         onClick={() => open('mobile')}
         aria-label="Open menu"
@@ -121,20 +124,29 @@ function HeaderMenuMobileToggle() {
 }
 
 function SearchToggle() {
-  const {open} = useAside();
+  const {open, type} = useAside();
   return (
-    <button type="button" className="reset" onClick={() => open('search')}>
+    <button
+      type="button"
+      className="reset"
+      aria-expanded={type === 'search'}
+      aria-controls={asideId('search')}
+      onClick={() => open('search')}
+    >
       Search
     </button>
   );
 }
 
 function CartToggle() {
-  const {open} = useAside();
+  const {open, type} = useAside();
   const count = useCart((s) => s.data?.totalQuantity ?? 0);
   return (
     <Link
       to="/cart"
+      aria-haspopup="dialog"
+      aria-expanded={type === 'cart'}
+      aria-controls={asideId('cart')}
       onClick={(event) => {
         event.preventDefault();
         open('cart');

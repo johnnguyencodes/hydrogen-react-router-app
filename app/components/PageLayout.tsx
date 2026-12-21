@@ -143,7 +143,7 @@ function MobileMenuAside({
   return (
     header.menu &&
     header.shop.primaryDomain?.url && (
-      <Aside type="mobile" heading="">
+      <Aside type="mobile" heading="" label="Menu">
         <HeaderMenu
           menu={header.menu}
           viewport="mobile"
