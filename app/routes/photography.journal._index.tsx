@@ -92,6 +92,7 @@ export default function Photography() {
       />
       <PhotographyArticleSection
         photographyArticleSectionProps={journalProps}
+        showTags
       />
     </div>
   );
